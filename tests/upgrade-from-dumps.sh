@@ -47,6 +47,11 @@ trap 'rm -rf "$WORK"' EXIT
 file_hash() { shasum -a 256 "$1" | cut -d' ' -f1; }
 hash_new() { git -C "$REPO" show "$NEW:$1" | shasum -a 256 | cut -d' ' -f1; }
 sha_new() { git -C "$REPO" rev-parse "$NEW^{commit}"; }
+if git -C "$REPO" show-ref --verify -q "refs/tags/$NEW"; then
+  PIN="\"ref\": \"$NEW\""
+else
+  PIN="\"sha\": \"$(sha_new)\""
+fi
 
 snapshot_real() {
   local f
@@ -75,7 +80,7 @@ point_claude_at_standalone() {
   "name": "dumps",
   "owner": {"name": "Grippado"},
   "plugins": [
-    {"name": "dump-this", "source": {"source": "url", "url": "file://$REPO", "ref": "$NEW"}, "description": "dump-this"}
+    {"name": "dump-this", "source": {"source": "url", "url": "file://$REPO", $PIN}, "description": "dump-this"}
   ]
 }
 EOF
@@ -89,7 +94,7 @@ point_codex_at_standalone() {
   "name": "dumps",
   "interface": {"displayName": "Dumps"},
   "plugins": [
-    {"name": "dump-this", "source": {"source": "url", "url": "file://$REPO", "ref": "$NEW"}, "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}, "category": "Productivity"}
+    {"name": "dump-this", "source": {"source": "url", "url": "file://$REPO", $PIN}, "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}, "category": "Productivity"}
   ]
 }
 EOF

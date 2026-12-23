@@ -47,6 +47,15 @@ cleanup() { rm -rf "$WORK"; }
 trap cleanup EXIT
 
 sha_of() { git -C "$REPO" rev-parse "$1^{commit}"; }
+pin_field() {
+  if git -C "$REPO" show-ref --verify -q "refs/tags/$1"; then
+    printf '"ref": "%s"' "$1"
+  elif git -C "$REPO" rev-parse --verify -q "$1^{commit}" >/dev/null; then
+    printf '"sha": "%s"' "$(sha_of "$1")"
+  else
+    printf '"ref": "%s"' "$1"
+  fi
+}
 file_hash_at() { git -C "$REPO" show "$1:$2" | shasum -a 256 | cut -d' ' -f1; }
 file_hash() { shasum -a 256 "$1" | cut -d' ' -f1; }
 
@@ -59,7 +68,8 @@ snapshot_real() {
 REAL_BEFORE="$(snapshot_real)"
 
 new_market() {
-  local dir="$1" name="$2" ref="$3" kind="$4"
+  local dir="$1" name="$2" ref="$3" kind="$4" pin
+  pin="$(pin_field "$ref")"
   rm -rf "$dir"
   mkdir -p "$dir"
   (
@@ -72,7 +82,7 @@ new_market() {
   "name": "$name",
   "owner": {"name": "sandbox"},
   "plugins": [
-    {"name": "dump-this", "source": {"source": "url", "url": "file://$REPO", "ref": "$ref"}, "description": "sandbox"}
+    {"name": "dump-this", "source": {"source": "url", "url": "file://$REPO", $pin}, "description": "sandbox"}
   ]
 }
 EOF
@@ -83,7 +93,7 @@ EOF
   "name": "$name",
   "interface": {"displayName": "sandbox"},
   "plugins": [
-    {"name": "dump-this", "source": {"source": "url", "url": "file://$REPO", "ref": "$ref"}, "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}, "category": "Productivity"}
+    {"name": "dump-this", "source": {"source": "url", "url": "file://$REPO", $pin}, "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}, "category": "Productivity"}
   ]
 }
 EOF
