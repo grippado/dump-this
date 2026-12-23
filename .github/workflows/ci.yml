@@ -22,7 +22,13 @@ jobs:
         run: python3 -I tools/validate-style-pack.py skills/dump-this/style-packs
       - name: version is the same everywhere
         run: bash scripts/check-version.sh
+      - name: guardrails and neutrality of the skill
+        run: python3 -I scripts/check-guardrails.py
+      - name: docs parity (English and pt-BR)
+        run: python3 -I scripts/check-docs-parity.py
       - name: shellcheck
         run: shellcheck -S warning -x scripts/*.sh tests/*.sh
       - name: version gate tests
         run: bash tests/version-gate.sh
+      - name: guardrails gate tests
+        run: bash tests/guardrails-gate.sh
