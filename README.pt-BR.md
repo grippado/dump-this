@@ -1,0 +1,71 @@
+# dump-this
+
+Uma skill que transforma um pedido, um arquivo ou a conversa atual numa página HTML única, polida e
+autocontida, feita como um especialista faria. Ela escolhe o especialista que o trabalho pede
+(relatório, história, slides, dashboard, documento, comparação, changelog, landing), define até onde
+levar o design a partir das suas palavras e depois pergunta onde publicar.
+
+Funciona no Claude Code, no Codex, no claude.ai e no ChatGPT. Não precisa de servidor, de conta além
+do harness que você já usa nem de credenciais. Não tem analytics. A única coisa que ela escreve é HTML.
+
+[English](README.md) | Português
+
+## Instalação
+
+**Claude Code**
+
+```bash
+claude plugin marketplace add grippado/dump-this
+```
+
+```bash
+claude plugin install dump-this@dump-this
+```
+
+Invoque com `/dump-this:dump-this um relatório do que mudou neste PR`, ou peça a página em palavras
+comuns. Atualize com `claude plugin update dump-this@dump-this`.
+
+**Codex**
+
+```bash
+codex plugin marketplace add grippado/dump-this
+```
+
+```bash
+codex plugin add dump-this@dump-this
+```
+
+Atualize com `codex plugin marketplace upgrade dump-this` e depois `codex plugin add dump-this@dump-this`.
+
+**claude.ai e ChatGPT.** O claude.ai recebe a skill como ZIP. O ChatGPT recebe as instruções compactas de
+[`chatgpt/instructions.md`](chatgpt/instructions.md) como instruções de um GPT personalizado ou de um Projeto.
+
+## Para onde vai a página
+
+Antes de entregar, a skill pergunta onde publicar e oferece só o que o harness atual consegue fazer:
+um Artifact do Claude no Claude, o ChatGPT Sites no ChatGPT ou no Codex, um servidor que você
+registrou, ou só o arquivo HTML. Sem nenhum publicador, ela deixa o `index.html` no seu workspace e
+diz que não foi publicado. Nada é publicado antes da sua resposta, a menos que o pedido já nomeie um
+único destino permitido.
+
+Material interno de empresa segue as regras enterprise de
+[`skills/dump-this/recipes/enterprise.md`](skills/dump-this/recipes/enterprise.md): só destinos
+aprovados, nunca um host pessoal como alternativa.
+
+## Vindo de `dump-this@dumps`
+
+A skill morava dentro do repositório do publicador `dumps`. As instalações existentes de
+`dump-this@dumps` continuam funcionando e atualizam por aquele marketplace. Instalações novas devem
+usar `dump-this@dump-this` deste repositório. Não mantenha os dois habilitados.
+
+## Style packs
+
+Um Style Pack v1 acrescenta tokens de design, voz e regras de apresentação reutilizáveis. Valide um com:
+
+```bash
+python3 -I tools/validate-style-pack.py skills/dump-this/style-packs
+```
+
+## Licença
+
+MIT. Veja [LICENSE](LICENSE).

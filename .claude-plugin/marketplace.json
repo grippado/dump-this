@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "dump-this",
+  "description": "dump-this: turn a request into a polished, self-contained HTML page",
+  "owner": {
+    "name": "Grippado"
+  },
+  "plugins": [
+    {
+      "name": "dump-this",
+      "source": "./",
+      "description": "Create polished, self-contained HTML artifacts and route them to the active publisher."
+    }
+  ]
+}
