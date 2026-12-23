@@ -28,7 +28,7 @@ import sys
 
 src, dst = sys.argv[1], sys.argv[2]
 d = json.load(open(src, encoding="utf-8"))
-d["interface"] = {
+d["extensions"] = {"com.openai": {"interface": {
     "displayName": "dump-this",
     "shortDescription": "Request to polished HTML page",
     "longDescription": d["description"],
@@ -37,8 +37,8 @@ d["interface"] = {
     "websiteURL": d["homepage"],
     "composerIcon": "./assets/icon.png",
     "logo": "./assets/icon.png",
-}
-d["skills"] = "./skills/"
+    "capabilities": [],
+}}}
 json.dump(d, open(dst, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
 open(dst, "a").write("\n")
 PYEOF

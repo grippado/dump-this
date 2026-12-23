@@ -26,7 +26,8 @@ check "openai: skills/dump-this/SKILL.md" test -f "$WORK/oai/skills/dump-this/SK
 check "openai: ícone e LICENSE" test -f "$WORK/oai/assets/icon.png" -a -f "$WORK/oai/LICENSE"
 refuse "openai: sem .mcp.json, hooks nem apps" bash -c "ls -a '$WORK/oai' | grep -E '^(\.mcp\.json|hooks|\.app\.json|apps)$'"
 refuse "zips sem .DS_Store nem __MACOSX" bash -c "unzip -l '$WORK/a/dump-this.zip' '$WORK/a/dump-this-openai.zip' | grep -E 'DS_Store|__MACOSX'"
-check "shortDescription até 30 caracteres" python3 -I -c "import json,sys;sys.exit(0 if len(json.load(open('$WORK/oai/plugin.json'))['interface']['shortDescription'])<=30 else 1)"
+check "shortDescription até 30 caracteres" python3 -I -c "import json,sys;sys.exit(0 if len(json.load(open('$WORK/oai/plugin.json'))['extensions']['com.openai']['interface']['shortDescription'])<=30 else 1)"
+refuse "openai: sem campo skills nem mcpServers" grep -E '"(skills|mcpServers)"' "$WORK/oai/plugin.json"
 check "ícone PNG 512x512" python3 -I -c "
 import struct,sys
 d=open('$WORK/oai/assets/icon.png','rb').read()
