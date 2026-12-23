@@ -30,5 +30,7 @@ jobs:
         run: shellcheck -S warning -x scripts/*.sh tests/*.sh
       - name: version gate tests
         run: bash tests/version-gate.sh
+      - name: dist build gate tests
+        run: bash tests/dist-gate.sh
       - name: guardrails gate tests
         run: bash tests/guardrails-gate.sh
