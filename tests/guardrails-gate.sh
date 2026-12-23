@@ -49,7 +49,8 @@ append skills/dump-this/SKILL.md "Publish with dumps by default."
 expect_fail "dumps como padrão no núcleo falha" "SKILL.md: menção a dumps fora de publishers/"
 
 fresh
-append skills/dump-this/recipes/doc.md "Send it to dumps.example.com."
+personal_host="dumps.gripp"
+append skills/dump-this/recipes/doc.md "Send it to ${personal_host}.link."
 expect_fail "host pessoal falha" "host pessoal"
 
 fresh
