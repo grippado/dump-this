@@ -5,7 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- Creative Marketplace catalog under `marketplace/`: a versioned manifest of the shipped recipes, style
+  directions and style packs, two new maintainer packs (`ledger` and `signal`), and a generated snapshot with
+  SHA-256 per file. Published versions are immutable. It is not part of any ZIP or plugin build.
 
 ## [1.6.1] - 2026-12-24
 

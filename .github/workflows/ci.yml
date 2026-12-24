@@ -32,6 +32,16 @@ jobs:
         run: |
           python3 -I scripts/build-community.py --check
           python3 -I scripts/check-community.py
+      - name: marketplace snapshot has no drift and keeps published versions
+        run: |
+          python3 -I scripts/build-marketplace.py --check
+          git fetch --depth=1 origin "${GITHUB_BASE_REF:-main}"
+          if git cat-file -e FETCH_HEAD:marketplace/snapshot/v1.json 2>/dev/null; then
+            git show FETCH_HEAD:marketplace/snapshot/v1.json > "$RUNNER_TEMP/published.json"
+            python3 -I scripts/build-marketplace.py --check --against "$RUNNER_TEMP/published.json"
+          fi
+      - name: marketplace gate tests
+        run: bash tests/marketplace-gate.sh
       - name: shellcheck
         run: shellcheck -S warning -x scripts/*.sh tests/*.sh
       - name: version gate tests

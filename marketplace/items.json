@@ -1,0 +1,533 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "pack-field-notes",
+      "kind": "pack",
+      "version": "1.0.0",
+      "title": "Field Notes",
+      "summary": "An editorial guide for practical, human-scale product stories.",
+      "author": "Grippado",
+      "license": "MIT",
+      "compatibility": {
+        "skillMin": "1.6.0",
+        "skillBelow": "2.0.0",
+        "contracts": [
+          "style-pack-v1"
+        ]
+      },
+      "goals": [
+        "present",
+        "persuade"
+      ],
+      "feelings": [
+        "trust",
+        "curiosity"
+      ],
+      "formats": [
+        "landing"
+      ],
+      "files": [
+        "community/dump-this/skills/dump-this/style-packs/field-notes.json"
+      ]
+    },
+    {
+      "id": "pack-ledger",
+      "kind": "pack",
+      "version": "1.0.0",
+      "title": "Ledger",
+      "summary": "A quiet accounting look for pages where numbers carry the argument.",
+      "author": "Grippado",
+      "license": "MIT",
+      "compatibility": {
+        "skillMin": "1.6.0",
+        "skillBelow": "2.0.0",
+        "contracts": [
+          "style-pack-v1"
+        ]
+      },
+      "goals": [
+        "report",
+        "decide",
+        "monitor"
+      ],
+      "feelings": [
+        "trust",
+        "calm"
+      ],
+      "formats": [
+        "report",
+        "dashboard",
+        "doc",
+        "comparison"
+      ],
+      "files": [
+        "marketplace/packs/ledger.json"
+      ]
+    },
+    {
+      "id": "pack-signal",
+      "kind": "pack",
+      "version": "1.0.0",
+      "title": "Signal",
+      "summary": "A high-contrast release voice for announcements and status.",
+      "author": "Grippado",
+      "license": "MIT",
+      "compatibility": {
+        "skillMin": "1.6.0",
+        "skillBelow": "2.0.0",
+        "contracts": [
+          "style-pack-v1"
+        ]
+      },
+      "goals": [
+        "announce",
+        "present"
+      ],
+      "feelings": [
+        "urgency",
+        "drama"
+      ],
+      "formats": [
+        "changelog",
+        "slides",
+        "landing"
+      ],
+      "files": [
+        "marketplace/packs/signal.json"
+      ]
+    },
+    {
+      "id": "recipe-changelog",
+      "kind": "recipe",
+      "version": "1.0.0",
+      "title": "Changelog",
+      "summary": "What shipped, newest first.",
+      "author": "Grippado",
+      "license": "MIT",
+      "compatibility": {
+        "skillMin": "1.6.0",
+        "skillBelow": "2.0.0",
+        "contracts": [
+          "art-direction-v1"
+        ]
+      },
+      "goals": [
+        "announce",
+        "report"
+      ],
+      "feelings": [],
+      "formats": [
+        "changelog"
+      ],
+      "files": [
+        "community/dump-this/skills/dump-this/recipes/changelog.md",
+        "community/dump-this/skills/dump-this/specialists/dump-recipe-changelog.md"
+      ]
+    },
+    {
+      "id": "recipe-comparison",
+      "kind": "recipe",
+      "version": "1.0.0",
+      "title": "Comparison",
+      "summary": "Choosing between options, with the verdict first.",
+      "author": "Grippado",
+      "license": "MIT",
+      "compatibility": {
+        "skillMin": "1.6.0",
+        "skillBelow": "2.0.0",
+        "contracts": [
+          "art-direction-v1"
+        ]
+      },
+      "goals": [
+        "decide"
+      ],
+      "feelings": [],
+      "formats": [
+        "comparison"
+      ],
+      "files": [
+        "community/dump-this/skills/dump-this/recipes/comparison.md",
+        "community/dump-this/skills/dump-this/specialists/dump-recipe-comparison.md"
+      ]
+    },
+    {
+      "id": "recipe-dashboard",
+      "kind": "recipe",
+      "version": "1.0.0",
+      "title": "Dashboard",
+      "summary": "The numbers are the point: headline figures first, then the evidence.",
+      "author": "Grippado",
+      "license": "MIT",
+      "compatibility": {
+        "skillMin": "1.6.0",
+        "skillBelow": "2.0.0",
+        "contracts": [
+          "art-direction-v1"
+        ]
+      },
+      "goals": [
+        "monitor",
+        "report"
+      ],
+      "feelings": [],
+      "formats": [
+        "dashboard"
+      ],
+      "files": [
+        "community/dump-this/skills/dump-this/recipes/dashboard.md",
+        "community/dump-this/skills/dump-this/specialists/dump-recipe-dashboard.md"
+      ]
+    },
+    {
+      "id": "recipe-doc",
+      "kind": "recipe",
+      "version": "1.0.0",
+      "title": "Doc",
+      "summary": "Reference, how-to, runbook or spec.",
+      "author": "Grippado",
+      "license": "MIT",
+      "compatibility": {
+        "skillMin": "1.6.0",
+        "skillBelow": "2.0.0",
+        "contracts": [
+          "art-direction-v1"
+        ]
+      },
+      "goals": [
+        "explain",
+        "teach"
+      ],
+      "feelings": [],
+      "formats": [
+        "doc"
+      ],
+      "files": [
+        "community/dump-this/skills/dump-this/recipes/doc.md",
+        "community/dump-this/skills/dump-this/specialists/dump-recipe-doc.md"
+      ]
+    },
+    {
+      "id": "recipe-landing",
+      "kind": "recipe",
+      "version": "1.0.0",
+      "title": "Landing",
+      "summary": "Presenting a project and the one action it asks for.",
+      "author": "Grippado",
+      "license": "MIT",
+      "compatibility": {
+        "skillMin": "1.6.0",
+        "skillBelow": "2.0.0",
+        "contracts": [
+          "art-direction-v1"
+        ]
+      },
+      "goals": [
+        "announce",
+        "persuade",
+        "present"
+      ],
+      "feelings": [],
+      "formats": [
+        "landing"
+      ],
+      "files": [
+        "community/dump-this/skills/dump-this/recipes/landing.md",
+        "community/dump-this/skills/dump-this/specialists/dump-recipe-landing.md"
+      ]
+    },
+    {
+      "id": "recipe-report",
+      "kind": "recipe",
+      "version": "1.0.0",
+      "title": "Report",
+      "summary": "An analysis, audit or postmortem with the answer first.",
+      "author": "Grippado",
+      "license": "MIT",
+      "compatibility": {
+        "skillMin": "1.6.0",
+        "skillBelow": "2.0.0",
+        "contracts": [
+          "art-direction-v1"
+        ]
+      },
+      "goals": [
+        "decide",
+        "explain",
+        "report"
+      ],
+      "feelings": [],
+      "formats": [
+        "report"
+      ],
+      "files": [
+        "community/dump-this/skills/dump-this/recipes/report.md",
+        "community/dump-this/skills/dump-this/specialists/dump-recipe-report.md"
+      ]
+    },
+    {
+      "id": "recipe-slides",
+      "kind": "recipe",
+      "version": "1.0.0",
+      "title": "Slides",
+      "summary": "A talk or pitch with one idea per slide and keyboard navigation.",
+      "author": "Grippado",
+      "license": "MIT",
+      "compatibility": {
+        "skillMin": "1.6.0",
+        "skillBelow": "2.0.0",
+        "contracts": [
+          "art-direction-v1"
+        ]
+      },
+      "goals": [
+        "persuade",
+        "present",
+        "teach"
+      ],
+      "feelings": [],
+      "formats": [
+        "slides"
+      ],
+      "files": [
+        "community/dump-this/skills/dump-this/recipes/slides.md",
+        "community/dump-this/skills/dump-this/specialists/dump-recipe-slides.md"
+      ]
+    },
+    {
+      "id": "recipe-story",
+      "kind": "recipe",
+      "version": "1.0.0",
+      "title": "Story",
+      "summary": "How something happened over time, told like a magazine feature.",
+      "author": "Grippado",
+      "license": "MIT",
+      "compatibility": {
+        "skillMin": "1.6.0",
+        "skillBelow": "2.0.0",
+        "contracts": [
+          "art-direction-v1"
+        ]
+      },
+      "goals": [
+        "explain",
+        "persuade"
+      ],
+      "feelings": [],
+      "formats": [
+        "story"
+      ],
+      "files": [
+        "community/dump-this/skills/dump-this/recipes/story.md",
+        "community/dump-this/skills/dump-this/specialists/dump-recipe-story.md"
+      ]
+    },
+    {
+      "id": "style-avant-garde",
+      "kind": "style",
+      "version": "1.0.0",
+      "title": "Avant-garde",
+      "summary": "Experimental and concept first. Only when asked.",
+      "author": "Grippado",
+      "license": "MIT",
+      "compatibility": {
+        "skillMin": "1.6.0",
+        "skillBelow": "2.0.0",
+        "contracts": [
+          "art-direction-v1"
+        ]
+      },
+      "goals": [],
+      "feelings": [
+        "drama",
+        "curiosity"
+      ],
+      "formats": [
+        "report",
+        "story",
+        "slides",
+        "dashboard",
+        "doc",
+        "comparison",
+        "changelog",
+        "landing"
+      ],
+      "files": [
+        "community/dump-this/skills/dump-this/specialists/dump-style-avant-garde.md"
+      ]
+    },
+    {
+      "id": "style-bold",
+      "kind": "style",
+      "version": "1.0.0",
+      "title": "Bold",
+      "summary": "Opinionated, asymmetric and memorable. The default level.",
+      "author": "Grippado",
+      "license": "MIT",
+      "compatibility": {
+        "skillMin": "1.6.0",
+        "skillBelow": "2.0.0",
+        "contracts": [
+          "art-direction-v1"
+        ]
+      },
+      "goals": [],
+      "feelings": [
+        "joy",
+        "curiosity"
+      ],
+      "formats": [
+        "report",
+        "story",
+        "slides",
+        "dashboard",
+        "doc",
+        "comparison",
+        "changelog",
+        "landing"
+      ],
+      "files": [
+        "community/dump-this/skills/dump-this/specialists/dump-style-bold.md"
+      ]
+    },
+    {
+      "id": "style-byos",
+      "kind": "style",
+      "version": "1.0.0",
+      "title": "Bring your own style",
+      "summary": "Direction for a page that follows a Style Pack v1.",
+      "author": "Grippado",
+      "license": "MIT",
+      "compatibility": {
+        "skillMin": "1.6.0",
+        "skillBelow": "2.0.0",
+        "contracts": [
+          "style-pack-v1"
+        ]
+      },
+      "goals": [],
+      "feelings": [],
+      "formats": [
+        "report",
+        "story",
+        "slides",
+        "dashboard",
+        "doc",
+        "comparison",
+        "changelog",
+        "landing"
+      ],
+      "files": [
+        "community/dump-this/skills/dump-this/specialists/dump-style-byos.md"
+      ]
+    },
+    {
+      "id": "style-classic",
+      "kind": "style",
+      "version": "1.0.0",
+      "title": "Classic",
+      "summary": "Familiar, readable and calm, with restrained color.",
+      "author": "Grippado",
+      "license": "MIT",
+      "compatibility": {
+        "skillMin": "1.6.0",
+        "skillBelow": "2.0.0",
+        "contracts": [
+          "art-direction-v1"
+        ]
+      },
+      "goals": [],
+      "feelings": [
+        "calm",
+        "trust"
+      ],
+      "formats": [
+        "report",
+        "story",
+        "slides",
+        "dashboard",
+        "doc",
+        "comparison",
+        "changelog",
+        "landing"
+      ],
+      "files": [
+        "community/dump-this/skills/dump-this/specialists/dump-style-classic.md"
+      ]
+    },
+    {
+      "id": "style-mixxed-feel",
+      "kind": "style",
+      "version": "1.0.0",
+      "title": "Mixxed Feel",
+      "summary": "The page is shaped by the feelings you name, within fixed accessibility limits.",
+      "author": "Grippado",
+      "license": "MIT",
+      "compatibility": {
+        "skillMin": "1.6.0",
+        "skillBelow": "2.0.0",
+        "contracts": [
+          "art-direction-v1"
+        ]
+      },
+      "goals": [],
+      "feelings": [
+        "calm",
+        "joy",
+        "urgency",
+        "trust",
+        "curiosity",
+        "drama"
+      ],
+      "formats": [
+        "report",
+        "story",
+        "slides",
+        "dashboard",
+        "doc",
+        "comparison",
+        "changelog",
+        "landing"
+      ],
+      "files": [
+        "community/dump-this/skills/dump-this/specialists/dump-style-mixxed-feel.md",
+        "community/dump-this/skills/dump-this/mixxed-feel/library.json"
+      ]
+    },
+    {
+      "id": "style-refined",
+      "kind": "style",
+      "version": "1.0.0",
+      "title": "Refined",
+      "summary": "Clean and polished, with one precise detail.",
+      "author": "Grippado",
+      "license": "MIT",
+      "compatibility": {
+        "skillMin": "1.6.0",
+        "skillBelow": "2.0.0",
+        "contracts": [
+          "art-direction-v1"
+        ]
+      },
+      "goals": [],
+      "feelings": [
+        "calm",
+        "trust"
+      ],
+      "formats": [
+        "report",
+        "story",
+        "slides",
+        "dashboard",
+        "doc",
+        "comparison",
+        "changelog",
+        "landing"
+      ],
+      "files": [
+        "community/dump-this/skills/dump-this/specialists/dump-style-refined.md"
+      ]
+    }
+  ]
+}
