@@ -12,3 +12,30 @@
     }
   });
 })();
+(function () {
+  var live = document.getElementById('copy-live');
+  [].slice.call(document.querySelectorAll('.cmd .copy')).forEach(function (btn) {
+    var code = btn.parentNode.querySelector('code');
+    var label = btn.textContent;
+    var timer;
+    var say = function (text) {
+      btn.textContent = text;
+      if (live) live.textContent = text;
+      clearTimeout(timer);
+      timer = setTimeout(function () { btn.textContent = label; }, 3000);
+    };
+    var fail = function () {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      say(btn.getAttribute('data-fail'));
+    };
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) return fail();
+      navigator.clipboard.writeText(code.textContent).then(function () { say(btn.getAttribute('data-done')); }, fail);
+    });
+  });
+})();
