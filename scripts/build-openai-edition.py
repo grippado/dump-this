@@ -78,9 +78,12 @@ def build(args):
         openai["review"]["demo_recording_url"] = args.demo_url
     openai["publication"] = {"release_notes": review["release_notes"]}
     files["plugin.json"] = dumps(manifest)
+    server = {"type": "streamable-http", "url": args.mcp_url}
+    if args.submission:
+        server["extensions"] = {"com.openai": {"auth": {"type": "none"}}}
     files["mcp.json"] = dumps({
         "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
-        "mcpServers": {SERVER: {"type": "streamable-http", "url": args.mcp_url, "extensions": {"com.openai": {"auth": {"type": "none"}}}}},
+        "mcpServers": {SERVER: server},
     })
     skill = files[SKILL_FILE].decode("utf-8")
     if skill.count(ANCHOR) != 1:

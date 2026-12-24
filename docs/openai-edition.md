@@ -37,12 +37,16 @@ With Codex CLI and a local server, using a throwaway project and ignoring the us
 
 | Case | Result |
 |---|---|
+| edition installed as a plugin in an empty Codex home | the four tools are listed by the app server |
+| the other positive cases and two negative cases | listed, searched, recommended and fetched as expected; no tool for the general question or the write request |
 | page from named feelings | called `recommend_combinations` with the style `mixxed-feel`, then `get_catalog_item` for the recipe and the style, with no pack; the colophon names ids, versions, author, license and snapshot |
 | remote address given as a style source | called no catalog tool and asked for the file or a catalog id |
 | page, server not running | said the live catalog was not available, used the bundled files, wrote that in the colophon and named no catalog id |
 | browsing, server not running | said so, offered the bundled styles and made no page |
 
-Not checked: ChatGPT, a remote server, the OpenAI portal, and the other review cases in a client.
+The review cases ran with the skill copied into a project and the server configured by hand.
+
+Not checked: ChatGPT, a remote server, the OpenAI portal, and a model session with the installed plugin.
 
 ## Gates, in order
 
@@ -62,6 +66,11 @@ The portal message seen by the maintainer is "We are not accepting more skills-o
 although the public documentation still describes that flow. OpenAI's documentation also says that adding an MCP server
 to an existing skills-only plugin is not supported. Before gate 5, check whether the account already has a
 skills-only draft with this name. If it does, the MCP version may need a new plugin entry.
+
+The submission guide puts `auth` inside each server entry under `extensions["com.openai"]`. The public schema of
+`mcp.json` does not allow that key, and Codex CLI 0.180.0 ignored the whole server when the installed plugin had
+it. So the block is written only with `--submission`. At gate 3, install the submission package and confirm the
+four tools are listed; if they are not, ask the portal whether the block can be left out.
 
 ## Demo script
 

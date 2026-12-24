@@ -37,12 +37,16 @@ Com o Codex CLI e um servidor local, num projeto descartável e ignorando a conf
 
 | Caso | Resultado |
 |---|---|
+| edição instalada como plugin num diretório do Codex vazio | o app server lista as quatro ferramentas |
+| os outros casos positivos e dois negativos | listou, buscou, recomendou e obteve como esperado; nenhuma ferramenta na pergunta geral nem no pedido de escrita |
 | página a partir de sensações | chamou `recommend_combinations` com o estilo `mixxed-feel` e depois `get_catalog_item` para a receita e o estilo, sem pack; o colofão traz ids, versões, autoria, licença e snapshot |
 | endereço remoto como fonte de estilo | não chamou o catálogo e pediu o arquivo ou um id do catálogo |
 | página com servidor desligado | disse que o catálogo ao vivo não estava disponível, usou os arquivos da skill, registrou isso no colofão e não citou id de catálogo |
 | navegação com servidor desligado | avisou, ofereceu os estilos da skill e não criou página |
 
-Não conferido: ChatGPT, servidor remoto, o portal da OpenAI e os demais casos de revisão num cliente.
+Os casos de revisão rodaram com a skill copiada num projeto e o servidor configurado à mão.
+
+Não conferido: ChatGPT, servidor remoto, o portal da OpenAI e uma sessão de modelo com o plugin instalado.
 
 ## Gates, em ordem
 
@@ -62,6 +66,11 @@ A mensagem vista pelo mantenedor no portal é "We are not accepting more skills-
 embora a documentação pública ainda descreva esse fluxo. A documentação da OpenAI também diz que acrescentar um servidor
 MCP a um plugin só com skills já existente não é suportado. Antes do gate 5, confira se a conta já tem um
 rascunho só com skills com este nome. Se tiver, a versão com MCP pode precisar de uma entrada nova.
+
+O guia de submissão coloca `auth` dentro de cada entrada de servidor, em `extensions["com.openai"]`. O schema
+público do `mcp.json` não permite essa chave, e o Codex CLI 0.180.0 ignorou o servidor inteiro quando o plugin
+instalado a tinha. Por isso o bloco só é escrito com `--submission`. No gate 3, instale o pacote de submissão e
+confirme que as quatro ferramentas aparecem; se não aparecerem, pergunte no portal se o bloco pode ficar fora.
 
 ## Roteiro da demo
 

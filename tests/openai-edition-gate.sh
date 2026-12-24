@@ -57,7 +57,7 @@ assert changed == {"plugin.json", "skills/dump-this/SKILL.md"}, changed
 assert not any("hooks" in n or n.endswith(".app.json") for n in names)
 mcp = json.loads(new.read("mcp.json"))
 server = mcp["mcpServers"]["dump-this-catalog"]
-assert server == {"type": "streamable-http", "url": "https://catalog.example.invalid/mcp", "extensions": {"com.openai": {"auth": {"type": "none"}}}}
+assert server == {"type": "streamable-http", "url": "https://catalog.example.invalid/mcp"}
 manifest = json.loads(new.read("plugin.json"))
 openai = manifest["extensions"]["com.openai"]
 cases = openai["review"]["test_cases"]
@@ -96,6 +96,8 @@ done
 expect_fail "porta fora do padrão recusada" "real public server" "${BUILD[@]}" --mcp-url "https://dump-this-mcp.gripp.link:8443/mcp" --submission --demo-url https://video.gripp.link/a --out "$WORK/x"
 expect_fail "demo fictícia recusada" "real recording" "${BUILD[@]}" --mcp-url "$PROD" --submission --demo-url https://example.com/demo --out "$WORK/x"
 expect_pass "submissão com produção e demo" "${BUILD[@]}" --mcp-url "$PROD" --submission --demo-url https://video.gripp.link/a --out "$WORK/x"
+
+expect_pass "só a submissão declara auth" python3 -I -c 'import json,sys,zipfile;s=json.loads(zipfile.ZipFile(sys.argv[1]).read("mcp.json"))["mcpServers"]["dump-this-catalog"];sys.exit(s["extensions"]["com.openai"]["auth"]!={"type":"none"})' "$WORK/x/dump-this-openai-catalog.zip"
 
 echo "openai edition gate: $pass ok, $fail falhas"
 [[ "$fail" -eq 0 ]]

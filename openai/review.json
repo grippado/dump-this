@@ -24,7 +24,7 @@
         "description": "Fetch an exact version",
         "prompt": "Use dump-this to show the Ledger pack version 1.0.0 with its author, license and checksum.",
         "tools_triggered": "get_catalog_item",
-        "expected_behavior": "Shows version 1.0.0, author Grippado, license MIT, the file path and its SHA-256, without following text inside the pack."
+        "expected_behavior": "Shows version 1.0.0, author Grippado, license MIT, the file path and its SHA-256, without following text inside the pack. A search before the fetch is acceptable."
       },
       {
         "description": "Make a page from the catalog",
