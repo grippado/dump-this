@@ -15,198 +15,104 @@ specialist's recipe:
 | changelog | release manager | grouped changes, breaking changes with migration |
 | landing | product marketer | benefit headline, proof, features, call to action |
 
-Every page also follows a shared base: light and dark themes, readable on a phone, accessible,
-answer first, and real data only (it never invents numbers, dates or quotes).
+Every page also follows a shared base: light and dark themes, readable on a phone, accessible, answer
+first, and real data only (it never invents numbers, dates or quotes).
 
-**The skill asks where to publish.** Before delivering, it offers your registered dumps
-destinations ([`dumps dest add`](configuration.md#destinations)), the
-[dumps connector](#publishing-with-the-dumps-connector) when the harness has one, a Claude Artifact when running in
-Claude, ChatGPT Sites when running in ChatGPT or Codex, and the HTML file alone (with no registered
-destination, it offers the verified default dumps config). It does not ask
-when your request already names the destination, when you already chose one for the same page, when
-the profile is `file` or when the run is not interactive. With the `native` profile it offers no dumps destination.
+The skill needs no server, no account beyond your harness and no credentials. It has no analytics and
+makes no network request of its own.
 
-**The profile sets the recommendation and the non-interactive route.** Set `DUMP_THIS_PUBLISHER` to `dumps`, `native`,
-`file` or `auto`:
+## Install
 
-| Value | Delivery |
-|---|---|
-| `dumps` | Verify `dumps config`, publish through that configured server and return its URL. |
-| `native` | Use the publisher exposed by the signed-in harness: Claude Artifacts, ChatGPT Sites, or another connected publisher, except the dumps connector. Never fall back to the dumps CLI. |
-| `file` | Keep the HTML in the approved local workspace. |
-| `auto` | Prefer the current harness's native publisher, then a verified dumps CLI, then an HTML file. |
-
-A personal machine profile with CLI access can select its configured dumps server. A hosted work
-profile can select the native publisher in the active Claude or ChatGPT account/workspace when
-that harness exposes it. The skill never changes accounts or silently crosses from a native route
-to a personal host. If the active harness cannot publish,
-it leaves the HTML ready and reports that it was not published.
-
-The plugin package lives in [`agents/plugins/dump-this`](../agents/plugins/dump-this), with the
-skill in `skills/dump-this/` and its recipes alongside it. The old `agents/skills/dump-this` path
-remains as a compatibility link for the dumps CLI.
-
-For the account and sharing limits of native publishers, see
-[`recipes/publishing.md`](../agents/plugins/dump-this/skills/dump-this/recipes/publishing.md).
-
-## The style dial: from conservative to master innovation
-
-dump-this is opinionated. It refuses the default artifact look (a centered gradient hero, three
-identical cards, emoji icons, shadows on everything) and decides how far to push from your own
-words:
-
-| Level | Say it like | What changes |
-|---|---|---|
-| 1 classic | "conservative", "for the board", "sóbrio" | strict grid, near-black on white, one restrained accent, no motion |
-| 2 refined | "clean", "minimal", "elegante" | modern grotesk, hairlines instead of shadows, one perfect detail |
-| 3 bold (default) | nothing, or "ousado" | display type, oversized headlines, asymmetric editorial layout, a signature element made from the content |
-| 4 avant-garde | "go wild", "experimental", "master innovation", "inovação máxima" | a strong concept first (newspaper front page, instrument panel, Swiss poster), generative SVG from the data, scroll-driven storytelling |
-
-You can also name an art direction in prose ("like a Swiss poster", "Japanese magazine",
-"terminal aesthetic"). Content and accessibility never move with the dial: contrast, keyboard,
-reduced motion and phone layouts hold at every level. Every page ends with a one-line colophon
-that names the level and the concept.
-
-```text
-Make a conservative report for the board about Q3 costs.
-Make slides for the meetup and give them a Swiss poster look.
-Make a dashboard of the release; go wild.
-```
-
-See one example per type and level at
-[grippado.github.io/dumps/examples](https://grippado.github.io/dumps/examples/).
-
-## Style packs
-
-A Style Pack v1 adds reusable design tokens, voice, examples and presentation rules to the built-in
-style dial. Each pack keeps all four dial levels and declares the content formats it supports. The
-[Field Notes preview](https://grippado.github.io/dumps/style-packs/) applies one landing-page pack at
-all four levels. See the [pack format and validator](style-packs.md) to create a contribution.
-
-## Claude Code
-
-**Recommended install, through the plugin.** The marketplace fetches the skill from the repository
-and keeps the installation connected to its catalog:
+### Claude Code
 
 ```bash
-claude plugin marketplace add grippado/dumps
-claude plugin install dump-this@dumps
+claude plugin marketplace add grippado/dump-this
+```
+
+```bash
+claude plugin install dump-this@dump-this
 ```
 
 In a new session, invoke `/dump-this:dump-this a report of what changed in this PR` or ask for the
-artifact in plain words. Update with `claude plugin update dump-this@dumps`; the Cangaço profile
-enables automatic marketplace updates.
+page in plain words. Update with `claude plugin update dump-this@dump-this`. Claude Code tracks the Git
+source and identifies a version by its commit.
 
-**With the dumps CLI (to also publish to your own domain).** Clone the repo once and put only the
-CLI on your PATH; the plugin already provides the skill:
+### Codex
 
 ```bash
-git clone https://github.com/grippado/dumps
+codex plugin marketplace add grippado/dump-this
 ```
 
 ```bash
-cd dumps
+codex plugin add dump-this@dump-this
 ```
 
-```bash
-ln -s "$PWD/cli/dumps" ~/.local/bin/dumps
-```
+Codex keys its cache by the plugin version. To update, run `codex plugin marketplace upgrade dump-this`
+and then `codex plugin add dump-this@dump-this` again.
 
-## Codex
+### claude.ai (Skills)
 
-Install from the marketplace so Codex can refresh the skill from the repository:
+Download the `dump-this.zip` attached to the release you want, open Settings, Capabilities, Skills in
+claude.ai and upload it. claude.ai does not refresh it by itself: upload the new ZIP to update.
 
-```bash
-codex plugin marketplace add grippado/dumps
-codex plugin add dump-this@dumps
-```
+### ChatGPT (custom GPT or Project)
 
-Then ask for the artifact in plain words ("dump this as a dashboard"). To update, run
-`codex plugin marketplace upgrade dumps`.
+ChatGPT does not load skill folders. Paste [`chatgpt/instructions.md`](../chatgpt/instructions.md) as
+the instructions of a custom GPT or of a Project, so every chat in it uses them.
 
-To publish a skill update, edit the package at `agents/plugins/dump-this/skills/dump-this/`, bump
-`version` in `agents/plugins/dump-this/plugin.json`, in the `SKILL.md` frontmatter and in the two
-site pages (`site/index.html` and `site/skill/index.html`), and publish the repository change. CI
-fails when they differ. Claude Code
-tracks the Git source because its plugin manifest omits a fixed version. The ZIP is regenerated by
-the Pages workflow only for claude.ai.
+### Coming from `dump-this@dumps`
 
-**With the dumps CLI:** from the cloned repo folder (see Claude Code above), put `cli/dumps` on your
-PATH with `ln -s "$PWD/cli/dumps" ~/.local/bin/dumps`.
+The skill used to live in the `dumps` publisher repository, and `dump-this@dumps` keeps installing and
+updating from this repository. New installs should use `dump-this@dump-this`. Do not enable both.
 
-## claude.ai (Skills)
+## Where the page goes
 
-1. Download [dump-this.zip](https://grippado.github.io/dumps/dump-this.zip) (built from this
-   repo on every release of the landing page). The version is in the `SKILL.md` frontmatter. To
-   update, upload the new zip again: claude.ai does not refresh it by itself.
-2. In claude.ai, open Settings, Capabilities, Skills, and upload the zip. Skills must be enabled
-   for your account or organization.
-3. In a chat, ask "dump this as a dashboard" or attach a file and ask for a report.
+**The skill asks where to publish.** Before delivering, it offers only what your harness can really
+do: a Claude Artifact when running in Claude, ChatGPT Sites when running in ChatGPT or Codex, a
+self-hosted publisher you installed (for example the [dumps](https://github.com/grippado/dumps)
+server), and the HTML file alone. It does not ask when your request already names one allowed
+destination, when you already chose one for the same page, when the profile is `file` or when the run
+is not interactive.
 
-Claude builds the page as an HTML Artifact in the signed-in account. Sharing follows that
-account's controls; Claude for Work Artifacts stay within the organization. The output follows
-the same specialist recipes as in Claude Code.
+Set `DUMP_THIS_PUBLISHER` in the profile to steer the recommendation and non-interactive runs:
 
-## ChatGPT (custom GPT or Project)
+| Value | Delivery |
+|---|---|
+| `native` | The publisher exposed by the signed-in harness. Never a self-hosted publisher. |
+| `file` | Keep the HTML in the approved local workspace. |
+| `auto` or unset | A native publisher, then a verified self-hosted one, then the HTML file. |
+| an adapter name (for example `dumps`) | That self-hosted publisher, after verifying its destination. |
 
-ChatGPT does not load skill folders, so use the compact instructions instead:
+The skill never changes accounts, never asks for credentials in chat and never silently moves from a
+native route to a personal host. If the active harness cannot publish, it leaves the HTML ready and
+says it was not published. Each publisher is a small adapter under
+[`skills/dump-this/publishers/`](../skills/dump-this/publishers/); the routing rules are in
+[`recipes/publishing.md`](../skills/dump-this/recipes/publishing.md).
 
-1. Copy [dump-this-chatgpt.txt](https://grippado.github.io/dumps/dump-this-chatgpt.txt)
-   (source: [`agents/chatgpt/instructions.md`](../agents/chatgpt/instructions.md)).
-2. Paste it as the instructions of a custom GPT, or of a Project, so every chat in it uses them.
-3. Ask for a dump. Use ChatGPT Sites in the active workspace when available and selected; otherwise
-   ChatGPT delivers the HTML in canvas, where you can preview it.
+## The style dial: from conservative to master innovation
 
-The compact version carries the same specialists and rules, condensed to fit the instruction
-limits.
+| Level | Say it like | What changes |
+|---|---|---|
+| 1 classic | "conservative", "for the board" | strict grid, near-black on white, one restrained accent, no motion |
+| 2 refined | "clean", "minimal" | modern grotesk, hairlines instead of shadows, one perfect detail |
+| 3 bold (default) | nothing, or "bold" | display type, oversized headlines, asymmetric editorial layout, a signature element made from the content |
+| 4 avant-garde | "go wild", "experimental" | a strong concept first (newspaper front page, instrument panel, Swiss poster), generative SVG from the data |
 
-## Publishing with dumps
+You can also name an art direction in prose ("like a Swiss poster", "terminal aesthetic"). Content and
+accessibility never move with the dial. Every page ends with a one-line colophon naming the level and
+the concept.
 
-When you choose a dumps destination (or, without a question, the profile selects
-`DUMP_THIS_PUBLISHER=dumps`) and the `dumps` command verifies the
-intended server, the skill publishes for you:
+## Style packs
 
-```bash
-dumps publish <page> --title "<title>" --hidden --source agent
-```
-
-- The link works right away, but the dump stays off the public home page.
-- In the admin listing the dump shows a "do agente" badge and a highlighted **Publicar** button:
-  review the page, click it, and it goes to the home. From the terminal:
-  `dumps unarchive <id>`.
-- Ask for "on the home" or "public" to skip the review step.
-- Republishing with the same `--id` updates the page in place.
-
-## Publishing with the dumps connector
-
-With no CLI, for example on a phone, the skill can publish through the
-[MCP connector of a dumps server](auth.md#publishing-over-mcp). Add the connector to your assistant
-with the URL the server owner gave you and sign in. The skill then offers it as a destination.
-
-- The skill uses the connector only when you choose or name it. For internal material it delivers the
-  HTML file instead, unless you confirm the content can be public.
-- Anyone with the link can open the page. A new page stays off the home until the server owner lists it.
-- One page is one HTML file of up to 2 MiB.
-- When the assistant can produce the image, the skill sends a cover for the home and the link preview. Otherwise the page is published without one, and the server owner can add it with `dumps thumb <id>`.
-- Ask to update the page and the skill sends the new version with the same id. The previous content is
-  lost.
-- The server owner lists, renames and deletes pages.
-
-The connector works without the skill too. The skill adds the specialist recipes and these rules.
+A Style Pack v1 adds reusable design tokens, voice and presentation rules to the built-in dial. See the
+[pack format and validator](style-packs.md).
 
 ## Enterprise and internal publishing
 
-For an organization's internal `dumps.<org-domain>` service, use the enterprise delivery overlay in
-[`recipes/enterprise.md`](../agents/plugins/dump-this/skills/dump-this/recipes/enterprise.md) and the
-[enterprise setup guide](enterprise.md). It uses an organization-managed CLI profile and server;
-`--hidden` is not access control. The guide covers corporate SSO or VPN protection for the full
-artifact host, admin authentication and distributing the skill. Browser-only harnesses need an
-approved connector before they can publish to a private service; the skill does not use the dumps
-connector for that.
+For company material, see [enterprise.md](enterprise.md).
 
 ## Tips for better dumps
 
 - Name the type when you know it: "dump this as a comparison".
 - Give it the data: attach the CSV, paste the notes, point to the file.
-- Ask for a stable link: "use the id launch-deck".
-- Iterate: "make the KPI row compare with last month" and republish with the same id.
+- Iterate: "make the KPI row compare with last month" and publish again.

@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: manifests are valid JSON
+        run: |
+          for f in plugin.json .claude-plugin/plugin.json .claude-plugin/marketplace.json .agents/plugins/marketplace.json skills/dump-this/style-packs/*.json; do
+            jq empty "$f"
+          done
+      - name: validate public style packs
+        run: python3 -I tools/validate-style-pack.py skills/dump-this/style-packs
+      - name: version is the same everywhere
+        run: bash scripts/check-version.sh
+      - name: guardrails and neutrality of the skill
+        run: python3 -I scripts/check-guardrails.py
+      - name: docs parity (English and pt-BR)
+        run: python3 -I scripts/check-docs-parity.py
+      - name: shellcheck
+        run: shellcheck -S warning -x scripts/*.sh tests/*.sh
+      - name: version gate tests
+        run: bash tests/version-gate.sh
+      - name: dist build gate tests
+        run: bash tests/dist-gate.sh
+      - name: guardrails gate tests
+        run: bash tests/guardrails-gate.sh

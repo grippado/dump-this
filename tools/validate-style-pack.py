@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate a dumps Style Pack v1 using only the Python standard library."""
+"""Validate a dump-this Style Pack v1 using only the Python standard library."""
 
 import json
 import re
@@ -255,7 +255,7 @@ def validate_file(pack_path):
         for error in validation.errors:
             print(f"- {error}", file=sys.stderr)
         return 1
-    print(f"{pack_path}: valid dumps Style Pack v1 ({pack['id']})")
+    print(f"{pack_path}: valid dump-this Style Pack v1 ({pack['id']})")
     return 0
 
 
