@@ -25,7 +25,7 @@ sys.exit(0 if len(set(names)) == len(names) else 1)
 PY
 check "every Claude Code agent has a unique name equal to its file, a description and read-only tools" "$?"
 ! grep -lE "$forbidden" "$agents"/*.md | grep -q .; check "no specialist can spawn agents, run commands, write files, fetch the web or call connectors" "$?"
-cp "$agents/dump-critic.md" "$work/critic.md"; sed -i '' 's/^tools: Read$/tools: Read, Bash/' "$work/critic.md"
+sed 's/^tools: Read$/tools: Read, Bash/' "$agents/dump-critic.md" > "$work/critic.md"
 grep -qE "$forbidden" "$work/critic.md"; check "negative: a specialist with Bash would be caught" "$?"
 ! grep -rqE 'https?://' "$agents" "$port"; check "no specialist carries a URL" "$?"
 if [ "$(grep -L 'Do not start other agents, run commands, open URLs or publish\|never publish' "$port"/*.md | wc -l | tr -d ' ')" = 0 ]; then r=0; else r=1; fi; check "every specialist states it never starts agents, runs code or publishes" "$r"
