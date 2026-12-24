@@ -12,7 +12,7 @@ SITE = ROOT / "site"
 REPO = "https://github.com/grippado/dump-this"
 BLOB = REPO + "/blob/main/"
 PAGES = "https://grippado.github.io/dump-this/"
-RELEASE_TAG = "v1.6.0"
+RELEASE_TAG = "v1.6.1"
 RELEASE_PAGE = REPO + "/releases/tag/" + RELEASE_TAG
 ASSET = REPO + "/releases/download/" + RELEASE_TAG + "/"
 SHARE = ("https://support.claude.com/en/articles/9547008-discover-publish-customize-and-share-artifacts", "https://help.openai.com/en/articles/20001338-managing-chatgpt-sites-for-your-workspace")
@@ -70,11 +70,11 @@ T = {
         "sample_cta": "Open the sample",
         "i_h": "Install it where you work", "i_p": "One skill, one install per client. Nothing runs on a server and nothing needs an account beyond the harness you already use.",
         "i_cc": "Claude Code", "i_cx": "Codex",
-        "i_cai": "claude.ai", "i_cai_p": "One ZIP, the same for both. It is the v1.6.0 release asset.",
+        "i_cai": "claude.ai", "i_cai_p": "One ZIP, the same for both. It is the v1.6.1 release asset.",
         "i_zbtn": "Download skill ZIP", "i_zip2": "claude.ai: Settings, Capabilities, Skills, then upload the ZIP.",
         "i_gpt_steps": "ChatGPT: Plugins, the Skills tab, Add, Upload from your computer. Skills depend on your plan and workspace, and OpenAI checks each upload before it is available.", "i_help": "OpenAI help article",
         "i_fb_h": "Only if your ChatGPT has no skill upload", "i_fb_p": "Paste the instructions text as a custom GPT or Project instruction.",
-        "i_sums": "SHA256SUMS", "i_txt": "Download dump-this-chatgpt.txt", "i_rel": "Release v1.6.0 notes",
+        "i_sums": "SHA256SUMS", "i_txt": "Download dump-this-chatgpt.txt", "i_rel": "Release v1.6.1 notes",
         "b_kicker": "The ecosystem", "b_h": "Built with, published with", "b_p": "dump-this came out of this toolchain. It stands on its own: it installs and works without any of the three.",
         "b_tag_flux": "Built with", "b_tag_violeet": "Alpha, internal use", "b_tag_dumps": "Optional publisher",
         "b_flux_h": "Flux", "b_flux_p": "The workflow used to develop Dumps and dump-this, from the idea to implementation and review.", "b_flux_cta": "Explore Flux",
@@ -152,11 +152,11 @@ T = {
         "sample_cta": "Abrir o exemplo",
         "i_h": "Instale onde você trabalha", "i_p": "Uma skill, uma instalação por cliente. Nada roda em servidor e nada exige conta além do cliente que você já usa.",
         "i_cc": "Claude Code", "i_cx": "Codex",
-        "i_cai": "claude.ai", "i_cai_p": "Um ZIP, o mesmo para os dois. É o asset da release v1.6.0.",
+        "i_cai": "claude.ai", "i_cai_p": "Um ZIP, o mesmo para os dois. É o asset da release v1.6.1.",
         "i_zbtn": "Baixar skill ZIP", "i_zip2": "claude.ai: Settings, Capabilities, Skills e envie o ZIP.",
         "i_gpt_steps": "ChatGPT: Plugins, aba Skills, Adicionar, Enviar do computador. Skills dependem do seu plano e do seu workspace, e a OpenAI verifica cada envio antes de liberar.", "i_help": "Artigo de ajuda da OpenAI",
         "i_fb_h": "Só se o seu ChatGPT não tiver envio de skill", "i_fb_p": "Cole o texto de instruções como instrução de um GPT personalizado ou de um Projeto.",
-        "i_sums": "SHA256SUMS", "i_txt": "Baixar dump-this-chatgpt.txt", "i_rel": "Notas da release v1.6.0",
+        "i_sums": "SHA256SUMS", "i_txt": "Baixar dump-this-chatgpt.txt", "i_rel": "Notas da release v1.6.1",
         "b_kicker": "O ecossistema", "b_h": "Feito com, publicado com", "b_p": "O dump-this nasceu dessa cadeia de ferramentas. Ele é independente: instala e funciona sem nenhuma das três.",
         "b_tag_flux": "Feito com", "b_tag_violeet": "Alpha, uso interno", "b_tag_dumps": "Publicador opcional",
         "b_flux_h": "Flux", "b_flux_p": "O fluxo de trabalho usado para desenvolver o Dumps e o dump-this, da ideia à implementação e à revisão.", "b_flux_cta": "Conhecer o Flux",
