@@ -50,5 +50,8 @@ python3 -I scripts/build-marketplace.py
 bash tests/marketplace-gate.sh
 ```
 
+A version that was generated in a branch and never merged must not stay in the snapshot. Restore
+`marketplace/snapshot/v1.json` from `main` and build again.
+
 A recipe or style guide from the Community build is a catalog source, so changing it also needs a new item
 version.
