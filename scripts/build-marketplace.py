@@ -29,7 +29,7 @@ FORBIDDEN = [
 ]
 
 
-INVISIBLE = re.compile("[\u034f\u115f\u1160\u180b-\u180f\u3164\ufe00-\ufe0f\uffa0\U000e0100-\U000e01ef]")
+INVISIBLE = re.compile("[\u034f\u115f\u1160\u180b-\u180f\u3164\u2800\ufe00-\ufe0f\uffa0\U000e0100-\U000e01ef]")
 PROVENANCE = {"repository": "https://github.com/grippado/dump-this", "curation": "maintainer"}
 
 
@@ -84,7 +84,7 @@ def check_schema(value, schema, where):
 
 def check_text(text, where):
     for char in text:
-        if unicodedata.category(char) in {"Cc", "Cf", "Co", "Cs", "Zl", "Zp"} and char not in "\n\t":
+        if unicodedata.category(char) in {"Cc", "Cf", "Co", "Cs", "Zl", "Zp", "Cn"} and char not in "\n\t":
             raise Refused(f"{where}: control or bidirectional character U+{ord(char):04X}")
     hidden = INVISIBLE.search(text)
     if hidden:
@@ -93,11 +93,22 @@ def check_text(text, where):
     for pattern, why in FORBIDDEN:
         if re.search(pattern, text) or re.search(pattern, flat):
             raise Refused(f"{where}: {why}")
-    for url in re.findall(r"(?i)(?<![a-z0-9])(?:(?:https?|ftp|file|wss?):/{1,2}[^\s\"')>\]]*|//[a-z0-9-]+\.[a-z]{2,}[^\s\"')>\]]*|www\.[a-z0-9-]+\.[^\s\"')>\]]*)", text):
+    for url in re.findall(r"(?i)(?<![a-z0-9])(?:(?:https?|ftp|file|wss?):/{1,2}[^\s\"')>\]]*|(?:https?|ftp|wss?):[a-z0-9-]+\.[a-z0-9-]+[^\s\"')>\]]*|//[a-z0-9-]+\.[a-z0-9-]+[^\s\"')>\]]*|[a-z0-9-]+\.(?:com|net|org|io|dev|app|ai|co|br|xyz|example)/[^\s\"')>\]]*|www\.[a-z0-9-]+\.[^\s\"')>\]]*)", text):
         if url.rstrip("_*.,;:") not in ALLOWED_URLS:
             raise Refused(f"{where}: URL not allowed: {url[:80]}")
     if re.search(r"<\s*[!/]?[A-Za-z]", re.sub(r"`<[a-z]+( class=\"[a-z-]+\")?>`", "", text)):
         raise Refused(f"{where}: HTML outside an inline code span")
+
+
+def no_duplicates(pairs):
+    keys = [k for k, _ in pairs]
+    if len(set(keys)) != len(keys):
+        raise Refused("a JSON object repeats a key")
+    return dict(pairs)
+
+
+def parse(text):
+    return json.loads(text, object_pairs_hook=no_duplicates)
 
 
 def strings(value):
@@ -122,7 +133,7 @@ def read_file(root, rel):
     text = data.decode("utf-8")
     check_text(text, rel)
     if rel.endswith(".json"):
-        for value in strings(json.loads(text)):
+        for value in strings(parse(text)):
             check_text(value, rel)
     return {"path": rel, "mediaType": "application/json" if rel.endswith(".json") else "text/markdown", "sha256": sha(text), "text": text}
 
@@ -146,6 +157,8 @@ def check_pack(root, item, files):
     for key, value in declared.items():
         if value != item[key]:
             raise Refused(f"{where}: {key} differs from the Style Pack")
+    if not set(item["formats"]) <= set(pack.get("supports", [])):
+        raise Refused(f"{where}: formats the Style Pack does not support")
     if "assets" in pack:
         raise Refused(f"{where}: pack assets are not published in the catalog")
 
@@ -162,7 +175,7 @@ def verify_history(entry, schema):
             raise Refused(f"{where}: checksum mismatch in {f['path']}")
         check_text(f["text"], where)
         if f["path"].endswith(".json"):
-            for value in strings(json.loads(f["text"])):
+            for value in strings(parse(f["text"])):
                 check_text(value, where)
     item = {k: v for k, v in entry.items() if k not in ("provenance", "itemSha256")}
     item["files"] = [f["path"] for f in files]
@@ -174,12 +187,14 @@ def verify_history(entry, schema):
 
 
 def build(root, previous):
-    manifest = json.loads((root / "marketplace/items.json").read_text(encoding="utf-8"))
+    manifest = parse((root / "marketplace/items.json").read_text(encoding="utf-8"))
     schema = json.loads((root / "marketplace/schema.json").read_text(encoding="utf-8"))
     check_schema(manifest, schema, "items.json")
     skill = semver(json.loads((root / "plugin.json").read_text(encoding="utf-8"))["version"])
     withdrawn = sorted(manifest.get("withdrawn", []), key=lambda w: (w["id"], semver(w["version"])))
     gone = {(w["id"], w["version"]) for w in withdrawn}
+    if len(gone) != len(withdrawn):
+        raise Refused("withdrawn: the same version is listed twice")
     old = {}
     for entry in previous.get("items", []):
         if (entry.get("id"), entry.get("version")) in gone:
@@ -201,7 +216,7 @@ def build(root, previous):
         compat = item["compatibility"]
         if not before and not semver(compat["skillMin"]) <= skill < semver(compat["skillBelow"]):
             raise Refused(f"{where}: incompatible with the current skill version")
-        newer = [v for i, v in old if i == item["id"] and semver(v) > semver(item["version"])]
+        newer = [v for i, v in set(old) | gone if i == item["id"] and semver(v) > semver(item["version"])]
         if newer:
             raise Refused(f"{where}: older than the published {max(newer, key=semver)}")
         for value in strings({k: item[k] for k in ("title", "summary", "author")}):
@@ -231,8 +246,11 @@ def keeps(published, current, declared):
     now = {(e["id"], e["version"]): e for e in current["items"]}
     gone = {(w["id"], w["version"]) for w in current.get("withdrawn", [])}
     for w in published.get("withdrawn", []):
-        if (w["id"], w["version"]) not in gone:
-            raise Refused(f"{w['id']}@{w['version']}: a withdrawal cannot be undone")
+        if w not in current.get("withdrawn", []):
+            raise Refused(f"{w['id']}@{w['version']}: a withdrawal cannot be undone or rewritten")
+    known = {(e["id"], e["version"]) for e in published["items"] + published.get("withdrawn", [])}
+    for key in sorted(gone - known):
+        raise Refused(f"{key[0]}@{key[1]}: only a published version can be withdrawn")
     before = set()
     for e in published["items"]:
         key = (e["id"], e["version"])
