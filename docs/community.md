@@ -13,7 +13,8 @@ the source and there is no second copy to maintain.
 ## What is in it
 
 - `README.md`, `LICENSE` (MIT) and a SemVer manifest at `.claude-plugin/plugin.json` with the same
-  version as the root.
+  version as the root. The manifest also lists the documentation, support, privacy policy and terms of
+  service URLs the directory reads, taken from `catalog.json`; each points at a page in this repository.
 - The skill, its recipes, the style guide, the Style Pack v1 contract and the example pack.
 - The 17 specialists, in the portable form beside the skill and as native Claude Code subagents.
 - The Mixxed Feel library and schema.

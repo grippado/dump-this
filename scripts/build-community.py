@@ -184,6 +184,10 @@ Install the Community build or the full plugin, not both: they ship the same ski
 under the same names.
 
 Source and the full plugin: https://github.com/grippado/dump-this. Licensed under MIT.
+
+Privacy: https://github.com/grippado/dump-this/blob/main/docs/privacy.md
+Terms: https://github.com/grippado/dump-this/blob/main/docs/terms.md
+Support: https://github.com/grippado/dump-this/blob/main/docs/support.md
 """
 
 
@@ -231,6 +235,7 @@ def build(out):
     result[Path("README.md")] = README.encode("utf-8")
     result[Path(".claude-plugin/icon.png")] = (ROOT / ".claude-plugin/icon.png").read_bytes()
     root_manifest = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8"))
+    catalog = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
     manifest = {
         "name": "dump-this",
         "displayName": "dump-this",
@@ -241,6 +246,10 @@ def build(out):
         "repository": root_manifest["repository"],
         "license": "MIT",
         "keywords": root_manifest["keywords"],
+        "documentationUrl": catalog["documentationUrl"],
+        "supportUrl": catalog["supportUrl"],
+        "privacyPolicyUrl": catalog["privacyPolicyUrl"],
+        "termsOfServiceUrl": catalog["termsOfServiceUrl"],
     }
     result[Path(".claude-plugin/plugin.json")] = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     for rel, data in result.items():

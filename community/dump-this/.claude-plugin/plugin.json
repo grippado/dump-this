@@ -14,5 +14,9 @@
     "artifact",
     "report",
     "dashboard"
-  ]
+  ],
+  "documentationUrl": "https://github.com/grippado/dump-this/blob/main/README.md",
+  "supportUrl": "https://github.com/grippado/dump-this/blob/main/docs/support.md",
+  "privacyPolicyUrl": "https://github.com/grippado/dump-this/blob/main/docs/privacy.md",
+  "termsOfServiceUrl": "https://github.com/grippado/dump-this/blob/main/docs/terms.md"
 }
