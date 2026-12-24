@@ -20,7 +20,7 @@ h1{font:900 clamp(2.4rem,9vw,5.6rem)/.98 Georgia,serif;letter-spacing:-.04em;mar
 h2{font:900 clamp(1.6rem,5vw,2.4rem)/1.1 Georgia,serif;letter-spacing:-.02em;margin:0 0 8px}
 h3{font:700 1.1rem/1.25 system-ui,sans-serif;margin:0 0 6px}
 .hero{padding-top:clamp(40px,9vw,96px);padding-bottom:clamp(32px,6vw,64px)}
-.listing{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:8px;font-size:.85rem}.listing a{display:inline-flex;align-items:center;min-height:44px}.listing img{display:block;max-width:100%;height:auto}
+.listing{display:flex;flex-direction:column;align-items:flex-start;margin-top:12px}.listing a{display:inline-flex;align-items:center;min-height:44px}.listing img{display:block;max-width:100%;height:auto}.listing small{font:.75rem/1.4 system-ui,sans-serif;color:var(--mut)}
 .kicker{font:700 .8rem system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:0 0 16px}
 .lede{font-size:clamp(1.1rem,3.4vw,1.45rem);line-height:1.5;max-width:46ch;color:var(--mut);margin:0 0 24px}
 .sub{color:var(--mut);margin:0 0 20px;max-width:60ch}

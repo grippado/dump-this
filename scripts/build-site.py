@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import hashlib
 import html
 import json
 import posixpath
@@ -126,7 +127,7 @@ T = {
         "copy": "Copy",
         "copied": "Copied",
         "copy_fail": "Selected, copy it by hand",
-        "listed_alt": "Anthropic skill listed: open dump-this in the plugin directory", "listed_note": "Community directory listing, not an endorsement by Anthropic.",
+        "listed_alt": "Anthropic skill listed: open dump-this in the plugin directory", "listed_note": "Listed in Anthropic Community",
         "p_set": "Set DUMP_THIS_PUBLISHER in your profile to steer the recommendation and non-interactive runs:",
         "p_native": "The publisher of the signed-in harness. Never a self-hosted one.",
         "p_file": "The HTML stays in your local workspace.",
@@ -209,7 +210,7 @@ T = {
         "copy": "Copiar",
         "copied": "Copiado",
         "copy_fail": "Selecionado, copie manualmente",
-        "listed_alt": "Skill listada na Anthropic: abrir o dump-this no diretório de plugins", "listed_note": "Listagem no diretório Community, sem endosso da Anthropic.",
+        "listed_alt": "Skill listada na Anthropic: abrir o dump-this no diretório de plugins", "listed_note": "Listado na Anthropic Community",
         "p_set": "Defina DUMP_THIS_PUBLISHER no perfil para orientar a recomendação e as execuções não interativas:",
         "p_native": "O publicador do harness autenticado. Nunca um self-hosted.",
         "p_file": "O HTML fica no seu workspace local.",
@@ -231,6 +232,11 @@ def rl(page_dir, target):
     return "./" if r == "." else (r + "/" if target.endswith("/") or not posixpath.splitext(target)[1] else r)
 
 
+def asset(page_dir, name):
+    digest = hashlib.sha256((SITE / "assets" / name).read_bytes()).hexdigest()[:8]
+    return rl(page_dir, "assets/" + name) + "?v=" + digest
+
+
 def esc(s):
     return html.escape(s, quote=True)
 
@@ -245,7 +251,7 @@ def head(t, title, desc, pd, path):
         f'<meta property="og:image" content="{PAGES}examples/thumbs/landing.jpg">\n<meta name="twitter:card" content="summary_large_image">\n'
         f'<meta property="og:title" content="{esc(title)}">\n<meta property="og:description" content="{esc(desc)}">\n'
         f'<link rel="alternate" hreflang="en" href="{PAGES}{path[0]}">\n<link rel="alternate" hreflang="pt-BR" href="{PAGES}pt-BR/{path[0]}">\n'
-        f'<link rel="stylesheet" href="{rl(pd, "assets/site.css")}">\n</head>\n'
+        f'<link rel="stylesheet" href="{asset(pd, "site.css")}">\n</head>\n'
     )
 
 
@@ -323,7 +329,7 @@ def landing(key):
     out += '<main id="main">\n<section class="hero wrap">'
     out += f'<p class="kicker">{esc(t["kicker"])}</p><h1>{esc(t["h1"])}</h1><p class="lede">{esc(t["lede"])}</p>'
     out += f'<p class="ctas"><a class="btn primary" href="#install">{esc(t["cta1"])}</a><a class="btn" href="{mk}">{esc(t["cta2"])}</a></p>'
-    out += f'<p class="listing"><a href="{LISTING}"><img src="{rl(pd, "assets/anthropic-listed.svg")}" alt="{esc(t["listed_alt"])}" width="180" height="28"></a> <span>{esc(t["listed_note"])}</span></p></section>\n'
+    out += f'<div class="listing"><a href="{LISTING}"><img src="{rl(pd, "assets/anthropic-listed.svg")}" alt="{esc(t["listed_alt"])}" width="148" height="23"></a><small>{esc(t["listed_note"])}</small></div></section>\n'
     out += f'<section class="wrap" id="gallery"><h2>{esc(t["g_h"])}</h2><p class="sub">{esc(t["g_p"])}</p><ul class="cards gal">'
     idx = 0 if key == "en" else 1
     for slug, name, blurb in GALLERY:
@@ -343,7 +349,7 @@ def landing(key):
     for name, href in ECOSYSTEM:
         out += tab_card(t[f"b_{name}_h"], t[f"b_{name}_p"], href, t[f"b_{name}_cta"], tag=t[f"b_tag_{name}"])
     out += f'</ul><p class="note">{esc(t["b_note"])}</p></section>\n</main>\n'
-    out += foot(t).replace("</body>", f"<script src=\"{rl(pd, 'assets/copy.js')}\"></script>\n</body>")
+    out += foot(t).replace("</body>", f"<script src=\"{asset(pd, 'copy.js')}\"></script>\n</body>")
     return out
 
 
@@ -410,7 +416,7 @@ def marketplace(key):
     for n in ("rm1", "rm3"):
         out += tab_card(t[n + "_h"], t[n + "_p"], None, "", tag=t["soon"], soon=True)
     out += '</ul></section>\n</main>\n'
-    out += foot(t).replace("</body>", f"<script src=\"{rl(pd, 'assets/tabs.js')}\"></script>\n</body>")
+    out += foot(t).replace("</body>", f"<script src=\"{asset(pd, 'tabs.js')}\"></script>\n</body>")
     return out
 
 
@@ -433,7 +439,7 @@ def demo(key):
             f'<span id="copy-status" role="status" aria-live="polite"></span></p>'
             f'<p class="note">{esc(t["try_note"])}</p></section>\n')
     out += f'<section><h2>{esc(t["dm_how"])}</h2><p class="sub">{esc(t["dm_how_p"])}</p></section>\n</main>\n'
-    out += foot(t).replace("</body>", f"<script src=\"{rl(pd, 'assets/copy.js')}\"></script>\n</body>")
+    out += foot(t).replace("</body>", f"<script src=\"{asset(pd, 'copy.js')}\"></script>\n</body>")
     return out
 
 
