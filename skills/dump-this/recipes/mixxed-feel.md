@@ -1,8 +1,9 @@
 # Mixxed Feel
 
-Read this only when the user asks for Mixxed Feel, names the feelings they want ("calm but trustworthy",
-"playful", "urgent", "dramatic"), or asks to remix the feel of a style they already chose. Without one of
-those requests nothing here applies: the style dial decides, as in `style.md`.
+Read this when the user asks for Mixxed Feel, names the feelings they want ("calm but trustworthy",
+"playful", "urgent", "dramatic"), or asks to remix the feel of a style they already chose. Every one of those
+requests takes the creative route of `specialists.md`, so read that file too. Without one of them nothing here
+applies: the style dial decides, as in `style.md`, and an explicit style on its own is not a request for this.
 
 ## Inputs
 
@@ -63,6 +64,7 @@ Feel: calm and trust, intensity 3, seed spring-1, concept quiet ledger."
 
 ## What is not here
 
-Specialist roles for the recipe, the style and the creative direction (Director, Composer, Critic) are in
-`specialists.md`. Read it when the user asks for specialists or a creative direction. Otherwise do the work in
-this conversation and start no other agent. Publishing stays the separate, explicit step of the skill.
+The roles for the recipe, the style and the creative direction (Director, Composer, Critic) are in
+`specialists.md`. A Mixxed Feel page always takes its creative route: subagents where the harness has them,
+inline where it does not. Steps 3 to 5 above are what the Composer and the Critic do on that route.
+Publishing stays the separate, explicit step of the skill.

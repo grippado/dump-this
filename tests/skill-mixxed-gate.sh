@@ -10,7 +10,7 @@ args=(--primary calm --secondary trust --intensity 3 --recipe report --seed spri
 
 [ -f "$recipe" ]; check "the Mixxed Feel recipe is part of the skill" "$?"
 grep -q 'recipes/mixxed-feel.md' "$root/skills/dump-this/SKILL.md" && grep -q 'mixxed-feel.md' "$root/skills/dump-this/recipes/style.md"; check "SKILL.md and style.md send the reader to it only on request" "$?"
-grep -q 'No overlay without the request' "$recipe" && grep -q 'start no other agent' "$recipe"; check "the recipe keeps the overlay rule and forbids other agents" "$?"
+grep -q 'No overlay without the request' "$recipe" && grep -q 'starts another agent' "$root/skills/dump-this/recipes/specialists.md"; check "the recipe keeps the overlay rule and the routing file forbids other agents" "$?"
 for needle in '4.5:1' '360px' 'prefers-reduced-motion' '44px' 'keyboard'; do grep -q -- "$needle" "$recipe"; check "the recipe states the limit: $needle" "$?"; done
 ! grep -qi 'dumps' "$recipe"; check "the recipe stays publisher neutral" "$?"
 

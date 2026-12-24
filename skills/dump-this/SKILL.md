@@ -72,9 +72,14 @@ guide expresses each level; it does not add dial positions.
 ## 4. Read the rules, then the recipe
 
 Read `recipes/base.md` and then `recipes/<type>.md` from this skill's folder. Follow style, base
-and type recipe. When the user asks for Mixxed Feel or names the feelings they want, also read
-`recipes/mixxed-feel.md`, and `recipes/specialists.md` when they ask for specialists or a creative
-direction. Read `recipes/publishing.md` before every delivery. In enterprise mode, also read
+and type recipe. Then read the two short guides for this page and apply them yourself, in this
+conversation, with no subagent: `specialists/dump-recipe-<type>.md` and
+`specialists/dump-style-<level>.md` (level: classic, refined, bold or avant-garde, or byos when a
+style pack is used). They exist to push the page away from the generic look, and they cost two small
+file reads. When the user asks for Mixxed Feel, for an overlay on a style they chose, names the
+feelings they want, or asks for specialists or a creative direction, also read `recipes/mixxed-feel.md`
+and `recipes/specialists.md` and take the creative route they describe. An explicit style or level on
+its own is not one of those requests. Read `recipes/publishing.md` before every delivery. In enterprise mode, also read
 `recipes/enterprise.md` and follow its delivery and access rules. If the files are not available
 (for example when these instructions were pasted into a chat), apply the summary below.
 

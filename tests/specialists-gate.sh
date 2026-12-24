@@ -46,6 +46,40 @@ PY
 check "the routing recipe names only specialists that exist and all three creative roles" "$?"
 for needle in 'paste' 'criticBudget` to 2' 'subagents' 'inline' 'validate.py' 'criticBudget' 'Overlay' 'starts another agent' 'publishes'; do grep -qi -- "$needle" "$rec"; check "routing recipe covers: $needle" "$?"; done
 grep -q 'specialists.md' "$root/skills/dump-this/SKILL.md" && grep -q 'specialists.md' "$root/skills/dump-this/recipes/mixxed-feel.md"; check "SKILL.md and the Mixxed Feel recipe route to it" "$?"
+python3 -I - "$rec" "$root/skills/dump-this" <<'PY'
+import re, sys
+from pathlib import Path
+rows = {}
+for line in Path(sys.argv[1]).read_text(encoding="utf-8").splitlines():
+    m = re.match(r"^\| (.+?) \| (default|specialists|creative) \|$", line)
+    if m:
+        rows[m.group(1)] = m.group(2)
+def route(prefix):
+    hits = [v for k, v in rows.items() if k.startswith(prefix)]
+    return hits[0] if len(hits) == 1 else None
+expect = {
+    "Nothing about style": "default",
+    "An explicit style or level": "default",
+    "A style pack": "default",
+    "Mixxed Feel as the style": "creative",
+    "An overlay on a style": "creative",
+    "Feelings named": "creative",
+    "Specialists asked for by name": "specialists",
+    "A creative direction asked for": "creative",
+}
+sys.exit(0 if all(route(k) == v for k, v in expect.items()) and len(rows) == len(expect) else 1)
+PY
+check "trigger table: explicit style and style packs stay on the default route, Mixxed Feel, overlay, feelings and creative direction take the creative route" "$?"
+skill="$root/skills/dump-this"
+grep -q 'specialists/dump-recipe-<type>.md' "$skill/SKILL.md" && grep -q 'specialists/dump-style-<level>.md' "$skill/SKILL.md" && grep -q 'with no subagent' "$skill/SKILL.md"; check "SKILL.md reads the recipe and style guides inline by default, with no subagent" "$?"
+grep -q 'An explicit style or level on' "$skill/SKILL.md" && grep -q 'is not one of those requests' "$skill/SKILL.md"; check "SKILL.md says an explicit style alone does not trigger the creative route" "$?"
+for trig in 'Mixxed Feel' 'overlay' 'feelings' 'specialists or a creative direction'; do grep -q "$trig" "$skill/SKILL.md"; check "SKILL.md names the trigger: $trig" "$?"; done
+grep -q 'specialists.md' "$skill/recipes/mixxed-feel.md" && grep -q 'specialists.md' "$skill/recipes/style.md" && grep -q 'always takes its creative route' "$skill/recipes/mixxed-feel.md"; check "Mixxed Feel recipe and style recipe agree with the routing file" "$?"
+! grep -rqi 'only when .* asks for specialists' "$skill/SKILL.md" "$skill/recipes"; check "no file keeps the old condition that left Mixxed Feel out of the routing" "$?"
+missing=0
+for ty in report story slides dashboard doc comparison changelog landing; do [ -f "$skill/recipes/$ty.md" ] && [ -f "$port/dump-recipe-$ty.md" ] || missing=1; done
+for lv in classic refined bold avant-garde byos mixxed-feel; do [ -f "$port/dump-style-$lv.md" ] || missing=1; done
+if [ "$missing" = 0 ]; then r=0; else r=1; fi; check "every page type and every style level has the guide the default route reads" "$r"
 python3 -I "$root/scripts/check-guardrails.py" >/dev/null 2>&1; check "guardrails and neutrality hold with the specialists in the skill" "$?"
 g="$root/prototypes/mixxed-feel/gallery/index.html"
 [ "$(grep -o '<article>' "$g" | wc -l | tr -d ' ')" = "3" ] && grep -q 'name="viewport"' "$g" && ! grep -qi '<script\|https\?://' "$g" && grep -q "not rendered pages" "$g"; check "gallery: three contracts, responsive, no script, no external request, honest about what it shows" "$?"

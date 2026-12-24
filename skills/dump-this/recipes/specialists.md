@@ -1,8 +1,29 @@
 # Specialists
 
-Read this only when the user asks for specialists or for a creative direction, or when Mixxed Feel is the
-style (see `mixxed-feel.md`). Without one of those requests, write the page yourself as the other recipes
-say. The specialists are guidance for one page, never extra work for every page.
+There are three routes, and the request decides which one.
+
+| Request | Route |
+|---|---|
+| Nothing about style, specialists or feelings | default |
+| An explicit style or level, with no overlay ("classic", "bold", "like a Swiss poster") | default |
+| A style pack (Style Pack v1) | default |
+| Mixxed Feel as the style | creative |
+| An overlay on a style the user chose | creative |
+| Feelings named ("calm but trustworthy", "playful") | creative |
+| Specialists asked for by name, with an explicit style or none | specialists |
+| A creative direction asked for by name | creative |
+
+**Default route.** No subagent. Read the recipe guide and the style guide for this page
+(`dump-recipe-<type>` and `dump-style-<level>`, `-byos` for a pack) and apply them in this conversation,
+as `SKILL.md` step 4 says. An explicit style stays exactly as chosen: never varied, no sampler.
+
+**Specialists route.** The same two guides, run as subagents where the harness has them (inline where it
+does not), because the user asked for specialists. The style stays as chosen, and there is no sampler and no
+Director.
+
+**Creative route.** The rest of this file: the sampler of `mixxed-feel.md`, then the Director, the Composer
+and the Critic, with the recipe and style specialists beside them. Run them as subagents where the harness
+has subagents, and inline where it does not.
 
 ## What ships
 
@@ -15,7 +36,7 @@ Seventeen small instruction files sit beside this skill in `../specialists/`, on
 - Creative direction: `dump-art-director`, `dump-composer`, `dump-critic`.
 
 Two axes, not one agent per combination: pick one recipe specialist for the page type and one style specialist
-for the visual direction, then add the three creative roles only for a Mixxed Feel page.
+for the visual direction, then add the three creative roles on the creative route.
 
 In Claude Code the same files are also installed as subagents named `dump-this:<id>` (for example
 `dump-this:dump-recipe-report`), each with read-only access.
@@ -34,9 +55,10 @@ In Claude Code the same files are also installed as subagents named `dump-this:<
 
 Either way, you stay in charge of the page and of every file written.
 
-## Mixxed Feel, headless creative direction
+## The creative route, step by step
 
-1. Director: send the brief and the sampler output of `mixxed-feel.md`. It returns one ArtDirection v1 JSON
+0. Run the sampler first, as `mixxed-feel.md` says, so the Director gets the open axes and their options.
+1. Director: send the brief and the sampler output. It returns one ArtDirection v1 JSON
    contract. Save it to a scratch file and check it with `python3 ../mixxed-feel/validate.py <file>`. Without
    Python, read it against `../mixxed-feel/schema.json` by hand. If it does not validate, send it back once
    with the errors, then stop and use the sampler output directly.
