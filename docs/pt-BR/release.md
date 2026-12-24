@@ -9,8 +9,8 @@ do repositório executa cada passo abaixo.
 1. Parta de um checkout limpo da `main`.
 2. Rode `scripts/release-check.sh`. Ele confere a versão em todo lugar, os guardrails, a paridade
    dos docs, o site gerado, a página de amostra e o site em 360px, se o build do dist é
-   reproduzível, e uma instalação limpa mais um upgrade a partir da `v1.3.0` no Claude Code e no
-   Codex, com `dump-this@dump-this` e com `dump-this@dumps`, em perfis descartáveis.
+   reproduzível, e uma instalação limpa mais um upgrade e rollback a partir da `v1.3.0` e da `v1.4.0` no
+   Claude Code e no Codex, com `dump-this@dump-this` e com `dump-this@dumps`, em perfis descartáveis.
 3. Renomeie `[Unreleased]` no `CHANGELOG.md` para a versão e a data, num commit só disso.
 
 ## Tag e release
