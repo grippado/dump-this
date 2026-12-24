@@ -14,6 +14,8 @@ All notable changes to this project are documented here. The format follows
   `get_catalog_item` and `recommend_combinations`. Source and tests only; nothing is deployed.
 - `scripts/build-openai-edition.py`: a separate OpenAI build of the plugin with the optional catalog connection,
   a fallback to the bundled files and review test cases. The other packages are unchanged.
+- A separate Wrangler file and script for a temporary debug address of the catalog server, which expires on its
+  own, with a CI gate that keeps routes out of the main config and deploys out of CI. Nothing is deployed by it.
 
 ## [1.6.1] - 2026-12-24
 

@@ -3,7 +3,7 @@
 [English](../openai-edition.md)
 
 Uma versão separada do plugin: a mesma skill mais uma conexão opcional com o [servidor do catálogo](catalog-server.md).
-Os ZIPs comuns, o plugin do Claude e a versão Community não mudam. Nada aqui foi publicado nem submetido.
+Os ZIPs comuns, o plugin do Claude e a versão Community não mudam. Nada foi submetido e não existe servidor de produção.
 
 ## O que a edição acrescenta
 
@@ -53,7 +53,7 @@ Não conferido: ChatGPT, servidor remoto, o portal da OpenAI e uma sessão de mo
 Cada um exige aprovação explícita.
 
 1. Revisar e mergear o catálogo, depois o servidor, depois esta edição.
-2. Criar o registro DNS e publicar o Worker de debug em `dump-this-mcp-debug.gripp.link`, com a rota acrescentada em `mcp/wrangler.jsonc`.
+2. Publicar o [endereço temporário de debug](catalog-server.md#endereço-temporário-de-debug); o custom domain cria o registro DNS e o certificado.
 3. Testar no ChatGPT e no Codex contra o servidor de debug e gravar a demo.
 4. Acrescentar a rota de produção, publicar `dump-this-mcp.gripp.link` com `SOURCE_COMMIT` no commit publicado
    e mergear a atualização das páginas de privacidade, segurança e servidor, que hoje dizem que nada foi publicado.
@@ -71,9 +71,63 @@ rascunho só com skills com este nome. Se tiver, a versão com MCP pode precisar
 
 O guia de submissão coloca `auth` dentro de cada entrada de servidor, em `extensions["com.openai"]`. O schema
 público do `mcp.json` não permite essa chave, e o Codex CLI 0.180.0 ignorou o servidor inteiro quando o plugin
-instalado a tinha. Por isso o bloco só é escrito com `--submission`. O gate 3 testa o pacote sem o bloco e por
-isso não prova nada sobre ele; o gate 7 prova. Se as ferramentas não aparecerem ali, pergunte no portal se o bloco
-pode ficar fora.
+instalado a tinha. Por isso o bloco só é escrito com `--submission`, e do jeito que sai esse pacote não entrega o
+servidor ao Codex. Isso bloqueia a submissão, não os testes em debug.
+
+Num teste local com `codex mcp list`, um pacote no formato do Codex (`.codex-plugin/plugin.json` com
+`mcpServers` apontando para `.mcp.json`, sem `plugin.json` na raiz) manteve o servidor com o mesmo bloco `auth`.
+Isso mostra só que a configuração é lida; não se sabe se o portal aceita esse formato com os dados de revisão.
+Decida o formato antes do gate 6; o gate 7 confirma.
+
+## Testar no endereço de debug
+
+Duas trilhas separadas. Registre em cada caso: a ferramenta escolhida, os argumentos, o resultado, `snapshotId`,
+`deployment.commit` e que nenhum argumento leva texto da conversa. Os casos estão em `openai/review.json`.
+
+**ChatGPT, só o servidor.** Em `https://chatgpt.com/plugins`, escolha o botão de mais, **Add custom MCP
+server**, informe `https://dump-this-mcp-debug.gripp.link/mcp` sem autenticação, aceite o aviso de risco e crie
+como plugin. Confirme quatro ferramentas. Isto testa o servidor sem a skill: rode os casos positivos 1 a 4 e os
+três negativos. O positivo 5 precisa da skill. Servidores próprios dependem da política da conta e do workspace.
+
+**Codex, edição instalada.** Gere contra o servidor de debug, sem `--local` nem `--submission`:
+
+```bash
+python3 -I scripts/build-openai-edition.py --mcp-url https://dump-this-mcp-debug.gripp.link/mcp
+```
+
+Descompacte o resultado em `plugins/dump-this/` de uma pasta vazia e acrescente ali `.agents/plugins/marketplace.json`:
+
+```json
+{"name": "local-debug", "plugins": [{"name": "dump-this", "source": {"source": "local", "path": "./plugins/dump-this"},
+  "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}, "category": "Productivity"}]}
+```
+
+A partir dessa pasta:
+
+```bash
+codex plugin marketplace add "$PWD"
+```
+
+```bash
+codex plugin add dump-this@local-debug
+```
+
+```bash
+codex mcp list
+```
+
+Rode os cinco casos positivos e os três negativos, depois um pedido de página após a validade ou a remoção para
+ver o aviso de fallback. Desfaça com:
+
+```bash
+codex plugin remove dump-this@local-debug
+```
+
+```bash
+codex plugin marketplace remove local-debug
+```
+
+O teste passa quando os oito casos se comportam como escrito e o fallback não cita id de catálogo.
 
 ## Roteiro da demo
 

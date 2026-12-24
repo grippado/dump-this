@@ -5,6 +5,7 @@ import { createServer } from "./server";
 export interface Env {
   ALLOWED_ORIGINS?: string;
   SOURCE_COMMIT?: string;
+  EXPIRES_AT?: string;
   OPENAI_CHALLENGE_TOKEN?: string;
   LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
@@ -14,6 +15,12 @@ const MAX_BODY_BYTES = 16 * 1024;
 const CORS_HEADERS = "content-type, accept, mcp-protocol-version, mcp-method, mcp-name";
 
 const quiet = () => {};
+
+const UTC_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+
+function expired(until: string) {
+  return !UTC_INSTANT.test(until) || !(Date.now() < Date.parse(until));
+}
 
 function plain(status: number, body: string, headers: Record<string, string> = {}) {
   return new Response(body, { status, headers: { "content-type": "text/plain; charset=utf-8", "x-content-type-options": "nosniff", ...headers } });
@@ -70,6 +77,7 @@ async function serve(request: Request, env: Env): Promise<Response> {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    if (env.EXPIRES_AT !== undefined && expired(env.EXPIRES_AT)) return plain(410, "gone");
     const { pathname } = new URL(request.url);
     if (pathname === "/.well-known/openai-apps-challenge") {
       if (request.method !== "GET" || !env.OPENAI_CHALLENGE_TOKEN) return plain(404, "not found");

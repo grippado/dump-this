@@ -1,0 +1,32 @@
+{
+  "name": "dump-this-mcp-debug",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "logpush": false,
+  "observability": {
+    "enabled": false
+  },
+  "routes": [
+    {
+      "pattern": "dump-this-mcp-debug.gripp.link",
+      "custom_domain": true
+    }
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "http://localhost:6274,http://127.0.0.1:6274",
+    "SOURCE_COMMIT": "",
+    "EXPIRES_AT": ""
+  },
+  "ratelimits": [
+    {
+      "name": "LIMITER",
+      "namespace_id": "526001",
+      "simple": {
+        "limit": 120,
+        "period": 60
+      }
+    }
+  ]
+}

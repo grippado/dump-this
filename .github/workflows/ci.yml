@@ -75,6 +75,8 @@ jobs:
         run: bash tests/policy-gate.sh
       - name: OpenAI edition gate tests
         run: bash tests/openai-edition-gate.sh
+      - name: the debug address is isolated and nothing deploys by itself
+        run: bash tests/mcp-deploy-gate.sh
       - uses: pnpm/action-setup@v4
         with:
           package_json_file: mcp/package.json
@@ -90,3 +92,4 @@ jobs:
           pnpm typecheck
           pnpm test
           pnpm build
+          pnpm build:debug

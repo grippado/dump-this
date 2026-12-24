@@ -3,7 +3,8 @@
 [Português](pt-BR/openai-edition.md)
 
 A separate build of the plugin: the same skill plus an optional connection to the [catalog server](catalog-server.md).
-The plain ZIPs, the Claude plugin and the Community build do not change. Nothing here is deployed or submitted.
+The plain ZIPs, the Claude plugin and the Community build do not change. Nothing is submitted and there is no
+production server.
 
 ## What the edition adds
 
@@ -53,7 +54,7 @@ Not checked: ChatGPT, a remote server, the OpenAI portal, and a model session wi
 Each needs an explicit approval.
 
 1. Review and merge the catalog, then the server, then this edition.
-2. Create the DNS record and deploy the debug Worker at `dump-this-mcp-debug.gripp.link`, with its route added to `mcp/wrangler.jsonc`.
+2. Deploy the [temporary debug address](catalog-server.md#temporary-debug-address); the custom domain creates its DNS record and certificate.
 3. Test from ChatGPT and Codex against the debug server and record the demo.
 4. Add the production route, deploy `dump-this-mcp.gripp.link` with `SOURCE_COMMIT` set to the deployed commit
    and merge the update of the privacy, security and server pages, which today say nothing is deployed.
@@ -71,8 +72,63 @@ skills-only draft with this name. If it does, the MCP version may need a new plu
 
 The submission guide puts `auth` inside each server entry under `extensions["com.openai"]`. The public schema of
 `mcp.json` does not allow that key, and Codex CLI 0.180.0 ignored the whole server when the installed plugin had
-it. So the block is written only with `--submission`. Gate 3 tests the package without it, so it proves nothing
-about that block; gate 7 does. If the tools are not listed there, ask the portal whether the block can be left out.
+it. So the block is written only with `--submission`, and as built that package does not give Codex the server.
+This blocks the submission, not the debug tests.
+
+In a local test with `codex mcp list`, a package in the Codex format (`.codex-plugin/plugin.json` with
+`mcpServers` pointing to `.mcp.json`, and no root `plugin.json`) kept the server with the same `auth` block. That
+only shows the configuration is read; whether the portal accepts that format with the review data is not known.
+Decide the format before gate 6, and gate 7 confirms it.
+
+## Test against the debug address
+
+Two separate tracks. Record for each case: the tool chosen, its arguments, the result, `snapshotId`,
+`deployment.commit`, and that no argument carries conversation text. The cases are in `openai/review.json`.
+
+**ChatGPT, server only.** At `https://chatgpt.com/plugins`, choose the plus button, **Add custom MCP server**,
+enter `https://dump-this-mcp-debug.gripp.link/mcp` with no authentication, accept the risk warning and create it
+as a plugin. Confirm four tools. This tests the server without the skill: run positive cases 1 to 4 and the three
+negative cases. Positive case 5 needs the skill. Custom servers depend on the account and workspace policy.
+
+**Codex, installed edition.** Build against the debug server, without `--local` or `--submission`:
+
+```bash
+python3 -I scripts/build-openai-edition.py --mcp-url https://dump-this-mcp-debug.gripp.link/mcp
+```
+
+Unzip the result into `plugins/dump-this/` of an empty folder and add `.agents/plugins/marketplace.json` there:
+
+```json
+{"name": "local-debug", "plugins": [{"name": "dump-this", "source": {"source": "local", "path": "./plugins/dump-this"},
+  "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}, "category": "Productivity"}]}
+```
+
+From that folder:
+
+```bash
+codex plugin marketplace add "$PWD"
+```
+
+```bash
+codex plugin add dump-this@local-debug
+```
+
+```bash
+codex mcp list
+```
+
+Run the five positive and three negative cases, then one page request after expiry or removal to see the
+fallback notice. Undo with:
+
+```bash
+codex plugin remove dump-this@local-debug
+```
+
+```bash
+codex plugin marketplace remove local-debug
+```
+
+The test passes when the eight cases behave as written and the fallback names no catalog id.
 
 ## Demo script
 
