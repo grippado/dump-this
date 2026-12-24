@@ -88,6 +88,10 @@ repository.
 
 Style packs and recipes are welcome through pull requests. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Privacy, terms and support
+
+Privacy: [docs/privacy.md](docs/privacy.md). Terms: [docs/terms.md](docs/terms.md). Support: [docs/support.md](docs/support.md).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

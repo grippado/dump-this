@@ -1,6 +1,6 @@
 {
   "name": "dump-this",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Create polished, self-contained HTML artifacts and route them to the active publisher.",
   "author": {
     "name": "Grippado"

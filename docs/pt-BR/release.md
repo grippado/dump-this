@@ -9,7 +9,7 @@ do repositório executa cada passo abaixo.
 1. Parta de um checkout limpo da `main`.
 2. Rode `scripts/release-check.sh`. Ele confere a versão em todo lugar (`plugin.json`, os dois manifests do Claude, a skill e o site, todos com o mesmo SemVer; isso permite ao Claude exibir a versão declarada, e a interface do claude.ai ainda não foi validada), os guardrails, a paridade
    dos docs, o site gerado, a página de amostra e o site em 360px, se o build do dist é
-   reproduzível, e uma instalação limpa mais um upgrade e rollback a partir da `v1.3.0`, da `v1.4.0`, da `v1.4.1`, da `v1.5.0` e da `v1.5.1` no
+   reproduzível, e uma instalação limpa mais um upgrade e rollback a partir da `v1.3.0`, da `v1.4.0`, da `v1.4.1`, da `v1.5.0`, da `v1.5.1` e da `v1.6.0` no
    Claude Code e no Codex, com `dump-this@dump-this` e com `dump-this@dumps`, em perfis descartáveis.
    O bundle Community em `community/dump-this` é regenerado pelo `scripts/build-community.py` e
    checado quanto a drift pelo mesmo script, então leva a nova versão sozinho.

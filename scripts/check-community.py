@@ -100,6 +100,17 @@ def main():
         bad = FORBIDDEN_MANIFEST_KEYS & set(manifest)
         if bad:
             errors.append(f"manifest: chaves proibidas {sorted(bad)}")
+        catalog_path = ROOT / "catalog.json"
+        if not catalog_path.is_file():
+            errors.append("catalog.json ausente")
+        else:
+            catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+            for key in ("documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl"):
+                value = manifest.get(key)
+                if not isinstance(value, str) or not value.startswith("https://"):
+                    errors.append(f"manifest: {key} ausente ou sem https")
+                elif value != catalog.get(key):
+                    errors.append(f"manifest: {key} difere de catalog.json")
         if manifest.get("license") != "MIT" or not (BUNDLE / "LICENSE").is_file():
             errors.append("licença MIT ou arquivo LICENSE ausente")
     skill_md = SKILL / "SKILL.md"

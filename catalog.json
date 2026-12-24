@@ -1,0 +1,11 @@
+{
+  "documentationUrl": "https://github.com/grippado/dump-this/blob/main/README.md",
+  "supportUrl": "https://github.com/grippado/dump-this/blob/main/docs/support.md",
+  "privacyPolicyUrl": "https://github.com/grippado/dump-this/blob/main/docs/privacy.md",
+  "termsOfServiceUrl": "https://github.com/grippado/dump-this/blob/main/docs/terms.md",
+  "defaultPrompt": [
+    "Make a changelog page from this conversation",
+    "Turn these notes into a shareable one-page report, calm and trustworthy",
+    "Make a short slide deck from this document with Mixxed Feel, intensity 2"
+  ]
+}

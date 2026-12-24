@@ -27,6 +27,18 @@ check "openai: ícone e LICENSE" test -f "$WORK/oai/assets/icon.png" -a -f "$WOR
 refuse "openai: sem .mcp.json, hooks nem apps" bash -c "ls -a '$WORK/oai' | grep -E '^(\.mcp\.json|hooks|\.app\.json|apps)$'"
 refuse "zips sem .DS_Store nem __MACOSX" bash -c "unzip -l '$WORK/a/dump-this.zip' '$WORK/a/dump-this-openai.zip' | grep -E 'DS_Store|__MACOSX'"
 check "shortDescription até 30 caracteres" python3 -I -c "import json,sys;sys.exit(0 if len(json.load(open('$WORK/oai/plugin.json'))['extensions']['com.openai']['interface']['shortDescription'])<=30 else 1)"
+check "openai: URLs de suporte, privacidade e termos e defaultPrompt iguais ao catalog.json" python3 -I -c "
+import json,sys
+i=json.load(open('$WORK/oai/plugin.json'))['extensions']['com.openai']['interface']
+c=json.load(open('$REPO/catalog.json'))
+ok=(i.get('supportURL')==c['supportUrl'] and i.get('privacyPolicyURL')==c['privacyPolicyUrl'] and i.get('termsOfServiceURL')==c['termsOfServiceUrl'] and i.get('defaultPrompt')==c['defaultPrompt'])
+ok=ok and len(i['defaultPrompt'])<=3 and all(len(p)<=128 for p in i['defaultPrompt']) and all(len(i[k])<=1024 and i[k].startswith('https://') for k in ('supportURL','privacyPolicyURL','termsOfServiceURL','websiteURL'))
+sys.exit(0 if ok else 1)"
+check "openai: mesmas URLs do manifest Community" python3 -I -c "
+import json,sys
+i=json.load(open('$WORK/oai/plugin.json'))['extensions']['com.openai']['interface']
+m=json.load(open('$REPO/community/dump-this/.claude-plugin/plugin.json'))
+sys.exit(0 if (i['supportURL'],i['privacyPolicyURL'],i['termsOfServiceURL'])==(m['supportUrl'],m['privacyPolicyUrl'],m['termsOfServiceUrl']) else 1)"
 refuse "openai: sem campo skills nem mcpServers" grep -E '"(skills|mcpServers)"' "$WORK/oai/plugin.json"
 check "ícone PNG 512x512" python3 -I -c "
 import struct,sys
