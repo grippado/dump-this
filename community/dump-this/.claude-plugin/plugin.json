@@ -1,0 +1,18 @@
+{
+  "name": "dump-this",
+  "displayName": "dump-this",
+  "version": "1.5.1",
+  "description": "Create polished, self-contained HTML pages with specialist recipes and style levels. Markdown and JSON only, no scripts or servers.",
+  "author": {
+    "name": "Grippado"
+  },
+  "homepage": "https://github.com/grippado/dump-this",
+  "repository": "https://github.com/grippado/dump-this",
+  "license": "MIT",
+  "keywords": [
+    "html",
+    "artifact",
+    "report",
+    "dashboard"
+  ]
+}

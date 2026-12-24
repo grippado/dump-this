@@ -26,6 +26,10 @@ jobs:
         run: python3 -I scripts/check-guardrails.py
       - name: docs parity (English and pt-BR)
         run: python3 -I scripts/check-docs-parity.py
+      - name: community bundle has no drift and passes its allowlist
+        run: |
+          python3 -I scripts/build-community.py --check
+          python3 -I scripts/check-community.py
       - name: shellcheck
         run: shellcheck -S warning -x scripts/*.sh tests/*.sh
       - name: version gate tests
@@ -48,3 +52,5 @@ jobs:
         run: bash tests/specialists-gate.sh
       - name: The three-interpretation demo is self-contained
         run: bash tests/demo-gate.sh
+      - name: community bundle gate tests
+        run: bash tests/community-gate.sh

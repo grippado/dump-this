@@ -51,10 +51,13 @@ step "manifests are valid JSON" bash -c 'for f in plugin.json .claude-plugin/plu
 step "style packs validate" python3 -I tools/validate-style-pack.py skills/dump-this/style-packs
 step "version is the same everywhere" bash scripts/check-version.sh
 step "guardrails and neutrality" python3 -I scripts/check-guardrails.py
+step "community bundle has no drift" python3 -I scripts/build-community.py --check
+step "community bundle allowlist, limits, versions, specialists" python3 -I scripts/check-community.py
 step "docs parity en and pt-BR" python3 -I scripts/check-docs-parity.py
 step "generated site has no drift" python3 -I scripts/build-site.py --check
 step "version gate tests" bash tests/version-gate.sh
 step "dist gate tests" bash tests/dist-gate.sh
+step "community gate tests" bash tests/community-gate.sh
 step "guardrails gate tests" bash tests/guardrails-gate.sh
 step "sample page: offline, 360px, keyboard" bash tests/sample-page-gate.sh
 step "site: links, tabs, 360px" bash tests/site-gate.sh
