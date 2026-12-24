@@ -20,9 +20,9 @@
     var timer;
     var say = function (text) {
       btn.textContent = text;
-      if (live) live.textContent = text;
+      if (live) { live.textContent = ''; setTimeout(function () { live.textContent = text; }, 50); }
       clearTimeout(timer);
-      timer = setTimeout(function () { btn.textContent = label; }, 3000);
+      timer = setTimeout(function () { btn.textContent = label; if (live) live.textContent = ''; }, 3000);
     };
     var fail = function () {
       var range = document.createRange();
