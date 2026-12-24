@@ -22,6 +22,12 @@ repository runs each step below.
 
 ## After the release
 
+- Run the real smoke from the published tags: `tests/remote-smoke.sh vPREVIOUS vNEW`. It stops before any install
+  if a tag is missing on the remote, then installs from GitHub in throwaway profiles for Claude Code and
+  Codex, under `dump-this@dump-this` and `dump-this@dumps` (a local marketplace named `dumps` pointing at the
+  remote tag, so nothing in the `dumps` repository is touched), upgrades to the new tag and rolls back. It also
+  checks that the real profiles are unchanged.
+
 - In the `dumps` repository, a separate pull request moves the `dump-this@dumps` pin from `v1.3.0`
   to the new tag. Until then that marketplace keeps serving the old, identical tree.
 - Catalog submissions (Claude directory, OpenAI plugins) are separate steps, each approved on its own.

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 usage() {
-  echo "uso: tests/install-sandbox.sh <claude|codex|all> [--market-name dumps|dump-this] [--from REF] [--to REF]" >&2
+  echo "uso: tests/install-sandbox.sh <claude|codex|all> [--market-name dumps|dump-this] [--from REF] [--to REF] [--remote]" >&2
   exit 2
 }
 
@@ -12,11 +12,13 @@ shift
 MARKET="dump-this"
 FROM=""
 TO=""
+REMOTE=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --market-name) MARKET="${2:-}"; shift 2 ;;
     --from) FROM="${2:-}"; shift 2 ;;
     --to) TO="${2:-}"; shift 2 ;;
+    --remote) REMOTE=1; shift ;;
     *) usage ;;
   esac
 done
@@ -26,6 +28,8 @@ case "$MARKET" in dumps|dump-this) ;; *) usage ;; esac
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CLAUDE_BIN="${CLAUDE_BIN:-$(command -v claude 2>/dev/null || true)}"
 CODEX_BIN="${CODEX_BIN:-$(command -v codex 2>/dev/null || true)}"
+SOURCE_URL="file://$REPO"
+[[ "$REMOTE" = 1 ]] && SOURCE_URL="https://github.com/grippado/dump-this.git"
 FROM="${FROM:-v1.3.0}"
 TO="${TO:-HEAD}"
 
@@ -82,7 +86,7 @@ new_market() {
   "name": "$name",
   "owner": {"name": "sandbox"},
   "plugins": [
-    {"name": "dump-this", "source": {"source": "url", "url": "file://$REPO", $pin}, "description": "sandbox"}
+    {"name": "dump-this", "source": {"source": "url", "url": "$SOURCE_URL", $pin}, "description": "sandbox"}
   ]
 }
 EOF
@@ -93,7 +97,7 @@ EOF
   "name": "$name",
   "interface": {"displayName": "sandbox"},
   "plugins": [
-    {"name": "dump-this", "source": {"source": "url", "url": "file://$REPO", $pin}, "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}, "category": "Productivity"}
+    {"name": "dump-this", "source": {"source": "url", "url": "$SOURCE_URL", $pin}, "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}, "category": "Productivity"}
   ]
 }
 EOF
