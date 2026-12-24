@@ -15,8 +15,10 @@ All notable changes to this project are documented here. The format follows
 
 - Specialists shipped with the skill: 8 recipe, 6 style, and a Director, Composer and Critic for Mixxed Feel.
   Portable files in `skills/dump-this/specialists/` (both ZIPs carry them) and read-only Claude Code agents in
-  `agents/`, from one source. `recipes/specialists.md` routes to them only on request or for Mixxed Feel, with
-  an inline fallback where the harness has no subagents. The ArtDirection v1 validator and schema ship in the
+  `agents/`, from one source. `recipes/specialists.md` sets three routes: by default the skill reads the recipe and style guides inline
+  with no subagent; the specialists route runs them as subagents when asked for by name; the creative route
+  (Mixxed Feel, overlay, named feelings, creative direction) adds the sampler, Director, Composer and Critic,
+  with an inline fallback where the harness has no subagents. The ArtDirection v1 validator and schema ship in the
   skill. Specialists cannot start agents, run commands, fetch the web or publish.
 
 ## [1.4.0] - 2026-12-24

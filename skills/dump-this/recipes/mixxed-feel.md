@@ -1,7 +1,7 @@
 # Mixxed Feel
 
 Read this when the user asks for Mixxed Feel, names the feelings they want ("calm but trustworthy",
-"playful", "urgent", "dramatic"), or asks to remix the feel of a style they already chose. Every one of those
+"playful", "urgent", "dramatic"), asks for a creative direction, or asks to remix the feel of a style they already chose. Every one of those
 requests takes the creative route of `specialists.md`, so read that file too. Without one of them nothing here
 applies: the style dial decides, as in `style.md`, and an explicit style on its own is not a request for this.
 

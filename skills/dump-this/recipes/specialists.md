@@ -13,6 +13,10 @@ There are three routes, and the request decides which one.
 | Specialists asked for by name, with an explicit style or none | specialists |
 | A creative direction asked for by name | creative |
 
+When two rows match, the more specific request wins: specialists or a creative direction over default. Feelings
+named together with an explicit style or pack mean an overlay on that style, because the sampler never varies a
+chosen style without it. Specialists asked for together with feelings or Mixxed Feel take the creative route.
+
 **Default route.** No subagent. Read the recipe guide and the style guide for this page
 (`dump-recipe-<type>` and `dump-style-<level>`, `-byos` for a pack) and apply them in this conversation,
 as `SKILL.md` step 4 says. An explicit style stays exactly as chosen: never varied, no sampler.

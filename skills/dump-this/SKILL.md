@@ -77,9 +77,11 @@ conversation, with no subagent: `specialists/dump-recipe-<type>.md` and
 `specialists/dump-style-<level>.md` (level: classic, refined, bold or avant-garde, or byos when a
 style pack is used). They exist to push the page away from the generic look, and they cost two small
 file reads. When the user asks for Mixxed Feel, for an overlay on a style they chose, names the
-feelings they want, or asks for specialists or a creative direction, also read `recipes/mixxed-feel.md`
-and `recipes/specialists.md` and take the creative route they describe. An explicit style or level on
-its own is not one of those requests. Read `recipes/publishing.md` before every delivery. In enterprise mode, also read
+feelings they want, or asks for a creative direction, also read `recipes/mixxed-feel.md` and
+`recipes/specialists.md` and take the creative route they describe. When the user asks for specialists by
+name with a style they chose (or none), read `recipes/specialists.md` and take its specialists route: the same
+two guides, run as subagents where the harness has them, with no sampler and no Director. An explicit style or
+level on its own is neither of those requests. Read `recipes/publishing.md` before every delivery. In enterprise mode, also read
 `recipes/enterprise.md` and follow its delivery and access rules. If the files are not available
 (for example when these instructions were pasted into a chat), apply the summary below.
 
