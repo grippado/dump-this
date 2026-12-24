@@ -62,8 +62,11 @@ step "dist build is reproducible" build_twice
 step "no workflow publishes a release, package or image" no_workflow_publishes
 step "CI workflow has no write permission" workflows_read_only
 if [ "$SKIP_INSTALL" = 0 ]; then
-  step "clean install and upgrade v1.3.0 to HEAD, Claude and Codex, dump-this@dump-this" bash tests/install-sandbox.sh all --market-name dump-this --from v1.3.0 --to HEAD
-  step "clean install and upgrade v1.3.0 to HEAD, Claude and Codex, dump-this@dumps" bash tests/install-sandbox.sh all --market-name dumps --from v1.3.0 --to HEAD
+  for from in v1.3.0 v1.4.0; do
+    git show-ref --verify -q "refs/tags/$from" || { echo "FAIL missing local tag $from, run git fetch --tags"; FAIL=$((FAIL + 1)); continue; }
+    step "clean install, upgrade $from to HEAD and rollback, Claude and Codex, dump-this@dump-this" bash tests/install-sandbox.sh all --market-name dump-this --from "$from" --to HEAD
+    step "clean install, upgrade $from to HEAD and rollback, Claude and Codex, dump-this@dumps" bash tests/install-sandbox.sh all --market-name dumps --from "$from" --to HEAD
+  done
 fi
 
 echo

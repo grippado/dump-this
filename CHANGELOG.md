@@ -6,7 +6,24 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 Nothing yet. The ArtDirection contract and the seeded Mixxed Feel sampler are prototypes outside the
-skill, in an open draft pull request, and are not part of 1.4.0.
+skill, in an open draft pull request, and are not part of 1.4.1.
+
+## [1.4.1] - 2026-12-24
+
+### Fixed
+
+- The skill keeps the images the user provides (LAB-523, ported from grippado/dumps#43): new
+  `recipes/images.md`, a short rule in the skill and the ChatGPT instructions, and the connector
+  adapter no longer tells the model to prefer inline SVG over photos.
+- `chatgpt/instructions.md` is back under 8,000 characters (it was 8,185 in 1.4.0) and a gate keeps
+  it there.
+
+### Compatibility
+
+- No change to the marketplaces, the plugin id or the legacy URLs.
+- This release exists so Codex users receive the fix: the Codex plugin cache is keyed by the plugin version
+  and does not refresh without a bump.
+- Upgrade and rollback between 1.4.0 and 1.4.1 are covered by `scripts/release-check.sh`.
 
 ## [1.4.0] - 2026-12-24
 
