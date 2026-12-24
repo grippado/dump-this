@@ -13,6 +13,7 @@ REPO = "https://github.com/grippado/dump-this"
 BLOB = REPO + "/blob/main/"
 PAGES = "https://grippado.github.io/dump-this/"
 RELEASE_TAG = "v1.6.1"
+LISTING = "https://claude.ai/customize/plugins/id/f0a64b73-5445-4731-afc2-24e4c5cdb0f8%40anthropic-plugin-directory?via=directory"
 RELEASE_PAGE = REPO + "/releases/tag/" + RELEASE_TAG
 ASSET = REPO + "/releases/download/" + RELEASE_TAG + "/"
 SHARE = ("https://support.claude.com/en/articles/9547008-discover-publish-customize-and-share-artifacts", "https://help.openai.com/en/articles/20001338-managing-chatgpt-sites-for-your-workspace")
@@ -82,7 +83,7 @@ T = {
         "b_dumps_h": "Dumps", "b_dumps_p": "The self-hosted publisher that gave origin to this skill. Optional: dump-this publishes only where you choose.", "b_dumps_cta": "See Dumps",
         "b_note": "dump-this is independent and requires none of the three.",
         "i_gpt": "ChatGPT",
-        "i_comm": "A smaller build with only Markdown and JSON, made for the Claude plugin directory, is in the repository under community/dump-this. It is not listed in the directory yet and it does not replace this install: Mixxed Feel there has no seeded sampler, and images you provide are not embedded.", "i_comm_a": "About the Community build",
+        "i_comm": "The plugin listed in the Anthropic directory is the Community build from community/dump-this: 1 skill and 17 agents, only Markdown, JSON and PNG. It has no seeded Mixxed Feel sampler, does not embed images you provide and does not publish to a server of yours. For those, install the full plugin above. Keep only one of the two.", "i_comm_a": "About the Community build",
         "i_note": "Already on dump-this@dumps? It keeps working and updates through that marketplace. Do not keep both enabled.",
         "p_h": "You choose where it goes", "p_p": "The skill always makes portable HTML and asks before it publishes. Deliver it as a Claude Artifact, ChatGPT Sites, or just the file. A self-hosted Dumps server is an optional publisher, never a requirement.",
         "f_license": "MIT licensed. No analytics.", "f_src": "Source",
@@ -125,6 +126,7 @@ T = {
         "copy": "Copy",
         "copied": "Copied",
         "copy_fail": "Selected, copy it by hand",
+        "listed_alt": "Anthropic skill listed: open dump-this in the plugin directory", "listed_note": "Community directory listing, not an endorsement by Anthropic.",
         "p_set": "Set DUMP_THIS_PUBLISHER in your profile to steer the recommendation and non-interactive runs:",
         "p_native": "The publisher of the signed-in harness. Never a self-hosted one.",
         "p_file": "The HTML stays in your local workspace.",
@@ -164,7 +166,7 @@ T = {
         "b_dumps_h": "Dumps", "b_dumps_p": "O publicador self-hosted que deu origem à skill. Opcional: o dump-this só publica onde você escolher.", "b_dumps_cta": "Ver o Dumps",
         "b_note": "O dump-this é independente e não exige nenhum dos três.",
         "i_gpt": "ChatGPT",
-        "i_comm": "Uma versão menor, só com Markdown e JSON, feita para o diretório de plugins do Claude, fica no repositório em community/dump-this. Ela ainda não está listada no diretório e não substitui esta instalação: o Mixxed Feel nela não tem sampler com seed, e as imagens que você fornece não são embutidas.", "i_comm_a": "Sobre a versão Community",
+        "i_comm": "O plugin listado no diretório da Anthropic é a versão Community, de community/dump-this: 1 skill e 17 agentes, só Markdown, JSON e PNG. Não tem o sorteador com seed do Mixxed Feel, não embute imagens que você envia e não publica num servidor seu. Para isso, instale o plugin completo acima. Mantenha só um dos dois.", "i_comm_a": "Sobre a versão Community",
         "i_note": "Já usa dump-this@dumps? Continua funcionando e atualiza por aquele marketplace. Não deixe os dois habilitados.",
         "p_h": "Você escolhe para onde vai", "p_p": "A skill sempre gera HTML portátil e pergunta antes de publicar. Entregue como Claude Artifact, ChatGPT Sites ou só o arquivo. Um servidor Dumps próprio é um publicador opcional, nunca requisito.",
         "f_license": "Licença MIT. Sem analytics.", "f_src": "Código",
@@ -207,6 +209,7 @@ T = {
         "copy": "Copiar",
         "copied": "Copiado",
         "copy_fail": "Selecionado, copie manualmente",
+        "listed_alt": "Skill listada na Anthropic: abrir o dump-this no diretório de plugins", "listed_note": "Listagem no diretório Community, sem endosso da Anthropic.",
         "p_set": "Defina DUMP_THIS_PUBLISHER no perfil para orientar a recomendação e as execuções não interativas:",
         "p_native": "O publicador do harness autenticado. Nunca um self-hosted.",
         "p_file": "O HTML fica no seu workspace local.",
@@ -319,7 +322,8 @@ def landing(key):
     out += '<body>\n<a class="skip" href="#main">' + t["skip"] + '</a>\n' + nav(t, pd, "home", other_href)
     out += '<main id="main">\n<section class="hero wrap">'
     out += f'<p class="kicker">{esc(t["kicker"])}</p><h1>{esc(t["h1"])}</h1><p class="lede">{esc(t["lede"])}</p>'
-    out += f'<p class="ctas"><a class="btn primary" href="#install">{esc(t["cta1"])}</a><a class="btn" href="{mk}">{esc(t["cta2"])}</a></p></section>\n'
+    out += f'<p class="ctas"><a class="btn primary" href="#install">{esc(t["cta1"])}</a><a class="btn" href="{mk}">{esc(t["cta2"])}</a></p>'
+    out += f'<p class="listing"><a href="{LISTING}"><img src="{rl(pd, "assets/anthropic-listed.svg")}" alt="{esc(t["listed_alt"])}" width="180" height="28"></a> <span>{esc(t["listed_note"])}</span></p></section>\n'
     out += f'<section class="wrap" id="gallery"><h2>{esc(t["g_h"])}</h2><p class="sub">{esc(t["g_p"])}</p><ul class="cards gal">'
     idx = 0 if key == "en" else 1
     for slug, name, blurb in GALLERY:

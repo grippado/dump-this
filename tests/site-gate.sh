@@ -19,7 +19,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 root = Path(sys.argv[1]); site = root / "site"
 blob = "https://github.com/grippado/dump-this/blob/main/"
-ALLOWED_EXTERNAL = {"https://grippado.github.io/flux/", "https://grippado.github.io/violeet/", "https://grippado.github.io/dumps/", "https://help.openai.com/en/articles/20001066-skills-in-chatgpt", "https://help.openai.com/pt-br/articles/20001066-skills-in-chatgpt", "https://support.claude.com/en/articles/9547008-discover-publish-customize-and-share-artifacts", "https://help.openai.com/en/articles/20001338-managing-chatgpt-sites-for-your-workspace"}
+ALLOWED_EXTERNAL = {"https://claude.ai/customize/plugins/id/f0a64b73-5445-4731-afc2-24e4c5cdb0f8%40anthropic-plugin-directory?via=directory", "https://grippado.github.io/flux/", "https://grippado.github.io/violeet/", "https://grippado.github.io/dumps/", "https://help.openai.com/en/articles/20001066-skills-in-chatgpt", "https://help.openai.com/pt-br/articles/20001066-skills-in-chatgpt", "https://support.claude.com/en/articles/9547008-discover-publish-customize-and-share-artifacts", "https://help.openai.com/en/articles/20001338-managing-chatgpt-sites-for-your-workspace"}
 bad = []
 pages = [site / "index.html", site / "pt-BR/index.html", site / "marketplace/index.html", site / "pt-BR/marketplace/index.html"]
 for page in pages:
