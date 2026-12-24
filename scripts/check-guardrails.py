@@ -19,6 +19,7 @@ FORBIDDEN_EVERYWHERE = [
     (r"/Users/|/home/[a-z]", "caminho de máquina"),
     (r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}", "e-mail"),
 ]
+CHATGPT_LIMIT = 8000
 FROZEN_SCHEMA_URL = "https://grippado.github.io/dumps/style-packs/schema/v1.json"
 FORBIDDEN_OUTSIDE_ADAPTERS = [
     (r"(?i)dumps", "menção a dumps fora de publishers/ e do índice de publishing.md"),
@@ -66,6 +67,10 @@ def main() -> int:
             for pattern, why in FORBIDDEN_OUTSIDE_ADAPTERS:
                 if re.search(pattern, scrubbed):
                     errors.append(f"{rel}: {why}")
+
+    size = len((ROOT / "chatgpt" / "instructions.md").read_text(encoding="utf-8"))
+    if size > CHATGPT_LIMIT:
+        errors.append(f"chatgpt/instructions.md tem {size} caracteres, acima do limite de {CHATGPT_LIMIT}")
 
     if errors:
         for e in errors:
