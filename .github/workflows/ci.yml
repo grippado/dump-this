@@ -42,6 +42,8 @@ jobs:
         run: bash tests/art-direction-gate.sh
       - name: Mixxed Feel seeded sampler
         run: bash tests/mixxed-feel-gate.sh
+      - name: Mixxed Feel is in the skill, packaged and reproducible
+        run: bash tests/skill-mixxed-gate.sh
       - name: Mixxed Feel agent prototypes keep their guardrails
         run: bash tests/agents-gate.sh
       - name: Mixxed Feel specialists, adapters and gallery have no drift

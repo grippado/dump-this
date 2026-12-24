@@ -5,8 +5,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-Nothing yet. The ArtDirection contract and the seeded Mixxed Feel sampler are prototypes outside the
-skill, in an open draft pull request, and are not part of 1.4.0.
+### Added
+
+- Mixxed Feel in the skill: `recipes/mixxed-feel.md`, a seeded sampler (`mixxed-feel/sample.py`) and its
+  library. Desired feelings, content type, intensity and an automatic or expressed choice give a reproducible
+  set of design choices within fixed limits for contrast, keyboard, 360px and reduced motion. An explicit
+  style is never varied unless the user asks for an overlay.
+- Not in the ChatGPT instructions text, which has no room under its 8,000 character limit.
+
+The ArtDirection contract, the Director, Composer and Critic agents and the specialists stay prototypes
+outside the skill.
 
 ## [1.4.0] - 2026-12-24
 

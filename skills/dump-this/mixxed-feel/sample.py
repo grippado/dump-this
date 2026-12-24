@@ -7,8 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-LIBRARY = ROOT / "spec/mixxed-feel/v1/library.json"
+LIBRARY = Path(__file__).resolve().parent / "library.json"
 RECIPES = ["report", "story", "slides", "dashboard", "doc", "comparison", "changelog", "landing"]
 STYLES = ["classic", "refined", "bold", "avant-garde", "mixxed-feel", "byos"]
 OVERLAY_AXES = ["texture", "effects", "motion", "rhythm"]

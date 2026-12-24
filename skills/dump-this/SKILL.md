@@ -72,7 +72,8 @@ guide expresses each level; it does not add dial positions.
 ## 4. Read the rules, then the recipe
 
 Read `recipes/base.md` and then `recipes/<type>.md` from this skill's folder. Follow style, base
-and type recipe. Read `recipes/publishing.md` before every delivery. In enterprise mode, also read
+and type recipe. When the user asks for Mixxed Feel or names the feelings they want, also read
+`recipes/mixxed-feel.md`. Read `recipes/publishing.md` before every delivery. In enterprise mode, also read
 `recipes/enterprise.md` and follow its delivery and access rules. If the files are not available
 (for example when these instructions were pasted into a chat), apply the summary below.
 

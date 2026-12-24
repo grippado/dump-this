@@ -8,7 +8,7 @@ trap 'rm -rf "$work"' EXIT
 
 gen() {
   local out="$1"; shift
-  python3 -I "$root/tools/mixxed-feel-seed.py" --recipe dashboard --id seed-gate --intent "Show the spring seed inventory" --audience "Home gardeners" --concept "A quiet greenhouse ledger of labelled jars." --signature "Packet cards styled as stoppered jars" "$@" >"$out" 2>"$out.err"
+  python3 -I "$root/skills/dump-this/mixxed-feel/sample.py" --recipe dashboard --id seed-gate --intent "Show the spring seed inventory" --audience "Home gardeners" --concept "A quiet greenhouse ledger of labelled jars." --signature "Packet cards styled as stoppered jars" "$@" >"$out" 2>"$out.err"
 }
 valid() { python3 -I "$root/tools/validate-art-direction.py" "$1" >/dev/null 2>&1; }
 refused() { local out="$1"; shift; gen "$out" "$@"; [ "$?" = "2" ] && grep -q '^refused:' "$out.err" && [ ! -s "$out" ]; }
@@ -34,7 +34,7 @@ PY
 check "overlay keeps the explicit style and only varies texture, effects, motion and rhythm" "$?"
 valid "$work/o.json"; check "the overlay contract validates" "$?"
 
-python3 -I - "$work/a.json" "$root/spec/mixxed-feel/v1/library.json" <<'PY'
+python3 -I - "$work/a.json" "$root/skills/dump-this/mixxed-feel/library.json" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1])); lib = json.load(open(sys.argv[2]))
 allowed = {o for e in ("calm", "curiosity") for axis in lib["emotions"][e].values() for o in axis}

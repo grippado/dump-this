@@ -53,7 +53,7 @@ Deixar o usuário pedir uma sensação em vez de um nível de estilo, e deixar o
 
 ### Situação
 
-Não disponível na skill. Existe um protótipo fora dela, neste repositório: o contrato ArtDirection v1 (`spec/art-direction/v1`) e um sorteador com seed dos graus de liberdade (`tools/mixxed-feel-seed.py` com `spec/mixxed-feel/v1/library.json`), ambos com testes. Um estilo explícito nunca é variado, a menos que a pessoa peça um overlay. Protótipos dos agentes Director, Composer e Critic, do fallback inline e das regras de overlay estão em `prototypes/mixxed-feel`; nenhum está ligado à skill. Os 8 especialistas de receita e os 6 de estilo são gerados para Claude Code e Codex a partir de uma fonte (`prototypes/mixxed-feel/specialists.json`), com uma galeria comparativa de três contratos para o mesmo conteúdo.
+Na skill, em `main`, ainda não lançado. `recipes/mixxed-feel.md` recebe uma ou duas sensações, o tipo de conteúdo, uma intensidade e a escolha automática ou expressa, e roda o sampler com seed ao lado da skill (`mixxed-feel/sample.py` com `mixxed-feel/library.json`). A mesma seed e as mesmas entradas dão as mesmas escolhas. Um estilo explícito nunca é variado, a menos que a pessoa peça um overlay, e o overlay só varia textura, efeitos, movimento e ritmo. Não está no texto de instruções do ChatGPT, que não tem espaço sob o limite de 8.000 caracteres. Os agentes Director, Composer e Critic, os 8 especialistas de receita e 6 de estilo e a galeria comparativa continuam protótipos fora da skill (`prototypes/mixxed-feel`). O contrato ArtDirection v1 (`spec/art-direction/v1`) e o sampler têm testes. Bring Your Own Style / DS não foi iniciado.
 
 ## Especialistas de direção criativa
 
