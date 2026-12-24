@@ -46,3 +46,5 @@ jobs:
         run: bash tests/skill-mixxed-gate.sh
       - name: Mixxed Feel specialists, adapters and gallery have no drift
         run: bash tests/specialists-gate.sh
+      - name: The three-interpretation demo is self-contained
+        run: bash tests/demo-gate.sh
