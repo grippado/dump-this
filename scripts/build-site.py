@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+import html
+import json
+import posixpath
+import re
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = ROOT / "site"
+REPO = "https://github.com/grippado/dump-this"
+BLOB = REPO + "/blob/main/"
+PAGES = "https://grippado.github.io/dump-this/"
+
+RECIPES = {
+    "report": ("An analysis, audit or postmortem with the answer first.", "Uma análise, auditoria ou postmortem com a resposta primeiro."),
+    "story": ("How something happened over time, told like a magazine feature.", "Como algo aconteceu ao longo do tempo, contado como reportagem de revista."),
+    "slides": ("A talk or pitch: one idea per slide, keyboard navigation.", "Uma palestra ou pitch: uma ideia por slide, navegação por teclado."),
+    "dashboard": ("Numbers are the point: KPI row first, then the evidence.", "Quando os números são o assunto: KPIs primeiro, depois a evidência."),
+    "doc": ("Reference, how-to or runbook that stays readable in a year.", "Referência, passo a passo ou runbook que continua legível daqui a um ano."),
+    "comparison": ("Choosing between options: the verdict first, then the table.", "Escolher entre opções: o veredito primeiro, depois a tabela."),
+    "changelog": ("Release notes grouped by what changed, newest first.", "Notas de versão agrupadas pelo que mudou, da mais nova à mais antiga."),
+    "landing": ("Present a project or an idea: benefit headline, one clear action.", "Apresentar um projeto ou uma ideia: título de benefício, uma ação clara."),
+}
+
+DIAL = [
+    ("classic", "1", ("Conservative and corporate. Default for compliance, finance and legal.", "Sóbrio e corporativo. Padrão para compliance, finanças e jurídico.")),
+    ("refined", "2", ("Clean and polished, like a product page. Default for docs and changelogs.", "Limpo e polido, como página de produto. Padrão para docs e changelogs.")),
+    ("bold", "3", ("Opinionated and screenshot-worthy. The default for everything else.", "Opinativo e digno de screenshot. O padrão para todo o resto.")),
+    ("avant-garde", "4", ("Experimental, rule-breaking. Only when asked.", "Experimental, quebra regras. Só quando pedido.")),
+]
+
+GALLERY = [
+    ("landing", ("Landing, bold", "Landing, ousado"), ("A product page with a point of view.", "Uma página de produto com ponto de vista.")),
+    ("comparison", ("Comparison, refined", "Comparação, refinado"), ("The verdict first, the evidence after.", "O veredito primeiro, a evidência depois.")),
+    ("doc", ("Doc, classic", "Doc, clássico"), ("Reference material that reads calmly.", "Material de referência que se lê com calma.")),
+    ("changelog", ("Changelog, refined", "Changelog, refinado"), ("Release notes you would actually read.", "Notas de versão que alguém realmente leria.")),
+]
+
+T = {
+    "en": {
+        "lang": "en", "home": "Home", "market": "Marketplace", "install": "Install", "gallery": "Gallery", "github": "GitHub",
+        "switch": "Português", "switch_label": "Mudar para português",
+        "title": "dump-this: pages with a point of view",
+        "desc": "A skill that turns a request into a polished, self-contained HTML page made by a specialist, with personality. Works in Claude Code, Codex, claude.ai and ChatGPT. No server, no account, no telemetry.",
+        "kicker": "An artifact generator with taste",
+        "h1": "Pages people screenshot and forward.",
+        "lede": "dump-this turns a request, a file or a conversation into one self-contained HTML page, made the way a specialist would make it: an analyst's report, an editor's story, a coach's slides. Not the same pasteurized UI every generator hands you.",
+        "cta1": "Install it", "cta2": "Browse the marketplace",
+        "g_h": "Same skill, contrasting directions", "g_p": "Fictional pages, one per specialist and style level. Each opens offline.",
+        "sample_h": "A portable, interactive export", "sample_p": "This page has a live filter, keyboard support and no dependency on any server. Open it from disk, on a phone, offline.",
+        "sample_cta": "Open the sample",
+        "i_h": "Install it where you work", "i_p": "One skill, one install per client. Nothing runs on a server and nothing needs an account beyond the harness you already use.",
+        "i_cc": "Claude Code", "i_cx": "Codex",
+        "i_cai": "claude.ai", "i_cai_p": "Upload the skill ZIP from the release assets once a release exists.",
+        "i_gpt": "ChatGPT", "i_gpt_p": "Paste the compact instructions as a custom GPT or Project instruction.",
+        "i_note": "Already on dump-this@dumps? It keeps working and updates through that marketplace. Do not keep both enabled.",
+        "p_h": "You choose where it goes", "p_p": "The skill always makes portable HTML and asks before it publishes. Deliver it as a Claude Artifact, ChatGPT Sites, or just the file. A self-hosted Dumps server is an optional publisher, never a requirement.",
+        "f_license": "MIT licensed. No analytics.", "f_src": "Source",
+        "m_title": "Marketplace: styles and recipes for dump-this",
+        "m_desc": "The styles and recipes that ship with dump-this today, and how to create or contribute your own.",
+        "m_h1": "Marketplace", "m_lede": "What ships today, nothing more. Everything here is a file in the repository, reviewed by pull request.",
+        "tab_styles": "Styles", "tab_recipes": "Recipes",
+        "s_h": "Styles", "s_p": "A style decides how far to push the art direction. Content and accessibility never move with it.",
+        "dial": "Style dial", "level": "Level", "pack": "Style pack", "pack_p": "A reusable pack of design tokens, voice and rules. The public example is validated by the repository CLI.",
+        "pack_by": "License", "view": "View source",
+        "s_cta1": "Create a style", "s_cta2": "Contribute a style",
+        "r_h": "Recipes", "r_p": "A recipe is how a specialist structures a kind of page. Eight ship today.",
+        "r_cta1": "Create a recipe", "r_cta2": "Contribute a recipe",
+        "guides": "Guides", "g1": "Styles and recipes guide", "g2": "Contributing and the pull request flow", "g3": "README", "g4": "Examples", "g5": "Roadmap",
+        "rm_h": "Roadmap, not available yet", "rm_p": "Planned and clearly not shipped. Nothing below can be installed today.",
+        "rm1_h": "Bring Your Own Style / DS", "rm1_p": "A sixth direction built from your own tokens and brand rules, kept local. A private design system never has to be published.",
+        "rm2_h": "Mixxed Feel", "rm2_p": "Pick desired feelings and content type, with reproducible seeds and contrast, keyboard and 360px limits.",
+        "rm3_h": "Static curated catalog index", "rm3_p": "A catalog fed by pull request. There is no registry backend, and none is planned for now.",
+        "soon": "Roadmap", "skip": "Skip to content",
+        "rm4_h": "Creative direction specialists", "rm4_p": "Eight recipe specialists and six visual ones, including Mixxed Feel and Bring Your Own Style / DS, guided by a versioned ArtDirection contract.",
+        "rb_kicker": "Roadmap, not available yet", "rb_h": "Remix the feel. Bring your own creative direction to every dump.", "rb_p": "Planned, and clearly not shipped: creative direction specialists and Mixxed Feel. Today you get the four-level style dial and Style Pack v1.", "rb_cta": "Read the roadmap",
+    },
+    "pt": {
+        "lang": "pt-BR", "home": "Início", "market": "Marketplace", "install": "Instalar", "gallery": "Galeria", "github": "GitHub",
+        "switch": "English", "switch_label": "Switch to English",
+        "title": "dump-this: páginas com ponto de vista",
+        "desc": "Uma skill que transforma um pedido em uma página HTML pronta e autocontida, feita por um especialista, com personalidade. Funciona no Claude Code, Codex, claude.ai e ChatGPT. Sem servidor, sem conta, sem telemetria.",
+        "kicker": "Um gerador de artefatos com personalidade",
+        "h1": "Páginas que dão vontade de tirar print e encaminhar.",
+        "lede": "O dump-this transforma um pedido, um arquivo ou uma conversa em uma única página HTML autocontida, feita como um especialista faria: o relatório de um analista, a reportagem de um editor, os slides de um coach. Sem a mesma interface pasteurizada que todo gerador entrega.",
+        "cta1": "Instalar", "cta2": "Ver o marketplace",
+        "g_h": "A mesma skill, direções contrastantes", "g_p": "Páginas fictícias, uma por especialista e nível de estilo. Cada uma abre offline.",
+        "sample_h": "Uma exportação portátil e interativa", "sample_p": "Esta página tem filtro ao vivo, suporte a teclado e nenhuma dependência de servidor. Abra do disco, no celular, offline.",
+        "sample_cta": "Abrir o exemplo",
+        "i_h": "Instale onde você trabalha", "i_p": "Uma skill, uma instalação por cliente. Nada roda em servidor e nada exige conta além do cliente que você já usa.",
+        "i_cc": "Claude Code", "i_cx": "Codex",
+        "i_cai": "claude.ai", "i_cai_p": "Envie o ZIP da skill dos assets da release quando houver uma release.",
+        "i_gpt": "ChatGPT", "i_gpt_p": "Cole as instruções compactas como GPT personalizado ou instrução de Projeto.",
+        "i_note": "Já usa dump-this@dumps? Continua funcionando e atualiza por aquele marketplace. Não deixe os dois habilitados.",
+        "p_h": "Você escolhe para onde vai", "p_p": "A skill sempre gera HTML portátil e pergunta antes de publicar. Entregue como Claude Artifact, ChatGPT Sites ou só o arquivo. Um servidor Dumps próprio é um publicador opcional, nunca requisito.",
+        "f_license": "Licença MIT. Sem analytics.", "f_src": "Código",
+        "m_title": "Marketplace: estilos e receitas do dump-this",
+        "m_desc": "Os estilos e receitas que acompanham o dump-this hoje, e como criar ou contribuir com os seus.",
+        "m_h1": "Marketplace", "m_lede": "O que existe hoje, nada além disso. Tudo aqui é um arquivo do repositório, revisado por pull request.",
+        "tab_styles": "Estilos", "tab_recipes": "Receitas",
+        "s_h": "Estilos", "s_p": "Um estilo decide até onde levar a direção de arte. Conteúdo e acessibilidade não mudam com ele.",
+        "dial": "Dial de estilo", "level": "Nível", "pack": "Style pack", "pack_p": "Um pacote reutilizável de tokens de design, voz e regras. O exemplo público é validado pela CLI do repositório.",
+        "pack_by": "Licença", "view": "Ver código",
+        "s_cta1": "Criar um estilo", "s_cta2": "Contribuir com um estilo",
+        "r_h": "Receitas", "r_p": "Uma receita é como um especialista estrutura um tipo de página. Oito acompanham hoje.",
+        "r_cta1": "Criar uma receita", "r_cta2": "Contribuir com uma receita",
+        "guides": "Guias", "g1": "Guia de estilos e receitas", "g2": "Contribuir e o fluxo de pull request", "g3": "README", "g4": "Exemplos", "g5": "Roadmap",
+        "rm_h": "Roadmap, ainda não disponível", "rm_p": "Planejado e claramente não entregue. Nada abaixo pode ser instalado hoje.",
+        "rm1_h": "Bring Your Own Style / DS", "rm1_p": "Uma sexta direção feita com seus tokens e regras de marca, mantida local. Um design system privado nunca precisa ser publicado.",
+        "rm2_h": "Mixxed Feel", "rm2_p": "Escolha sensações desejadas e tipo de conteúdo, com seeds reproduzíveis e limites de contraste, teclado e 360px.",
+        "rm3_h": "Índice estático curado de catálogo", "rm3_p": "Um catálogo alimentado por pull request. Não há backend de registry, e nenhum está planejado por ora.",
+        "soon": "Roadmap", "skip": "Pular para o conteúdo",
+        "rm4_h": "Especialistas de direção criativa", "rm4_p": "Oito especialistas de receita e seis visuais, incluindo Mixxed Feel e Bring Your Own Style / DS, guiados por um contrato ArtDirection versionado.",
+        "rb_kicker": "Roadmap, ainda não disponível", "rb_h": "O estilo é só o começo. Dê sua cara a cada dump.", "rb_p": "Planejado e claramente não entregue: especialistas de direção criativa e Mixxed Feel. Hoje você tem o dial de estilo de quatro níveis e o Style Pack v1.", "rb_cta": "Ler o roadmap",
+    },
+}
+
+
+def rl(page_dir, target):
+    r = posixpath.relpath(target or ".", page_dir or ".")
+    return "./" if r == "." else (r + "/" if target.endswith("/") or not posixpath.splitext(target)[1] else r)
+
+
+def esc(s):
+    return html.escape(s, quote=True)
+
+
+def head(t, title, desc, pd, path):
+    other = "pt" if t["lang"] == "en" else "en"
+    return (
+        f'<!doctype html>\n<html lang="{t["lang"]}">\n<head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+        f'<title>{esc(title)}</title>\n<meta name="description" content="{esc(desc)}">\n'
+        f'<meta property="og:title" content="{esc(title)}">\n<meta property="og:description" content="{esc(desc)}">\n'
+        f'<link rel="alternate" hreflang="en" href="{PAGES}{path[0]}">\n<link rel="alternate" hreflang="pt-BR" href="{PAGES}pt-BR/{path[0]}">\n'
+        f'<link rel="stylesheet" href="{rl(pd, "assets/site.css")}">\n</head>\n'
+    )
+
+
+def nav(t, pd, here, other_href):
+    def item(key, href):
+        cur = ' aria-current="page"' if key == here else ""
+        return f'<a href="{href}"{cur}>{esc(t[key])}</a>'
+    home = rl(pd, "" if t["lang"] == "en" else "pt-BR/")
+    mk = rl(pd, "marketplace/" if t["lang"] == "en" else "pt-BR/marketplace/")
+    return (
+        '<header class="top"><div class="wrap bar">'
+        f'<a class="brand" href="{home}">dump-this</a>'
+        '<nav aria-label="Main">'
+        + item("home", home)
+        + item("market", mk)
+        + f'<a href="{home}#install">{esc(t["install"])}</a>'
+        + f'<a href="{home}#gallery">{esc(t["gallery"])}</a>'
+        + f'<a href="{REPO}">{esc(t["github"])}</a>'
+        + f'</nav><a class="lang" href="{other_href}" hreflang="{"pt-BR" if t["lang"] == "en" else "en"}" aria-label="{esc(t["switch_label"])}">{esc(t["switch"])}</a>'
+        "</div></header>\n"
+    )
+
+
+def foot(t):
+    return f'<footer class="wrap foot"><p>{esc(t["f_license"])} <a href="{REPO}">{esc(t["f_src"])}</a></p></footer>\n</body>\n</html>\n'
+
+
+def code(cmd):
+    return f'<pre><code>{esc(cmd)}</code></pre>'
+
+
+def landing(key):
+    t = T[key]
+    pd = "" if key == "en" else "pt-BR"
+    ex = rl(pd, "examples/")
+    mk = rl(pd, "marketplace/" if key == "en" else "pt-BR/marketplace/")
+    other_href = rl(pd, "pt-BR/" if key == "en" else "")
+    out = head(t, t["title"], t["desc"], pd, ("",))
+    out += '<body>\n<a class="skip" href="#main">' + t["skip"] + '</a>\n' + nav(t, pd, "home", other_href)
+    out += '<main id="main">\n<section class="hero wrap">'
+    out += f'<p class="kicker">{esc(t["kicker"])}</p><h1>{esc(t["h1"])}</h1><p class="lede">{esc(t["lede"])}</p>'
+    out += f'<p class="ctas"><a class="btn primary" href="#install">{esc(t["cta1"])}</a><a class="btn" href="{mk}">{esc(t["cta2"])}</a></p></section>\n'
+    out += f'<section class="wrap" id="gallery"><h2>{esc(t["g_h"])}</h2><p class="sub">{esc(t["g_p"])}</p><ul class="cards gal">'
+    idx = 0 if key == "en" else 1
+    for slug, name, blurb in GALLERY:
+        out += (f'<li class="card"><a href="{ex}{slug}/"><img src="{ex}thumbs/{slug}.jpg" alt="" loading="lazy" width="640" height="400">'
+                f'<h3>{esc(name[idx])}</h3><p>{esc(blurb[idx])}</p></a></li>')
+    out += '</ul></section>\n'
+    out += (f'<section class="wrap band"><div><h2>{esc(t["sample_h"])}</h2><p>{esc(t["sample_p"])}</p>'
+            f'<p><a class="btn primary" href="{ex}sample/">{esc(t["sample_cta"])}</a></p></div></section>\n')
+    out += (f'<section class="wrap roadband"><p class="kicker">{esc(t["rb_kicker"])}</p><h2>{esc(t["rb_h"])}</h2><p class="sub">{esc(t["rb_p"])}</p>'
+            f'<p><a class="btn" href="{BLOB}docs/{"pt-BR/" if key == "pt" else ""}roadmap.md">{esc(t["rb_cta"])}</a></p></section>\n')
+    out += f'<section class="wrap" id="install"><h2>{esc(t["i_h"])}</h2><p class="sub">{esc(t["i_p"])}</p><div class="cols">'
+    out += f'<div class="col"><h3>{esc(t["i_cc"])}</h3>{code("claude plugin marketplace add grippado/dump-this")}{code("claude plugin install dump-this@dump-this")}</div>'
+    out += f'<div class="col"><h3>{esc(t["i_cx"])}</h3>{code("codex plugin marketplace add grippado/dump-this")}{code("codex plugin add dump-this@dump-this")}</div>'
+    out += f'<div class="col"><h3>{esc(t["i_cai"])}</h3><p>{esc(t["i_cai_p"])}</p><h3>{esc(t["i_gpt"])}</h3><p>{esc(t["i_gpt_p"])}</p></div></div>'
+    out += f'<p class="note">{esc(t["i_note"])}</p></section>\n'
+    out += f'<section class="wrap band"><div><h2>{esc(t["p_h"])}</h2><p>{esc(t["p_p"])}</p></div></section>\n</main>\n'
+    out += foot(t)
+    return out
+
+
+def tab_card(title, body, href, label, tag=None, soon=False):
+    cls = "card soon" if soon else "card"
+    tag_html = f'<span class="tag">{esc(tag)}</span>' if tag else ""
+    link = f'<a class="more" href="{href}">{esc(label)}</a>' if href else ""
+    return f'<li class="{cls}">{tag_html}<h3>{esc(title)}</h3><p>{esc(body)}</p>{link}</li>'
+
+
+def marketplace(key):
+    t = T[key]
+    idx = 0 if key == "en" else 1
+    pd = "marketplace" if key == "en" else "pt-BR/marketplace"
+    other_href = rl(pd, "pt-BR/marketplace/" if key == "en" else "marketplace/")
+    out = head(t, t["m_title"], t["m_desc"], pd, ("marketplace/",))
+    out += '<body>\n<a class="skip" href="#main">' + t["skip"] + '</a>\n' + nav(t, pd, "market", other_href)
+    out += f'<main id="main" class="wrap"><h1>{esc(t["m_h1"])}</h1><p class="lede">{esc(t["m_lede"])}</p>\n'
+    out += (f'<div class="tabs" role="tablist" aria-label="{esc(t["m_h1"])}">'
+            f'<button role="tab" id="tab-styles" aria-controls="panel-styles" aria-selected="true">{esc(t["tab_styles"])}</button>'
+            f'<button role="tab" id="tab-recipes" aria-controls="panel-recipes" aria-selected="false" tabindex="-1">{esc(t["tab_recipes"])}</button></div>\n')
+    packs = json.loads((ROOT / "skills/dump-this/style-packs/field-notes.json").read_text(encoding="utf-8"))
+    pm = packs["metadata"]
+    lang_key = "en" if key == "en" else "pt-BR"
+    out += f'<section role="tabpanel" id="panel-styles" aria-labelledby="tab-styles"><h2>{esc(t["s_h"])}</h2><p class="sub">{esc(t["s_p"])}</p>'
+    out += f'<h3 class="grp">{esc(t["dial"])}</h3><ul class="cards">'
+    for name, lvl, blurb in DIAL:
+        out += tab_card(name, blurb[idx], BLOB + "skills/dump-this/recipes/style.md", t["view"], tag=f'{t["level"]} {lvl}')
+    out += '</ul>'
+    out += f'<h3 class="grp">{esc(t["pack"])}</h3><ul class="cards">'
+    out += tab_card(pm["name"][lang_key], pm["summary"][lang_key], BLOB + "skills/dump-this/style-packs/field-notes.json", t["view"], tag=f'{t["pack_by"]}: {pm["license"]}')
+    out += '</ul>'
+    out += f'<p class="ctas"><a class="btn primary" href="{BLOB}docs/{"pt-BR/" if key == "pt" else ""}styles-and-recipes.md">{esc(t["s_cta1"])}</a>'
+    out += f'<a class="btn" href="{BLOB}CONTRIBUTING{".pt-BR" if key == "pt" else ""}.md#contribute-a-style-pack">{esc(t["s_cta2"])}</a></p></section>\n'
+    out += f'<section role="tabpanel" id="panel-recipes" aria-labelledby="tab-recipes"><h2>{esc(t["r_h"])}</h2><p class="sub">{esc(t["r_p"])}</p><ul class="cards">'
+    for name, blurb in RECIPES.items():
+        src = ROOT / "skills/dump-this/recipes" / f"{name}.md"
+        if not src.is_file():
+            sys.exit(f"missing recipe file: {src}")
+        persona = re.search(r"\(think like (?:an? )?([^)]+)\)", src.read_text(encoding="utf-8").splitlines()[0])
+        out += tab_card(name, blurb[idx], BLOB + f"skills/dump-this/recipes/{name}.md", t["view"], tag=persona.group(1) if persona else None)
+    out += '</ul>'
+    out += f'<p class="ctas"><a class="btn primary" href="{BLOB}docs/{"pt-BR/" if key == "pt" else ""}styles-and-recipes.md">{esc(t["r_cta1"])}</a>'
+    out += f'<a class="btn" href="{BLOB}CONTRIBUTING{".pt-BR" if key == "pt" else ""}.md#contribute-a-recipe">{esc(t["r_cta2"])}</a></p></section>\n'
+    out += f'<section class="guides"><h2>{esc(t["guides"])}</h2><ul class="links">'
+    pt = "pt-BR/" if key == "pt" else ""
+    for label, href in (
+        (t["g1"], BLOB + f"docs/{pt}styles-and-recipes.md"),
+        (t["g2"], BLOB + f"CONTRIBUTING{'.pt-BR' if key == 'pt' else ''}.md"),
+        (t["g3"], BLOB + f"README{'.pt-BR' if key == 'pt' else ''}.md"),
+        (t["g4"], rl(pd, "examples/")),
+        (t["g5"], BLOB + f"docs/{pt}roadmap.md"),
+    ):
+        out += f'<li><a href="{href}">{esc(label)}</a></li>'
+    out += '</ul></section>\n'
+    out += f'<section class="roadmap"><h2>{esc(t["rm_h"])}</h2><p class="sub">{esc(t["rm_p"])}</p><ul class="cards">'
+    for n in ("rm4", "rm2", "rm1", "rm3"):
+        out += tab_card(t[n + "_h"], t[n + "_p"], None, "", tag=t["soon"], soon=True)
+    out += '</ul></section>\n</main>\n'
+    out += foot(t).replace("</body>", f"<script src=\"{rl(pd, 'assets/tabs.js')}\"></script>\n</body>")
+    return out
+
+
+def build():
+    files = {
+        SITE / "index.html": landing("en"),
+        SITE / "pt-BR" / "index.html": landing("pt"),
+        SITE / "marketplace" / "index.html": marketplace("en"),
+        SITE / "pt-BR" / "marketplace" / "index.html": marketplace("pt"),
+    }
+    sample = ROOT / "tests/fixtures/sample-page.html"
+    files[SITE / "examples" / "sample" / "index.html"] = sample.read_text(encoding="utf-8")
+    return files
+
+
+def main():
+    files = build()
+    if "--check" in sys.argv:
+        bad = [str(p.relative_to(ROOT)) for p, c in files.items() if not p.is_file() or p.read_text(encoding="utf-8") != c]
+        for b in bad:
+            print(f"drift: {b}")
+        return 1 if bad else 0
+    for p, c in files.items():
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(c, encoding="utf-8")
+    shutil.rmtree(ROOT / "site" / "__pycache__", ignore_errors=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

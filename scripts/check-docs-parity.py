@@ -4,7 +4,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
-PAIRS = [(ROOT / "README.md", ROOT / "README.pt-BR.md")]
+PAIRS = [
+    (ROOT / "README.md", ROOT / "README.pt-BR.md"),
+    (ROOT / "CONTRIBUTING.md", ROOT / "CONTRIBUTING.pt-BR.md"),
+]
 for en in sorted((ROOT / "docs").glob("*.md")):
     pt = ROOT / "docs" / "pt-BR" / en.name
     PAIRS.append((en, pt))
