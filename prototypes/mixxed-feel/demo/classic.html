@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lanterna changelog: version 2.3 brings a dark reader</title>
+<meta name="description" content="What shipped in Lanterna 2.1 to 2.3: dark mode for the reader, offline search, faster sync and a crash fix.">
+<style>
+:root{--bg:#fff;--fg:#161616;--mut:#555;--rule:#c9c9c9;--acc:#14305c}
+@media (prefers-color-scheme:dark){:root{--bg:#111214;--fg:#ececec;--mut:#b0b0b0;--rule:#3c3e42;--acc:#a9c1ee}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 Georgia,"Times New Roman",serif}
+main{max-width:720px;margin:0 auto;padding:48px 16px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 8px;color:var(--acc)}
+h2{font-size:1.3rem;margin:0 0 8px}
+p{margin:0 0 16px}
+nav{display:flex;flex-wrap:wrap;gap:0 24px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+a{color:var(--acc);display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+section{padding:32px 0 16px;border-bottom:1px solid var(--rule)}
+table{width:100%;border-collapse:collapse;margin-bottom:8px}
+th,td{text-align:left;vertical-align:top;padding:8px 0;border-top:1px solid var(--rule)}
+th{width:6.5em;padding-right:12px}
+footer{margin-top:24px;color:var(--mut);font-size:.875rem}
+@media print{nav{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Lanterna 2.3 brings dark mode to the reader</h1>
+<p>Changelog, newest version first.</p>
+</header>
+<nav aria-label="Versions"><a href="#v2-3">Version 2.3</a><a href="#v2-2">Version 2.2</a><a href="#v2-1">Version 2.1</a></nav>
+
+<section id="v2-3">
+<h2>Version 2.3</h2>
+<p>The reader gains a dark mode, and a crash when opening empty notebooks is fixed.</p>
+<table>
+<tr><th scope="row">Added</th><td>Dark mode for the reader.</td></tr>
+<tr><th scope="row">Fixed</th><td>Crash when opening empty notebooks.</td></tr>
+</table>
+</section>
+
+<section id="v2-2">
+<h2>Version 2.2</h2>
+<table>
+<tr><th scope="row">Added</th><td>Offline search.</td></tr>
+<tr><th scope="row">Changed</th><td>Faster sync on slow networks.</td></tr>
+</table>
+</section>
+
+<section id="v2-1">
+<h2>Version 2.1</h2>
+<table>
+<tr><th scope="row">Added</th><td>First public beta.</td></tr>
+</table>
+</section>
+
+<footer>Lanterna is a fictional app; this content is invented. Release dates were not provided.<br>Level 1 classic · concept: a plain printed release record · Georgia</footer>
+</main>
+</body>
+</html>
