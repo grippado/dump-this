@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "seed-library-mixxed-calm",
+  "seed": "mx-4821",
+  "input": {
+    "intent": "Show the spring seed inventory so a gardener can find a packet fast",
+    "audience": "Home gardeners planning the spring sowing",
+    "emotions": {
+      "primary": "calm",
+      "secondary": "curiosity"
+    },
+    "intensity": 3,
+    "recipe": "dashboard",
+    "style": "mixxed-feel",
+    "mixxedMode": "direct"
+  },
+  "invariants": {
+    "content": [
+      "Keep all 8 packets and their counts",
+      "Keep the family filter and the search"
+    ],
+    "brand": [
+      "No logo or brand claim is invented"
+    ],
+    "legibility": [
+      "Body text stays at 16px or larger",
+      "Line length stays under 75 characters"
+    ],
+    "accessibility": [
+      "Visible focus on every control",
+      "Filter state is announced to assistive technology"
+    ]
+  },
+  "freedom": [
+    {
+      "axis": "font-pairing",
+      "range": [
+        "soft serif and sans",
+        "slab and sans",
+        "humanist pair"
+      ]
+    },
+    {
+      "axis": "texture",
+      "range": [
+        "paper grain",
+        "none",
+        "linen"
+      ]
+    },
+    {
+      "axis": "composition",
+      "range": [
+        "shelf",
+        "ledger",
+        "index cards"
+      ]
+    }
+  ],
+  "concept": {
+    "statement": "A quiet greenhouse ledger where each packet feels like a labelled jar on a shelf.",
+    "signatureElement": "Packet cards styled as stoppered jars with a paper label that shows the seed count",
+    "derivedFrom": "content"
+  },
+  "sections": [
+    {
+      "id": "hero",
+      "direction": "A low, wide title over a shelf line, no imagery, plenty of air."
+    },
+    {
+      "id": "filters",
+      "direction": "Family chips as small wooden tags that sit on the shelf edge."
+    },
+    {
+      "id": "list",
+      "direction": "One column of jar cards, label on the left, count as a large numeral."
+    }
+  ],
+  "roles": {
+    "color": "Warm paper ground, deep green ink, one terracotta accent for the active filter.",
+    "type": "A soft serif for titles, a plain sans for counts and labels.",
+    "rhythm": "Generous and even, 24px steps between cards.",
+    "grid": "Single column, 640px measure, centered.",
+    "interaction": "Chips toggle with Enter or Space; the count updates in a polite live region.",
+    "motion": "A 120ms lift on hover and focus, removed under reduced motion."
+  },
+  "constraints": {
+    "minContrastRatio": 4.5,
+    "reducedMotion": "respect",
+    "keyboard": "required",
+    "minViewportPx": 360,
+    "minTouchPx": 44,
+    "criticBudget": 2
+  }
+}
