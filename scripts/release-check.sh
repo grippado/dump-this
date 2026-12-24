@@ -51,6 +51,7 @@ step "manifests are valid JSON" bash -c 'for f in plugin.json .claude-plugin/plu
 step "style packs validate" python3 -I tools/validate-style-pack.py skills/dump-this/style-packs
 step "version is the same everywhere" bash scripts/check-version.sh
 step "guardrails and neutrality" python3 -I scripts/check-guardrails.py
+step "policy pages, catalog links and no-network helpers" python3 -I scripts/check-policies.py
 step "community bundle has no drift" python3 -I scripts/build-community.py --check
 step "community bundle allowlist, limits, versions, specialists" python3 -I scripts/check-community.py
 step "docs parity en and pt-BR" python3 -I scripts/check-docs-parity.py
@@ -58,6 +59,7 @@ step "generated site has no drift" python3 -I scripts/build-site.py --check
 step "version gate tests" bash tests/version-gate.sh
 step "dist gate tests" bash tests/dist-gate.sh
 step "community gate tests" bash tests/community-gate.sh
+step "policy gate tests" bash tests/policy-gate.sh
 step "guardrails gate tests" bash tests/guardrails-gate.sh
 step "sample page: offline, 360px, keyboard" bash tests/sample-page-gate.sh
 step "site: links, tabs, 360px" bash tests/site-gate.sh
@@ -65,7 +67,7 @@ step "dist build is reproducible" build_twice
 step "no workflow publishes a release, package or image" no_workflow_publishes
 step "CI workflow has no write permission" workflows_read_only
 if [ "$SKIP_INSTALL" = 0 ]; then
-  for from in v1.3.0 v1.4.0 v1.4.1 v1.5.0 v1.5.1; do
+  for from in v1.3.0 v1.4.0 v1.4.1 v1.5.0 v1.5.1 v1.6.0; do
     git show-ref --verify -q "refs/tags/$from" || { echo "FAIL missing local tag $from, run git fetch --tags"; FAIL=$((FAIL + 1)); continue; }
     step "clean install, upgrade $from to HEAD and rollback, Claude and Codex, dump-this@dump-this" bash tests/install-sandbox.sh all --market-name dump-this --from "$from" --to HEAD
     step "clean install, upgrade $from to HEAD and rollback, Claude and Codex, dump-this@dumps" bash tests/install-sandbox.sh all --market-name dumps --from "$from" --to HEAD

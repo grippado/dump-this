@@ -22,12 +22,13 @@ mkdir -p "$STAGE/openai/skills" "$STAGE/openai/assets"
 cp -R "$REPO/skills/dump-this" "$STAGE/openai/skills/dump-this"
 cp "$REPO/assets/icon.png" "$STAGE/openai/assets/icon.png"
 cp "$REPO/LICENSE" "$STAGE/openai/LICENSE"
-python3 -I - "$REPO/plugin.json" "$STAGE/openai/plugin.json" <<'PYEOF'
+python3 -I - "$REPO/plugin.json" "$STAGE/openai/plugin.json" "$REPO/catalog.json" <<'PYEOF'
 import json
 import sys
 
-src, dst = sys.argv[1], sys.argv[2]
+src, dst, cat = sys.argv[1], sys.argv[2], sys.argv[3]
 d = json.load(open(src, encoding="utf-8"))
+c = json.load(open(cat, encoding="utf-8"))
 d["extensions"] = {"com.openai": {"interface": {
     "displayName": "dump-this",
     "shortDescription": "Request to polished HTML page",
@@ -35,6 +36,10 @@ d["extensions"] = {"com.openai": {"interface": {
     "developerName": d["author"]["name"],
     "category": "Productivity",
     "websiteURL": d["homepage"],
+    "supportURL": c["supportUrl"],
+    "privacyPolicyURL": c["privacyPolicyUrl"],
+    "termsOfServiceURL": c["termsOfServiceUrl"],
+    "defaultPrompt": c["defaultPrompt"],
     "composerIcon": "./assets/icon.png",
     "logo": "./assets/icon.png",
     "capabilities": [],

@@ -13,7 +13,8 @@ the source and there is no second copy to maintain.
 ## What is in it
 
 - `README.md`, `LICENSE` (MIT) and a SemVer manifest at `.claude-plugin/plugin.json` with the same
-  version as the root.
+  version as the root. The manifest also lists the documentation, support, privacy policy and terms of
+  service URLs the directory reads, taken from `catalog.json`; each points at a page in this repository.
 - The skill, its recipes, the style guide, the Style Pack v1 contract and the example pack.
 - The 17 specialists, in the portable form beside the skill and as native Claude Code subagents.
 - The Mixxed Feel library and schema.
@@ -55,6 +56,6 @@ carry a `marketplace.json`, so it does not create a second marketplace.
 ## Before a submission
 
 The bundle has to be on a tag. The submission form takes the repository, the branch or tag and the
-plugin path; auto-publish stays off. The folder first ships in `v1.6.0`; `v1.5.1` and earlier do not contain it, so a
-submission points at that tag or a later one. The release is a separate step with its own
+plugin path; auto-publish stays off. The folder first ships in `v1.6.0`; `v1.5.1` and earlier do not contain it. The listing links in its
+manifest first ship in `v1.6.1`, so a submission points at that tag or a later one. The release is a separate step with its own
 approval, and nothing in this repository submits anything.

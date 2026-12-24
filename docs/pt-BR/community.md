@@ -14,7 +14,9 @@ afasta da fonte e não existe uma segunda cópia para manter.
 ## O que tem nela
 
 - `README.md`, `LICENSE` (MIT) e um manifest SemVer em `.claude-plugin/plugin.json` com a mesma
-  versão da raiz.
+  versão da raiz. O manifest também lista as URLs de documentação, suporte, política de privacidade e
+  termos de serviço que o diretório lê, vindas do `catalog.json`; cada uma aponta para uma página deste
+  repositório.
 - A skill, as receitas, o guia de estilo, o contrato do Style Pack v1 e o pack de exemplo.
 - Os 17 especialistas, na forma portátil ao lado da skill e como subagentes nativos do Claude Code.
 - A biblioteca e o schema do Mixxed Feel.
@@ -58,5 +60,5 @@ depois. O caminho é `community/dump-this`. Ele fica fora de `skills/`, `agents/
 
 O bundle precisa estar numa tag. O formulário pede o repositório, o branch ou a tag e o caminho do
 plugin; o auto-publish fica desligado. A pasta chega primeiro na `v1.6.0`; a `v1.5.1` e as anteriores não a
-contêm, então a submissão aponta para essa tag ou uma posterior. A release é um passo separado,
+contêm. As URLs de listagem no manifest chegam primeiro na `v1.6.1`, então a submissão aponta para essa tag ou uma posterior. A release é um passo separado,
 com aprovação própria, e nada neste repositório submete coisa alguma.

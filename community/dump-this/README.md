@@ -24,3 +24,7 @@ Install the Community build or the full plugin, not both: they ship the same ski
 under the same names.
 
 Source and the full plugin: https://github.com/grippado/dump-this. Licensed under MIT.
+
+Privacy: https://github.com/grippado/dump-this/blob/main/docs/privacy.md
+Terms: https://github.com/grippado/dump-this/blob/main/docs/terms.md
+Support: https://github.com/grippado/dump-this/blob/main/docs/support.md

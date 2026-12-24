@@ -88,6 +88,10 @@ repositório.
 
 Pacotes de estilo e recipes são bem-vindos por pull request. Comece por [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md).
 
+## Privacidade, termos e suporte
+
+Privacidade: [docs/pt-BR/privacy.md](docs/pt-BR/privacy.md). Termos: [docs/pt-BR/terms.md](docs/pt-BR/terms.md). Suporte: [docs/pt-BR/support.md](docs/pt-BR/support.md).
+
 ## Licença
 
 MIT. Veja [LICENSE](LICENSE).
