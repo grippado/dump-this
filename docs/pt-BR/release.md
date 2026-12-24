@@ -22,6 +22,12 @@ do repositório executa cada passo abaixo.
 
 ## Depois do release
 
+- Rode o smoke real a partir das tags publicadas: `tests/remote-smoke.sh vANTERIOR vNOVA`. Ele para antes de
+  qualquer instalação se uma tag não existir no remoto, depois instala do GitHub em perfis descartáveis para
+  Claude Code e Codex, com `dump-this@dump-this` e `dump-this@dumps` (um marketplace local chamado `dumps`
+  apontando para a tag remota, sem tocar o repositório `dumps`), atualiza para a tag nova e faz rollback.
+  Também confere que os perfis reais não mudaram.
+
 - No repositório `dumps`, uma pull request separada move o pin do `dump-this@dumps` da `v1.3.0`
   para a tag nova. Até lá esse marketplace continua servindo a árvore antiga, idêntica.
 - As submissões aos catálogos (diretório do Claude, plugins da OpenAI) são passos separados, cada
