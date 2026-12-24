@@ -7,6 +7,41 @@ All notable changes to this project are documented here. The format follows
 
 Nothing yet.
 
+## [1.6.0] - 2026-12-24
+
+### Added
+
+- `community/dump-this`, a second and smaller shape of the same skill for the Claude plugin directory: only
+  Markdown, JSON and one PNG, with the skill, the 17 specialists in portable and native form, the Mixxed Feel
+  library and schema, the Style Pack v1 contract, a README and the MIT license. It is generated from the
+  canonical skill by `scripts/build-community.py`, never edited by hand, and `--check` fails if it drifts.
+- `scripts/check-community.py` and `tests/community-gate.sh` (20 cases, 19 of them negative) enforce the file
+  type allowlist, the size limits, the version parity, the 17 specialists in both forms, the absence of
+  commands, code fences, credentials and unlisted hosts, and that every referenced file exists. CI and
+  `scripts/release-check.sh` run them, and `scripts/check-version.sh` now also requires the bundle manifest to
+  carry the same version.
+- `docs/community.md` and its pt-BR pair: what is in the bundle, what differs from the full plugin and why the
+  path is permanent.
+
+### Differences from the full plugin, on purpose
+
+- Mixxed Feel in the Community build is prose with choices made inline. The seeded Python sampler and the
+  contract validator exist only in the full plugin, so a Community page cannot be reproduced from a seed. The
+  bundle says so in its own text.
+- Images the user provides are not embedded in the Community build; the page marks where each would go.
+- Publishing offers a Claude Artifact, ChatGPT Sites and the HTML file. The `dumps` publisher belongs to the
+  full plugin.
+- Install one build or the other, not both: they ship the same skill name and the same agents.
+
+### Compatibility
+
+- The full plugin does not change apart from the version: same skill, same specialists, same manifests, same
+  plugin id, same marketplaces and legacy URLs. Tags up to `v1.5.1` are unchanged.
+- The release assets are the same four files. The Community folder is not part of any ZIP, because the directory
+  reads it from the repository at the tag.
+- This release makes the Community folder available at a tag. The directory's pre-submission checks accepted the
+  folder; whether it is listed is a separate step that this repository does not take.
+
 ## [1.5.1] - 2026-12-24
 
 ### Fixed

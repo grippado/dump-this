@@ -75,5 +75,9 @@ fresh
 jq '.plugins += [{"name":"outro","source":"./"}]' "$WORK/r/.claude-plugin/marketplace.json" > "$WORK/p.tmp" && mv "$WORK/p.tmp" "$WORK/r/.claude-plugin/marketplace.json"
 expect_fail "marketplace com plugin extra falha" "lista plugins inesperados" "${GATE[@]}"
 
+fresh
+jq '.version="1.3.0"' "$WORK/r/community/dump-this/.claude-plugin/plugin.json" > "$WORK/p.tmp" && mv "$WORK/p.tmp" "$WORK/r/community/dump-this/.claude-plugin/plugin.json"
+expect_fail "version divergente no bundle Community falha" "community/dump-this/.claude-plugin/plugin.json version difere" "${GATE[@]}"
+
 echo "resultado: $pass ok, $fail falhas"
 [[ "$fail" -eq 0 ]]
