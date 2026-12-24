@@ -24,8 +24,11 @@ In Claude Code the same files are also installed as subagents named `dump-this:<
 
 1. **The harness has subagents** (Claude Code, Codex and others). Start one subagent per specialist and give
    it the content of its file as instructions, or in Claude Code call the installed subagent by name. Give it
-   only what the page needs: the intent, the audience, the content, the recipe, the style and, for the
-   director, the feelings, the intensity, the seed and the absolute path of `../mixxed-feel/schema.json`.
+   only what the page needs: the intent, the audience, the content, the recipe and the style. A subagent
+   cannot find this skill's files on its own, so paste what it needs into its prompt. For the director that
+   is the text of `../mixxed-feel/schema.json`, the sampler output from `mixxed-feel.md` (feelings,
+   intensity, seed, the open axes and their options) and the line "set `criticBudget` to 2 and invent no
+   field the schema does not list". Resolve every relative path from the folder that holds this file.
 2. **No subagents** (claude.ai, ChatGPT, or a harness that cannot start one). Run the same roles inline, in the
    same order, by reading each file and following it yourself in this conversation.
 

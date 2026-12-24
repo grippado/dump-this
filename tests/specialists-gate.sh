@@ -44,7 +44,7 @@ needed = {i for i in ids if i.startswith(("dump-art", "dump-comp", "dump-crit"))
 sys.exit(0 if needed <= named and named <= ids else 1)
 PY
 check "the routing recipe names only specialists that exist and all three creative roles" "$?"
-for needle in 'subagents' 'inline' 'validate.py' 'criticBudget' 'Overlay' 'starts another agent' 'publishes'; do grep -qi -- "$needle" "$rec"; check "routing recipe covers: $needle" "$?"; done
+for needle in 'paste' 'criticBudget` to 2' 'subagents' 'inline' 'validate.py' 'criticBudget' 'Overlay' 'starts another agent' 'publishes'; do grep -qi -- "$needle" "$rec"; check "routing recipe covers: $needle" "$?"; done
 grep -q 'specialists.md' "$root/skills/dump-this/SKILL.md" && grep -q 'specialists.md' "$root/skills/dump-this/recipes/mixxed-feel.md"; check "SKILL.md and the Mixxed Feel recipe route to it" "$?"
 python3 -I "$root/scripts/check-guardrails.py" >/dev/null 2>&1; check "guardrails and neutrality hold with the specialists in the skill" "$?"
 g="$root/prototypes/mixxed-feel/gallery/index.html"
