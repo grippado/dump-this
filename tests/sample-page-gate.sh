@@ -27,7 +27,7 @@ mkdir -p "$profile"
 probe='<script>
 window.addEventListener("load",function(){var d=document.getElementById("f").contentDocument,r=[],$=function(s){return d.querySelector(s)},all=function(s){return [].slice.call(d.querySelectorAll(s))};
 function vis(){return all("#list li").filter(function(l){return !l.hidden}).length}
-r.push("overflow360="+(d.documentElement.scrollWidth<=360)+"/w="+d.documentElement.clientWidth);
+r.push("overflow360="+(d.documentElement.scrollWidth<=d.documentElement.clientWidth&&d.documentElement.clientWidth>=340&&d.documentElement.clientWidth<=360));
 r.push("all="+vis());
 var herb=$("[data-f=herb]");herb.focus();herb.click();
 r.push("herbs="+vis());
@@ -54,7 +54,7 @@ dom="$("$chrome" --headless=new --disable-gpu --no-sandbox --user-data-dir="$pro
 res="$(printf '%s' "$dom" | sed -n 's/.*<pre id="result">\([^<]*\)<\/pre>.*/\1/p')"
 [ -n "$res" ]; check "browser ran the probe offline at 360px" "$?"
 has() { printf '%s' "$res" | grep -q "$1"; }
-has 'overflow360=true/w=360'; check "no horizontal overflow at 360px" "$?"
+has 'overflow360=true'; check "no horizontal overflow at 360px" "$?"
 has 'all=8'; check "8 packets shown at start" "$?"
 has 'herbs=2'; check "filter chip narrows to 2 herbs" "$?"
 has 'kale_in_herbs=0'; check "search inside a family composes with the filter" "$?"

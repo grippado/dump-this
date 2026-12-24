@@ -66,7 +66,7 @@ window.addEventListener("load",function(){var out=[],pending=0;
 ["/","/pt-BR/","/marketplace/","/pt-BR/marketplace/"].forEach(function(u,i){
 var f=document.createElement("iframe");f.width=360;f.height=800;f.style.border=0;f.src=u;
 f.onload=function(){var d=f.contentDocument;
-out.push("p"+i+"_overflow="+(d.documentElement.scrollWidth<=360));
+out.push("p"+i+"_overflow="+(d.documentElement.scrollWidth<=d.documentElement.clientWidth&&d.documentElement.clientWidth>=340&&d.documentElement.clientWidth<=360));
 if(u.indexOf("marketplace")>-1){
 var ts=[].slice.call(d.querySelectorAll("[role=tab]"));
 ts[0].dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true}));
