@@ -59,3 +59,6 @@ pre{margin:0 0 10px;padding:12px 14px;background:var(--ink);color:var(--bg);over
 .foot{padding-top:32px;padding-bottom:48px;color:var(--mut);font:.9rem system-ui,sans-serif;border-top:2px solid var(--line)}
 @media (max-width:420px){.lang{margin-left:0}.tabs button{padding:0 16px;flex:1}}
 .roadband{border:2px dashed var(--line);margin-top:24px;margin-bottom:24px;padding:28px 22px}
+.prompt{display:block;width:100%;box-sizing:border-box;margin:4px 0 12px;padding:12px 14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:.95rem/1.55 system-ui,sans-serif;resize:vertical}
+.prompt:focus-visible,#copy-prompt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#copy-status{margin-left:8px;color:var(--mut)}

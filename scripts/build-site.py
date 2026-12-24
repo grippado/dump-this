@@ -12,7 +12,7 @@ SITE = ROOT / "site"
 REPO = "https://github.com/grippado/dump-this"
 BLOB = REPO + "/blob/main/"
 PAGES = "https://grippado.github.io/dump-this/"
-RELEASE_TAG = "v1.5.0"
+RELEASE_TAG = "v1.5.1"
 RELEASE_PAGE = REPO + "/releases/tag/" + RELEASE_TAG
 ASSET = REPO + "/releases/download/" + RELEASE_TAG + "/"
 HELP = {"en": "https://help.openai.com/en/articles/20001066-skills-in-chatgpt", "pt": "https://help.openai.com/pt-br/articles/20001066-skills-in-chatgpt"}
@@ -69,11 +69,11 @@ T = {
         "sample_cta": "Open the sample",
         "i_h": "Install it where you work", "i_p": "One skill, one install per client. Nothing runs on a server and nothing needs an account beyond the harness you already use.",
         "i_cc": "Claude Code", "i_cx": "Codex",
-        "i_cai": "claude.ai", "i_cai_p": "One ZIP, the same for both. It is the v1.5.0 release asset.",
+        "i_cai": "claude.ai", "i_cai_p": "One ZIP, the same for both. It is the v1.5.1 release asset.",
         "i_zbtn": "Download skill ZIP", "i_zip2": "claude.ai: Settings, Capabilities, Skills, then upload the ZIP.",
         "i_gpt_steps": "ChatGPT: Plugins, the Skills tab, Add, Upload from your computer. Skills depend on your plan and workspace, and OpenAI checks each upload before it is available.", "i_help": "OpenAI help article",
         "i_fb_h": "Only if your ChatGPT has no skill upload", "i_fb_p": "Paste the instructions text as a custom GPT or Project instruction.",
-        "i_sums": "SHA256SUMS", "i_txt": "Download dump-this-chatgpt.txt", "i_rel": "Release v1.5.0 notes",
+        "i_sums": "SHA256SUMS", "i_txt": "Download dump-this-chatgpt.txt", "i_rel": "Release v1.5.1 notes",
         "b_kicker": "The ecosystem", "b_h": "Built with, published with", "b_p": "dump-this came out of this toolchain. It stands on its own: it installs and works without any of the three.",
         "b_tag_flux": "Built with", "b_tag_violeet": "Alpha, internal use", "b_tag_dumps": "Optional publisher",
         "b_flux_h": "Flux", "b_flux_p": "The workflow used to develop Dumps and dump-this, from the idea to implementation and review.", "b_flux_cta": "Explore Flux",
@@ -109,6 +109,8 @@ T = {
         "dm_title": "Same content, three interpretations", "dm_desc": "One fictional changelog in Classic and two Mixxed Feel directions, with the prompts and the real pages.",
         "dm_h1": "Same content, three interpretations", "dm_lede": "One fictional changelog (the app Lanterna does not exist), asked three ways. Each page is a real output of the skill, saved untouched. Nothing was published.",
         "dm_prompt": "Prompt", "dm_open": "Open the page", "dm_how": "How these were made", "dm_how_p": "Headless Claude Code sessions with the plugin loaded from the repository, no MCP, no publishing. Each page was checked in a headless browser at 360px: no horizontal overflow and no interactive element under 44px. The model output varies between runs: the seed fixes the sampler choices, not the text of the page. Real devices and other browsers were not tested.",
+        "try_h": "Try it with your own content", "try_p": "A prompt you can edit. It asks for Mixxed Feel described in prose and returns one HTML file to download, with nothing published.", "try_label": "Editable prompt", "try_copy": "Copy the prompt", "try_copied": "Copied", "try_prompt": "Use the dump-this skill. Make a changelog page with Mixxed Feel, described in prose: welcoming, precise and calm. Keep every fact exactly as I give it and keep the page accessible: readable contrast, keyboard use, a 360px screen and reduced motion. Give me a single HTML file to download. Do not publish it anywhere. Content: [paste your content here]",
+        "try_note": "Mixxed Feel is available in 1.5.0 and later. Importing your own style or design system (Bring Your Own Style / DS) is roadmap, not available: today the feelings come from the built-in library, and a Style Pack v1 can be validated but not yet imported into Mixxed Feel.",
         "dm1_h": "Classic", "dm1_tag": "Default route, explicit style, no subagent", "dm1_p": "The skill reads the changelog guide and the classic style guide and applies them in the conversation. The style stays as chosen: no sampler, no Director.",
         "dm2_h": "Mixxed Feel: calm and trust", "dm2_tag": "Creative route, seed trig-3, intensity 2", "dm2_p": "Sampler, Director, Composer and one Critic round. A timeline with a glowing spine and a serif and sans pairing.",
         "dm3_h": "Mixxed Feel: drama and urgency", "dm3_tag": "Creative route, seed trig-7, intensity 4", "dm3_p": "Same route and content, other feelings and a higher intensity: a stage-lit hero release, condensed uppercase type and an amber accent.",
@@ -128,11 +130,11 @@ T = {
         "sample_cta": "Abrir o exemplo",
         "i_h": "Instale onde você trabalha", "i_p": "Uma skill, uma instalação por cliente. Nada roda em servidor e nada exige conta além do cliente que você já usa.",
         "i_cc": "Claude Code", "i_cx": "Codex",
-        "i_cai": "claude.ai", "i_cai_p": "Um ZIP, o mesmo para os dois. É o asset da release v1.5.0.",
+        "i_cai": "claude.ai", "i_cai_p": "Um ZIP, o mesmo para os dois. É o asset da release v1.5.1.",
         "i_zbtn": "Baixar skill ZIP", "i_zip2": "claude.ai: Settings, Capabilities, Skills e envie o ZIP.",
         "i_gpt_steps": "ChatGPT: Plugins, aba Skills, Adicionar, Enviar do computador. Skills dependem do seu plano e do seu workspace, e a OpenAI verifica cada envio antes de liberar.", "i_help": "Artigo de ajuda da OpenAI",
         "i_fb_h": "Só se o seu ChatGPT não tiver envio de skill", "i_fb_p": "Cole o texto de instruções como instrução de um GPT personalizado ou de um Projeto.",
-        "i_sums": "SHA256SUMS", "i_txt": "Baixar dump-this-chatgpt.txt", "i_rel": "Notas da release v1.5.0",
+        "i_sums": "SHA256SUMS", "i_txt": "Baixar dump-this-chatgpt.txt", "i_rel": "Notas da release v1.5.1",
         "b_kicker": "O ecossistema", "b_h": "Feito com, publicado com", "b_p": "O dump-this nasceu dessa cadeia de ferramentas. Ele é independente: instala e funciona sem nenhuma das três.",
         "b_tag_flux": "Feito com", "b_tag_violeet": "Alpha, uso interno", "b_tag_dumps": "Publicador opcional",
         "b_flux_h": "Flux", "b_flux_p": "O fluxo de trabalho usado para desenvolver o Dumps e o dump-this, da ideia à implementação e à revisão.", "b_flux_cta": "Conhecer o Flux",
@@ -168,6 +170,8 @@ T = {
         "dm_title": "Mesmo conteúdo, três interpretações", "dm_desc": "Um changelog fictício em Classic e em duas direções Mixxed Feel, com os prompts e as páginas reais.",
         "dm_h1": "Mesmo conteúdo, três interpretações", "dm_lede": "Um changelog fictício (o app Lanterna não existe), pedido de três jeitos. Cada página é uma saída real da skill, salva sem edição. Nada foi publicado.",
         "dm_prompt": "Prompt", "dm_open": "Abrir a página", "dm_how": "Como foram feitas", "dm_how_p": "Sessões headless do Claude Code com o plugin carregado do repositório, sem MCP e sem publicar. Cada página foi conferida em navegador headless a 360px: sem overflow horizontal e sem elemento interativo abaixo de 44px. A saída do modelo varia entre execuções: a seed fixa as escolhas do sampler, não o texto da página. Dispositivos reais e outros navegadores não foram testados. Os prompts e o conteúdo das páginas estão em inglês.",
+        "try_h": "Experimente com o seu conteúdo", "try_p": "Um prompt que você pode editar. Ele pede o Mixxed Feel descrito em prosa e devolve um arquivo HTML para baixar, sem publicar nada.", "try_label": "Prompt editável", "try_copy": "Copiar o prompt", "try_copied": "Copiado", "try_prompt": "Use a skill dump-this. Faça uma página de changelog com Mixxed Feel, descrito em prosa: acolhedora, precisa e calma. Preserve todos os fatos exatamente como eu informar e mantenha a página acessível: contraste legível, uso por teclado, tela de 360px e movimento reduzido. Entregue só um arquivo HTML para eu baixar. Não publique em lugar nenhum. Conteúdo: [cole seu conteúdo aqui]",
+        "try_note": "O Mixxed Feel está disponível a partir da 1.5.0. Importar o seu próprio estilo ou design system (Bring Your Own Style / DS) é roadmap, não disponível: hoje as sensações vêm da biblioteca embutida, e um Style Pack v1 pode ser validado, mas ainda não importado no Mixxed Feel.",
         "dm1_h": "Classic", "dm1_tag": "Rota padrão, estilo explícito, sem subagente", "dm1_p": "A skill lê o guia de changelog e o guia do estilo classic e os aplica na conversa. O estilo fica como escolhido: sem sampler, sem Director.",
         "dm2_h": "Mixxed Feel: calma e confiança", "dm2_tag": "Rota criativa, seed trig-3, intensidade 2", "dm2_p": "Sampler, Director, Composer e uma rodada do Critic. Uma linha do tempo com eixo luminoso e par de fontes serifada e sem serifa.",
         "dm3_h": "Mixxed Feel: drama e urgência", "dm3_tag": "Rota criativa, seed trig-7, intensidade 4", "dm3_p": "Mesma rota e mesmo conteúdo, outras sensações e intensidade maior: uma versão em destaque iluminado, tipografia condensada em caixa alta e acento âmbar.",
@@ -346,8 +350,14 @@ def demo(key):
         out += (f'<section><h2>{esc(t[k + "_h"])}</h2><span class="tag">{esc(t[k + "_tag"])}</span><p>{esc(t[k + "_p"])}</p>'
                 f'<p class="sub">{esc(t["dm_prompt"])}:</p><pre><code>{esc(prompt)}</code></pre>'
                 f'<p><a class="btn primary" href="{href}">{esc(t["dm_open"])}</a></p></section>\n')
+    out += (f'<section id="try"><h2>{esc(t["try_h"])}</h2><p class="sub">{esc(t["try_p"])}</p>'
+            f'<label for="prompt-box" class="sub">{esc(t["try_label"])}</label>'
+            f'<textarea id="prompt-box" class="prompt" rows="9" spellcheck="false">{esc(t["try_prompt"])}</textarea>'
+            f'<p><button type="button" class="btn primary" id="copy-prompt" data-done="{esc(t["try_copied"])}">{esc(t["try_copy"])}</button> '
+            f'<span id="copy-status" role="status" aria-live="polite"></span></p>'
+            f'<p class="note">{esc(t["try_note"])}</p></section>\n')
     out += f'<section><h2>{esc(t["dm_how"])}</h2><p class="sub">{esc(t["dm_how_p"])}</p></section>\n</main>\n'
-    out += foot(t)
+    out += foot(t).replace("</body>", f"<script src=\"{rl(pd, 'assets/copy.js')}\"></script>\n</body>")
     return out
 
 
