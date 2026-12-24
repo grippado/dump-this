@@ -53,7 +53,23 @@ expect_fail "site divergente falha" "site/skill/index.html sem" "${GATE[@]}"
 
 fresh
 jq '.version="1.3.0"' "$WORK/r/.claude-plugin/plugin.json" > "$WORK/p.tmp" && mv "$WORK/p.tmp" "$WORK/r/.claude-plugin/plugin.json"
-expect_fail "version fixa no manifest Claude falha" "não deve fixar version" "${GATE[@]}"
+expect_fail "version divergente no manifest Claude falha" ".claude-plugin/plugin.json version difere" "${GATE[@]}"
+
+fresh
+jq 'del(.version)' "$WORK/r/.claude-plugin/plugin.json" > "$WORK/p.tmp" && mv "$WORK/p.tmp" "$WORK/r/.claude-plugin/plugin.json"
+expect_fail "manifest Claude sem version falha" ".claude-plugin/plugin.json version difere" "${GATE[@]}"
+
+fresh
+jq '.plugins[0].version="1.3.0"' "$WORK/r/.claude-plugin/marketplace.json" > "$WORK/p.tmp" && mv "$WORK/p.tmp" "$WORK/r/.claude-plugin/marketplace.json"
+expect_fail "version divergente no marketplace Claude falha" "marketplace.json plugins[0].version difere" "${GATE[@]}"
+
+fresh
+jq 'del(.plugins[0].version)' "$WORK/r/.claude-plugin/marketplace.json" > "$WORK/p.tmp" && mv "$WORK/p.tmp" "$WORK/r/.claude-plugin/marketplace.json"
+expect_fail "marketplace Claude sem version falha" "marketplace.json plugins[0].version difere" "${GATE[@]}"
+
+fresh
+jq '.plugins[0].version="1.5.1"' "$WORK/r/.agents/plugins/marketplace.json" > "$WORK/p.tmp" && mv "$WORK/p.tmp" "$WORK/r/.agents/plugins/marketplace.json"
+expect_fail "marketplace Codex com version fixa falha" "não deve fixar version" "${GATE[@]}"
 
 fresh
 jq '.plugins += [{"name":"outro","source":"./"}]' "$WORK/r/.claude-plugin/marketplace.json" > "$WORK/p.tmp" && mv "$WORK/p.tmp" "$WORK/r/.claude-plugin/marketplace.json"

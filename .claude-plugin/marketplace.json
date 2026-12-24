@@ -9,6 +9,7 @@
     {
       "name": "dump-this",
       "source": "./",
+      "version": "1.5.1",
       "description": "Create polished, self-contained HTML artifacts and route them to the active publisher."
     }
   ]
