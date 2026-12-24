@@ -42,3 +42,5 @@ jobs:
         run: bash tests/art-direction-gate.sh
       - name: Mixxed Feel seeded sampler
         run: bash tests/mixxed-feel-gate.sh
+      - name: Mixxed Feel agent prototypes keep their guardrails
+        run: bash tests/agents-gate.sh

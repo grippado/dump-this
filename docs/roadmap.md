@@ -53,7 +53,7 @@ Let the user ask for a feeling instead of a style level, and let the agent turn 
 
 ### Status
 
-Not available in the skill. A prototype lives outside it, in this repository: the ArtDirection v1 contract (`spec/art-direction/v1`) and a seeded sampler of the degrees of freedom (`tools/mixxed-feel-seed.py` with `spec/mixxed-feel/v1/library.json`), both covered by tests. An explicit style is never varied unless the user asks for an overlay.
+Not available in the skill. A prototype lives outside it, in this repository: the ArtDirection v1 contract (`spec/art-direction/v1`) and a seeded sampler of the degrees of freedom (`tools/mixxed-feel-seed.py` with `spec/mixxed-feel/v1/library.json`), both covered by tests. An explicit style is never varied unless the user asks for an overlay. Prototypes of the Director, Composer and Critic agents, the inline fallback and the overlay rules are in `prototypes/mixxed-feel`; none of them is wired into the skill.
 
 ## Creative direction specialists
 

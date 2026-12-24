@@ -53,7 +53,7 @@ Deixar o usuário pedir uma sensação em vez de um nível de estilo, e deixar o
 
 ### Situação
 
-Não disponível na skill. Existe um protótipo fora dela, neste repositório: o contrato ArtDirection v1 (`spec/art-direction/v1`) e um sorteador com seed dos graus de liberdade (`tools/mixxed-feel-seed.py` com `spec/mixxed-feel/v1/library.json`), ambos com testes. Um estilo explícito nunca é variado, a menos que a pessoa peça um overlay.
+Não disponível na skill. Existe um protótipo fora dela, neste repositório: o contrato ArtDirection v1 (`spec/art-direction/v1`) e um sorteador com seed dos graus de liberdade (`tools/mixxed-feel-seed.py` com `spec/mixxed-feel/v1/library.json`), ambos com testes. Um estilo explícito nunca é variado, a menos que a pessoa peça um overlay. Protótipos dos agentes Director, Composer e Critic, do fallback inline e das regras de overlay estão em `prototypes/mixxed-feel`; nenhum está ligado à skill.
 
 ## Especialistas de direção criativa
 
