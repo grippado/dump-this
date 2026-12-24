@@ -9,8 +9,8 @@ repository runs each step below.
 1. Start from a clean checkout of `main`.
 2. Run `scripts/release-check.sh`. It checks the version everywhere, the guardrails, the docs
    parity, the generated site, the sample page and the site at 360px, that the dist build is
-   reproducible, and a clean install plus an upgrade from `v1.3.0` for Claude Code and Codex, under
-   both `dump-this@dump-this` and `dump-this@dumps`, in throwaway profiles.
+   reproducible, and a clean install plus an upgrade and rollback from `v1.3.0` and from `v1.4.0` for Claude Code
+   and Codex, under both `dump-this@dump-this` and `dump-this@dumps`, in throwaway profiles.
 3. Rename `[Unreleased]` in `CHANGELOG.md` to the version and date, in its own commit.
 
 ## Tag and release
