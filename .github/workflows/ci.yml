@@ -44,3 +44,5 @@ jobs:
         run: bash tests/mixxed-feel-gate.sh
       - name: Mixxed Feel agent prototypes keep their guardrails
         run: bash tests/agents-gate.sh
+      - name: Mixxed Feel specialists, adapters and gallery have no drift
+        run: bash tests/specialists-gate.sh

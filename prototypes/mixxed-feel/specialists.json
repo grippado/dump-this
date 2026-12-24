@@ -1,0 +1,20 @@
+{
+  "recipes": {
+    "report": "Lead with the finding, then the evidence, then the next step. Numbers are first-class and every claim carries its source.",
+    "story": "A timeline with a clear turning point. Time order is the spine and the outcome closes the page.",
+    "slides": "One idea per slide, large type, keyboard stepping between slides, a visible position.",
+    "dashboard": "State first: filters, totals and the list, with the count announced when it changes.",
+    "doc": "Long-form reading: a clear outline, a comfortable measure and anchors you can link to.",
+    "comparison": "Options side by side on shared criteria, a verdict up front, trade-offs stated plainly.",
+    "changelog": "Newest first, grouped by kind of change, each entry short and dated.",
+    "landing": "One promise, proof, one action. The call to action is reachable by keyboard and thumb."
+  },
+  "styles": {
+    "classic": "Familiar, readable and calm: a conventional hierarchy, restrained color, no surprises.",
+    "refined": "Careful typography and spacing, a quiet palette, detail that rewards a second look.",
+    "bold": "Large type, strong color blocks, confident contrast and plain shapes.",
+    "avant-garde": "Experimental composition and unusual scale, still legible, still keyboard friendly.",
+    "mixxed-feel": "Chosen from desired feelings: the director fixes the degrees of freedom and the seed reproduces them.",
+    "byos": "Built from the user's own Style Pack v1: its tokens and rules win, nothing outside the pack is invented."
+  }
+}
