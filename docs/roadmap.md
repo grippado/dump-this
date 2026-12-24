@@ -53,7 +53,7 @@ Let the user ask for a feeling instead of a style level, and let the agent turn 
 
 ### Status
 
-Not started.
+Not available in the skill. A prototype lives outside it, in this repository: the ArtDirection v1 contract (`spec/art-direction/v1`) and a seeded sampler of the degrees of freedom (`tools/mixxed-feel-seed.py` with `spec/mixxed-feel/v1/library.json`), both covered by tests. An explicit style is never varied unless the user asks for an overlay.
 
 ## Creative direction specialists
 

@@ -53,7 +53,7 @@ Deixar o usuário pedir uma sensação em vez de um nível de estilo, e deixar o
 
 ### Situação
 
-Não iniciado.
+Não disponível na skill. Existe um protótipo fora dela, neste repositório: o contrato ArtDirection v1 (`spec/art-direction/v1`) e um sorteador com seed dos graus de liberdade (`tools/mixxed-feel-seed.py` com `spec/mixxed-feel/v1/library.json`), ambos com testes. Um estilo explícito nunca é variado, a menos que a pessoa peça um overlay.
 
 ## Especialistas de direção criativa
 

@@ -40,3 +40,5 @@ jobs:
         run: bash tests/site-gate.sh
       - name: ArtDirection v1 schema, examples and negative cases
         run: bash tests/art-direction-gate.sh
+      - name: Mixxed Feel seeded sampler
+        run: bash tests/mixxed-feel-gate.sh
