@@ -52,5 +52,8 @@ python3 -I scripts/build-marketplace.py
 bash tests/marketplace-gate.sh
 ```
 
+Uma versão gerada numa branch e nunca mergeada não pode ficar no snapshot. Restaure
+`marketplace/snapshot/v1.json` a partir da `main` e gere de novo.
+
 Uma receita ou guia de estilo do bundle Community é fonte do catálogo, então mudá-la também pede uma versão
 nova do item.
