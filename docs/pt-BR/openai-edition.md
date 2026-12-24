@@ -29,7 +29,7 @@ Para submissão, só depois que o servidor de produção existir e a demo estive
 python3 -I scripts/build-openai-edition.py --mcp-url https://dump-this-mcp.gripp.link/mcp --demo-url DEMO_URL --submission
 ```
 
-O resultado é `dist-openai/dump-this-openai-catalog.zip`. `--submission` recusa endereços locais e de exemplo.
+O resultado é `dist-openai/dump-this-openai-catalog.zip`. `--submission` só aceita o servidor de produção e recusa um endereço de demo fictício.
 
 ## Conferido localmente
 
@@ -49,13 +49,15 @@ Cada um exige aprovação explícita.
 1. Revisar e mergear o catálogo, depois o servidor, depois esta edição.
 2. Criar o registro DNS e publicar o Worker de debug em `dump-this-mcp-debug.gripp.link`, com a rota acrescentada em `mcp/wrangler.jsonc`.
 3. Testar no ChatGPT e no Codex contra o servidor de debug e gravar a demo.
-4. Publicar a produção em `dump-this-mcp.gripp.link` com `SOURCE_COMMIT` no commit publicado.
+4. Acrescentar a rota de produção, publicar `dump-this-mcp.gripp.link` com `SOURCE_COMMIT` no commit publicado
+   e mergear a atualização das páginas de privacidade, segurança e servidor, que hoje dizem que nada foi publicado.
 5. Verificar o publicador e o domínio no portal. O token do domínio vai na variável `OPENAI_CHALLENGE_TOKEN`.
 6. Subir a versão, lançar, gerar com `--submission` e submeter.
 
 ## Risco em aberto no portal
 
-O portal hoje recusa submissões só com skills. A documentação da OpenAI também diz que acrescentar um servidor
+A mensagem vista pelo mantenedor no portal é "We are not accepting more skills-only submissions at this time",
+embora a documentação pública ainda descreva esse fluxo. A documentação da OpenAI também diz que acrescentar um servidor
 MCP a um plugin só com skills já existente não é suportado. Antes do gate 5, confira se a conta já tem um
 rascunho só com skills com este nome. Se tiver, a versão com MCP pode precisar de uma entrada nova.
 

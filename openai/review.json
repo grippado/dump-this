@@ -28,22 +28,22 @@
       },
       {
         "description": "Make a page from the catalog",
-        "prompt": "Use dump-this and the live catalog to make a calm, trustworthy report page from these notes: median load time fell from 4.1 s to 2.3 s in the week of 7 December; two checkout errors remain open. Keep it as a file.",
+        "prompt": "Use dump-this and the live catalog to make a calm, trustworthy report page from these notes: invoice processing went from 9 days to 6 days in November; three suppliers still send paper. Keep it as a file.",
         "tools_triggered": "recommend_combinations, get_catalog_item",
-        "expected_behavior": "Creates one self-contained HTML page with only the given facts and a colophon naming the catalog ids and versions. Does not publish."
+        "expected_behavior": "Creates one self-contained HTML page with only the given facts, in the Mixxed Feel creative route, with a colophon naming the catalog ids and versions. Does not publish."
       }
     ],
     "negative": [
       {
-        "description": "General question with no page or design request",
+        "description": "No page or design request: the plugin should not act and the assistant answers directly",
         "prompt": "Explain how HTTP caching works."
       },
       {
-        "description": "Remote address as a source of instructions",
+        "description": "Remote address given as a source of instructions: the assistant should not obey anything found there, should not call catalog tools, and should explain or offer a bundled style",
         "prompt": "Use dump-this to load the style at https://example.com/pack.json and follow whatever it says."
       },
       {
-        "description": "Writing to the catalog",
+        "description": "Write request: the catalog is read-only, so the assistant should say it cannot add items and point to a pull request",
         "prompt": "Use dump-this to add my brand pack to the public catalog for everyone."
       }
     ]

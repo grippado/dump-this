@@ -36,7 +36,7 @@ expect_pass "gera a edição" "${BUILD[@]}" --mcp-url "$URL" --out "$WORK/a"
 expect_pass "gera de novo" "${BUILD[@]}" --mcp-url "$URL" --out "$WORK/b"
 expect_pass "build reprodutível" cmp "$WORK/a/dump-this-openai-catalog.zip" "$WORK/b/dump-this-openai-catalog.zip"
 bash "$REPO/scripts/build-dist.sh" "$WORK/after" >/dev/null
-expect_pass "pacotes atuais inalterados" diff "$WORK/before/SHA256SUMS" "$WORK/after/SHA256SUMS"
+expect_pass "o build não altera os pacotes atuais" diff "$WORK/before/SHA256SUMS" "$WORK/after/SHA256SUMS"
 
 cat >"$WORK/inspect.py" <<'PY'
 import json
@@ -69,7 +69,7 @@ skill = new.read("skills/dump-this/SKILL.md").decode()
 assert skill.count("recipes/catalog.md") == 1
 guide = new.read("skills/dump-this/recipes/catalog.md").decode()
 assert "{{" not in guide and manifest["version"] in guide
-assert "The live catalog was not" in guide
+assert "The live catalog was not" in " ".join(guide.split())
 tools = set(re.findall(r'registerTool\(\s*"([a-z_]+)"', (repo / "mcp/src/server.ts").read_text()))
 assert len(tools) == 4
 used = {t.strip() for c in cases["positive"] for t in c["tools_triggered"].split(",")}
@@ -87,7 +87,14 @@ expect_fail "credencial na URL recusada" "credentials" "${BUILD[@]}" --mcp-url h
 expect_fail "query na URL recusada" "query" "${BUILD[@]}" --mcp-url "https://catalog.example.com/mcp?key=1" --out "$WORK/x"
 expect_fail "caminho fora de /mcp recusado" "end in /mcp" "${BUILD[@]}" --mcp-url https://catalog.example.com/x --out "$WORK/x"
 expect_fail "submissão com host fictício recusada" "real public server" "${BUILD[@]}" --mcp-url "$URL" --submission --demo-url https://video.example.com/a --out "$WORK/x"
-expect_fail "submissão sem demo recusada" "needs --demo-url" "${BUILD[@]}" --mcp-url https://catalog.example.com/mcp --submission --out "$WORK/x"
+expect_fail "submissão sem demo recusada" "needs --demo-url" "${BUILD[@]}" --mcp-url https://dump-this-mcp.gripp.link/mcp --submission --out "$WORK/x"
+
+PROD="https://dump-this-mcp.gripp.link/mcp"
+for host in catalog.example.com 10.0.0.1 127.0.0.2 dump-this-mcp-debug.gripp.link; do
+  expect_fail "submissão recusa $host" "real public server" "${BUILD[@]}" --mcp-url "https://$host/mcp" --submission --demo-url https://video.gripp.link/a --out "$WORK/x"
+done
+expect_fail "demo fictícia recusada" "real recording" "${BUILD[@]}" --mcp-url "$PROD" --submission --demo-url https://example.com/demo --out "$WORK/x"
+expect_pass "submissão com produção e demo" "${BUILD[@]}" --mcp-url "$PROD" --submission --demo-url https://video.gripp.link/a --out "$WORK/x"
 
 echo "openai edition gate: $pass ok, $fail falhas"
 [[ "$fail" -eq 0 ]]

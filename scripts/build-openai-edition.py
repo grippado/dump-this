@@ -22,6 +22,7 @@ style and nothing else does not call the catalog. Without the catalog the page i
 """
 SERVER = "dump-this-catalog"
 LOCAL = {"127.0.0.1", "localhost"}
+PRODUCTION_HOST = "dump-this-mcp.gripp.link"
 
 
 def fail(message):
@@ -57,8 +58,8 @@ def build(args):
     if urlsplit(args.mcp_url).path != "/mcp":
         fail("--mcp-url must end in /mcp")
     if args.submission:
-        if args.local or host.endswith((".invalid", ".test", ".localhost")) or host in LOCAL:
-            fail("a submission needs the real public server")
+        if args.local or host != PRODUCTION_HOST:
+            fail(f"a submission needs the real public server, {PRODUCTION_HOST}")
         if not args.demo_url:
             fail("a submission needs --demo-url")
     review = json.loads((ROOT / "openai/review.json").read_text(encoding="utf-8"))
@@ -71,7 +72,9 @@ def build(args):
     openai = manifest["extensions"]["com.openai"]
     openai["review"] = {"test_cases": cases}
     if args.demo_url:
-        check_url(args.demo_url, False, "--demo-url")
+        demo = check_url(args.demo_url, False, "--demo-url")
+        if args.submission and (demo.startswith("example.") or ".example." in demo or demo.endswith((".invalid", ".test", ".localhost")) or demo.replace(".", "").isdigit()):
+            fail("--demo-url must be a real recording")
         openai["review"]["demo_recording_url"] = args.demo_url
     openai["publication"] = {"release_notes": review["release_notes"]}
     files["plugin.json"] = dumps(manifest)

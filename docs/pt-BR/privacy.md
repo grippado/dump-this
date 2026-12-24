@@ -6,7 +6,8 @@ Esta página descreve o que o dump-this faz com dados. Vale para a skill dump-th
 
 ## Resumo
 
-O dump-this não coleta dados. Por padrão, a skill não envia ao autor cópia dos seus pedidos, arquivos ou páginas, e não tem sistema de contas, analytics nem telemetria. Uma página só sai do seu assistente quando você escolhe um destino de forma explícita. Aí o operador desse destino a recebe e a processa, e esse operador pode ser você, um terceiro ou o mantenedor deste projeto.
+O dump-this não coleta dados. A única chamada que ele pode fazer em seu nome, na edição OpenAI, está descrita em
+[Servidor de catálogo opcional](#servidor-de-catálogo-opcional-edição-openai). Por padrão, a skill não envia ao autor cópia dos seus pedidos, arquivos ou páginas, e não tem sistema de contas, analytics nem telemetria. Uma página só sai do seu assistente quando você escolhe um destino de forma explícita. Aí o operador desse destino a recebe e a processa, e esse operador pode ser você, um terceiro ou o mantenedor deste projeto.
 
 ## O que é o dump-this
 
@@ -30,7 +31,9 @@ A skill pergunta onde publicar e não publica diante de um pedido ambíguo, incl
 
 A edição OpenAI do plugin pode acrescentar um servidor de catálogo de receitas e estilos, somente leitura. Ele ainda não foi publicado e nenhuma versão distribuída o inclui. Esta seção descreve o servidor em [`mcp/`](catalog-server.md) como está escrito.
 
-- **O que é enviado:** só quando você pede para navegar, buscar ou escolher no catálogo, o assistente chama o servidor com ids de itens, versões, a versão da skill, etiquetas, objetivos e sensações fixos e palavras-chave curtas de design. A skill instrui a nunca enviar a sua conversa, arquivos, conteúdo ou qualquer coisa sobre você. O servidor recusa outros campos, mas não controla o que o assistente decide colocar numa palavra-chave.
+- **O que é enviado:** o assistente chama o servidor quando você pede para navegar ou buscar no catálogo, pergunta qual combinação
+  serve, nomeia sensações para uma página ou pede Mixxed Feel ou uma direção criativa. Um pedido só com um estilo
+  nomeado não chama. A chamada leva ids de itens, versões, a versão da skill, etiquetas, objetivos e sensações fixos e palavras-chave curtas de design. A skill instrui a nunca enviar a sua conversa, arquivos, conteúdo ou qualquer coisa sobre você. O servidor recusa outros campos, mas não controla o que o assistente decide colocar numa palavra-chave.
 - **Finalidade:** devolver os itens públicos que você pediu e limitar abuso.
 - **O que o servidor guarda:** o código não grava log de pedidos, não tem banco, não tem contas nem cookies e não chama outro serviço.
 - **Quem mais processa dados:** o servidor rodaria na Cloudflare, que processa metadados de rede como o endereço do cliente, mantém registros de segurança e de uso agregado pelos termos dela e conta pedidos por endereço durante um minuto para limitá-los. A retenção dos registros da Cloudflare segue a política dela, não a deste projeto. Quando a chamada vem de um assistente hospedado, o endereço costuma ser o daquele serviço, não o seu.

@@ -29,7 +29,7 @@ For submission, only after the production server exists and the demo is recorded
 python3 -I scripts/build-openai-edition.py --mcp-url https://dump-this-mcp.gripp.link/mcp --demo-url DEMO_URL --submission
 ```
 
-The result is `dist-openai/dump-this-openai-catalog.zip`. `--submission` refuses local and example addresses.
+The result is `dist-openai/dump-this-openai-catalog.zip`. `--submission` accepts only the production server and refuses a placeholder demo address.
 
 ## Checked locally
 
@@ -49,13 +49,15 @@ Each needs an explicit approval.
 1. Review and merge the catalog, then the server, then this edition.
 2. Create the DNS record and deploy the debug Worker at `dump-this-mcp-debug.gripp.link`, with its route added to `mcp/wrangler.jsonc`.
 3. Test from ChatGPT and Codex against the debug server and record the demo.
-4. Deploy production at `dump-this-mcp.gripp.link` with `SOURCE_COMMIT` set to the deployed commit.
+4. Add the production route, deploy `dump-this-mcp.gripp.link` with `SOURCE_COMMIT` set to the deployed commit
+   and merge the update of the privacy, security and server pages, which today say nothing is deployed.
 5. Verify the publisher and the domain in the portal. The domain token goes in the `OPENAI_CHALLENGE_TOKEN` variable.
 6. Bump the version, release, build with `--submission` and submit.
 
 ## Open risk in the portal
 
-The portal currently refuses skills-only submissions. OpenAI's documentation also says that adding an MCP server
+The portal message seen by the maintainer is "We are not accepting more skills-only submissions at this time",
+although the public documentation still describes that flow. OpenAI's documentation also says that adding an MCP server
 to an existing skills-only plugin is not supported. Before gate 5, check whether the account already has a
 skills-only draft with this name. If it does, the MCP version may need a new plugin entry.
 
