@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -32,6 +33,20 @@ jobs:
         run: |
           python3 -I scripts/build-community.py --check
           python3 -I scripts/check-community.py
+      - name: marketplace snapshot has no drift and keeps published versions
+        env:
+          PUBLISHED_REF: ${{ github.event_name == 'pull_request' && 'main' || github.event.before }}
+        run: |
+          python3 -I scripts/build-marketplace.py --check
+          git fetch --depth=1 origin "$PUBLISHED_REF"
+          if git cat-file -e FETCH_HEAD:marketplace/snapshot/v1.json 2>/dev/null; then
+            git show FETCH_HEAD:marketplace/snapshot/v1.json > "$RUNNER_TEMP/published.json"
+            python3 -I scripts/build-marketplace.py --check --against "$RUNNER_TEMP/published.json"
+          else
+            echo "no published snapshot at $PUBLISHED_REF yet"
+          fi
+      - name: marketplace gate tests
+        run: bash tests/marketplace-gate.sh
       - name: shellcheck
         run: shellcheck -S warning -x scripts/*.sh tests/*.sh
       - name: version gate tests

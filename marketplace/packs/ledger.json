@@ -1,0 +1,156 @@
+{
+  "$schema": "https://grippado.github.io/dumps/style-packs/schema/v1.json",
+  "schemaVersion": 1,
+  "id": "ledger",
+  "metadata": {
+    "name": {
+      "en": "Ledger",
+      "pt-BR": "Livro-razão"
+    },
+    "summary": {
+      "en": "A quiet accounting look for pages where numbers carry the argument.",
+      "pt-BR": "Um visual contábil e sóbrio para páginas em que os números sustentam o argumento."
+    },
+    "author": "Grippado",
+    "license": "MIT"
+  },
+  "supports": [
+    "report",
+    "dashboard",
+    "doc",
+    "comparison"
+  ],
+  "designTokens": {
+    "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+    "color": {
+      "light": {
+        "page": {
+          "$type": "color",
+          "$value": "#FBFAF6"
+        },
+        "ink": {
+          "$type": "color",
+          "$value": "#1B1F1C"
+        },
+        "accent": {
+          "$type": "color",
+          "$value": "#1F5C46"
+        },
+        "muted": {
+          "$type": "color",
+          "$value": "#4A524D"
+        }
+      },
+      "dark": {
+        "page": {
+          "$type": "color",
+          "$value": "#101412"
+        },
+        "ink": {
+          "$type": "color",
+          "$value": "#EEF2EF"
+        },
+        "accent": {
+          "$type": "color",
+          "$value": "#7FD1AE"
+        },
+        "muted": {
+          "$type": "color",
+          "$value": "#B6C0BA"
+        }
+      }
+    },
+    "fontFamily": {
+      "display": {
+        "$type": "fontFamily",
+        "$value": [
+          "Source Serif 4",
+          "Georgia",
+          "serif"
+        ]
+      },
+      "body": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "Arial",
+          "sans-serif"
+        ]
+      }
+    }
+  },
+  "voice": {
+    "summary": "Plain, exact and sourced.",
+    "principles": [
+      "State the figure before the interpretation.",
+      "Name the source and the period next to every number."
+    ],
+    "examples": [
+      {
+        "before": "Performance improved significantly.",
+        "after": "Median load time fell from 4.1 s to 2.3 s in the measured week."
+      }
+    ]
+  },
+  "guidance": {
+    "global": [
+      "Align numbers to the right with tabular figures.",
+      "Separate groups with hairline rules instead of boxes."
+    ],
+    "levels": {
+      "classic": {
+        "direction": "A printed statement with one column and ruled tables.",
+        "previewLayout": "column",
+        "rules": [
+          "Keep one accent for totals only."
+        ]
+      },
+      "refined": {
+        "direction": "A two column page with a summary rail.",
+        "previewLayout": "editorial",
+        "rules": [
+          "Set the key figure once, large, beside its source."
+        ]
+      },
+      "bold": {
+        "direction": "An oversized total splitting the page from its breakdown.",
+        "previewLayout": "split",
+        "rules": [
+          "Let one number break the grid."
+        ]
+      },
+      "avant-garde": {
+        "direction": "The whole page reads as one ledger, rows as the graphic.",
+        "previewLayout": "poster",
+        "rules": [
+          "Keep every row readable without motion."
+        ]
+      }
+    }
+  },
+  "accessibility": {
+    "invariants": [
+      "Maintain at least 4.5:1 contrast for normal text.",
+      "Keep all controls reachable and usable with a keyboard.",
+      "Respect prefers-reduced-motion.",
+      "Keep the layout readable at 360 pixels without horizontal scrolling."
+    ]
+  },
+  "examples": [
+    {
+      "format": "report",
+      "title": {
+        "en": "What the week cost",
+        "pt-BR": "Quanto a semana custou"
+      },
+      "lead": {
+        "en": "Every figure with its source.",
+        "pt-BR": "Cada número com a sua fonte."
+      },
+      "action": {
+        "en": "Read the breakdown",
+        "pt-BR": "Ver o detalhamento"
+      }
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "$schema": "https://grippado.github.io/dumps/style-packs/schema/v1.json",
+  "schemaVersion": 1,
+  "id": "signal",
+  "metadata": {
+    "name": {
+      "en": "Signal",
+      "pt-BR": "Sinal"
+    },
+    "summary": {
+      "en": "A high-contrast release voice for announcements and status.",
+      "pt-BR": "Uma voz de lançamento com alto contraste para anúncios e status."
+    },
+    "author": "Grippado",
+    "license": "MIT"
+  },
+  "supports": [
+    "changelog",
+    "slides",
+    "landing"
+  ],
+  "designTokens": {
+    "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+    "color": {
+      "light": {
+        "page": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "ink": {
+          "$type": "color",
+          "$value": "#0C0C0E"
+        },
+        "accent": {
+          "$type": "color",
+          "$value": "#B3261E"
+        },
+        "muted": {
+          "$type": "color",
+          "$value": "#44464D"
+        }
+      },
+      "dark": {
+        "page": {
+          "$type": "color",
+          "$value": "#0C0C0E"
+        },
+        "ink": {
+          "$type": "color",
+          "$value": "#F7F7F8"
+        },
+        "accent": {
+          "$type": "color",
+          "$value": "#FF8A80"
+        },
+        "muted": {
+          "$type": "color",
+          "$value": "#B9BBC3"
+        }
+      }
+    },
+    "fontFamily": {
+      "display": {
+        "$type": "fontFamily",
+        "$value": [
+          "Archivo Narrow",
+          "Arial Narrow",
+          "sans-serif"
+        ]
+      },
+      "body": {
+        "$type": "fontFamily",
+        "$value": [
+          "IBM Plex Sans",
+          "Arial",
+          "sans-serif"
+        ]
+      }
+    }
+  },
+  "voice": {
+    "summary": "Short, active and dated.",
+    "principles": [
+      "Start each entry with what changed for the reader.",
+      "Mark breaking changes in words, never by color alone."
+    ],
+    "examples": [
+      {
+        "before": "Various improvements were made to the export flow.",
+        "after": "Export now finishes in one step."
+      }
+    ]
+  },
+  "guidance": {
+    "global": [
+      "Use the accent only for what needs attention.",
+      "Pair every status color with a text label."
+    ],
+    "levels": {
+      "classic": {
+        "direction": "A dated list with strong headings.",
+        "previewLayout": "column",
+        "rules": [
+          "Group entries by release."
+        ]
+      },
+      "refined": {
+        "direction": "A spacious timeline with one highlighted release.",
+        "previewLayout": "editorial",
+        "rules": [
+          "Keep labels short and aligned."
+        ]
+      },
+      "bold": {
+        "direction": "The latest release as a full width block above the history.",
+        "previewLayout": "split",
+        "rules": [
+          "Set the version number as display type."
+        ]
+      },
+      "avant-garde": {
+        "direction": "A departure board where each release is a row.",
+        "previewLayout": "poster",
+        "rules": [
+          "No essential information depends on movement."
+        ]
+      }
+    }
+  },
+  "accessibility": {
+    "invariants": [
+      "Maintain at least 4.5:1 contrast for normal text.",
+      "Keep all controls reachable and usable with a keyboard.",
+      "Respect prefers-reduced-motion.",
+      "Keep the layout readable at 360 pixels without horizontal scrolling."
+    ]
+  },
+  "examples": [
+    {
+      "format": "changelog",
+      "title": {
+        "en": "Shipped this week",
+        "pt-BR": "Entregue nesta semana"
+      },
+      "lead": {
+        "en": "What changed and who it affects.",
+        "pt-BR": "O que mudou e quem sente."
+      },
+      "action": {
+        "en": "See the changes",
+        "pt-BR": "Ver as mudanças"
+      }
+    }
+  ]
+}
