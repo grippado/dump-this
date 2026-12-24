@@ -19,7 +19,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 root = Path(sys.argv[1]); site = root / "site"
 blob = "https://github.com/grippado/dump-this/blob/main/"
-ALLOWED_EXTERNAL = {"https://grippado.github.io/flux/", "https://grippado.github.io/violeet/", "https://grippado.github.io/dumps/"}
+ALLOWED_EXTERNAL = {"https://grippado.github.io/flux/", "https://grippado.github.io/violeet/", "https://grippado.github.io/dumps/", "https://help.openai.com/en/articles/20001066-skills-in-chatgpt", "https://help.openai.com/pt-br/articles/20001066-skills-in-chatgpt"}
 bad = []
 pages = [site / "index.html", site / "pt-BR/index.html", site / "marketplace/index.html", site / "pt-BR/marketplace/index.html"]
 for page in pages:
@@ -47,7 +47,7 @@ for b in bad:
     print("  " + b)
 sys.exit(1 if bad else 0)
 PY
-check "every link and asset resolves; the only external URLs are the three ecosystem sites and this repo's release assets" "$?"
+check "every link and asset resolves; the only external URLs are the three ecosystem sites, the OpenAI skills help article and this repo's release assets" "$?"
 
 for f in index.html pt-BR/index.html; do
   page="$root/site/$f"
@@ -61,6 +61,9 @@ sys.exit(0 if t.index('id="built-with"') < t.index("<footer") and t.index('id="i
 PY2
   check "$f: built-with section sits after install and before the footer" "$?"
   for a in dump-this.zip SHA256SUMS dump-this-chatgpt.txt; do grep -q "releases/download/v1.4.0/$a\"" "$page"; check "$f: $a points to the v1.4.0 release asset" "$?"; done
+  grep -q '<a class="btn primary" href="https://github.com/grippado/dump-this/releases/download/v1.4.0/dump-this.zip">' "$page"; check "$f: one common skill ZIP button for claude.ai and ChatGPT" "$?"
+  grep -q '8[.,]185' "$page" && grep -q 'help.openai.com' "$page"; check "$f: the TXT size limit is flagged and the OpenAI help article is linked" "$?"
+  ! grep -Eiq 'all plans|todos os planos|every account|toda conta|official catalog is available|catálogo oficial está disponível' "$page"; check "$f: no claim that every plan supports skills or that the official catalog is available" "$?"
   ! grep -Eiq 'quando houver uma release|once a release exists' "$page"; check "$f: no pre-release placeholder text is left" "$?"
 done
 grep -q 'Alpha, internal use' "$root/site/index.html" && grep -q 'Alpha, uso interno' "$root/site/pt-BR/index.html"; check "Violeet is labeled alpha and internal in both languages" "$?"
