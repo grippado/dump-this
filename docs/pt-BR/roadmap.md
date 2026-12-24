@@ -30,7 +30,7 @@ Portar o trabalho do pull request #43 do repositório legado `grippado/dumps` pa
 
 Não iniciado.
 
-## Mixed Feel
+## Mixxed Feel
 
 ### Objetivo
 
@@ -48,12 +48,42 @@ Deixar o usuário pedir uma sensação em vez de um nível de estilo, e deixar o
 
 - A mesma seed e a mesma entrada produzem as mesmas escolhas de design.
 - Toda página gerada mantém ao menos 4,5:1 de contraste no texto normal, funciona com teclado, não tem rolagem horizontal a 360px e desliga o movimento sob `prefers-reduced-motion`.
-- Um pedido que cita um estilo ou nível produz esse estilo, sem variação do Mixed Feel por cima.
+- Um pedido que cita um estilo ou nível produz esse estilo, sem variação do Mixxed Feel por cima.
 - As sensações, a intensidade e a seed escolhidas aparecem no colofão da página.
 
 ### Situação
 
 Não iniciado.
+
+## Especialistas de direção criativa
+
+### Objetivo
+
+Transformar as oito personas de receita existentes em especialistas distribuídos e adicionar seis especialistas visuais: Classic, Refined, Bold, Avant-garde, Mixxed Feel e Bring Your Own Style / DS (sobre o Style Pack v1, mantendo o schema e as URLs). São dois eixos, não 48 agentes: um especialista de receita mais um visual por página, com Director, Composer e Critic só quando preciso. O Mixxed Feel funciona como escolha direta e como overlay em qualquer receita e estilo, então 8 receitas por 6 especialistas visuais dão 48 combinações, cada uma com várias interpretações coerentes.
+
+A âncora aprovada da landing para este trabalho, exibida só como roadmap: "O estilo é só o começo. Dê sua cara a cada dump." (em inglês, sem tradução literal: "Remix the feel. Bring your own creative direction to every dump.")
+
+### Escopo
+
+- Um diretor criativo headless opcional, como subagente ou subcomando nativo do Codex e do Claude Code, com fallback inline em qualquer cliente.
+- O diretor recebe um prompt em prosa com a intenção, a audiência, a emoção primária e secundária, a intensidade, receita mais estilo, e os tokens ou o design system que o usuário autorizou.
+- Ele devolve um contrato `ArtDirection` versionado: invariantes (conteúdo, marca, legibilidade, acessibilidade), graus de liberdade, um conceito e elemento-assinatura derivados do próprio conteúdo, uma direção concreta por seção, papéis de cor, tipo, ritmo, grid, interação e movimento, restrições e uma seed.
+- O Composer aplica o contrato. O Critic checa coerência, originalidade e acessibilidade e itera dentro de um orçamento.
+- A seed reproduz os graus de liberdade do contrato. Não promete um modelo determinista.
+- Limites: sem agentes recursivos, sem executar código de um pack, sem publicação por um especialista e sem vazar um brief privado.
+
+### Critérios de aceite
+
+- O schema `ArtDirection` v1 tem validador e três exemplos válidos.
+- Uma demonstração usa o mesmo conteúdo com três interpretações e mostra o prompt de cada uma.
+- Um teste mostra que o fallback inline produz um contrato válido quando não há subagente.
+- Um teste mostra que o laço do Critic para no orçamento.
+- Testes de guardrail mostram nenhuma chamada de rede, nenhuma chamada de publicação e nenhum brief privado na saída.
+- Os arquivos Style Pack v1 e suas URLs continuam validando sem mudança.
+
+### Status
+
+Não iniciado. Separado da migração e da v1.4.0.
 
 ## Bring Your Own Style / DS
 

@@ -58,3 +58,4 @@ pre{margin:0 0 10px;padding:12px 14px;background:var(--ink);color:var(--bg);over
 .links a{display:inline-flex;min-height:44px;align-items:center;font:600 .95rem system-ui,sans-serif}
 .foot{padding-top:32px;padding-bottom:48px;color:var(--mut);font:.9rem system-ui,sans-serif;border-top:2px solid var(--line)}
 @media (max-width:420px){.lang{margin-left:0}.tabs button{padding:0 16px;flex:1}}
+.roadband{border:2px dashed var(--line);margin-top:24px;margin-bottom:24px;padding:28px 22px}

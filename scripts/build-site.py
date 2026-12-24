@@ -71,9 +71,11 @@ T = {
         "guides": "Guides", "g1": "Styles and recipes guide", "g2": "Contributing and the pull request flow", "g3": "README", "g4": "Examples", "g5": "Roadmap",
         "rm_h": "Roadmap, not available yet", "rm_p": "Planned and clearly not shipped. Nothing below can be installed today.",
         "rm1_h": "Bring Your Own Style / DS", "rm1_p": "A sixth direction built from your own tokens and brand rules, kept local. A private design system never has to be published.",
-        "rm2_h": "Mixed Feel", "rm2_p": "Pick desired feelings and content type, with reproducible seeds and contrast, keyboard and 360px limits.",
+        "rm2_h": "Mixxed Feel", "rm2_p": "Pick desired feelings and content type, with reproducible seeds and contrast, keyboard and 360px limits.",
         "rm3_h": "Static curated catalog index", "rm3_p": "A catalog fed by pull request. There is no registry backend, and none is planned for now.",
         "soon": "Roadmap", "skip": "Skip to content",
+        "rm4_h": "Creative direction specialists", "rm4_p": "Eight recipe specialists and six visual ones, including Mixxed Feel and Bring Your Own Style / DS, guided by a versioned ArtDirection contract.",
+        "rb_kicker": "Roadmap, not available yet", "rb_h": "Remix the feel. Bring your own creative direction to every dump.", "rb_p": "Planned, and clearly not shipped: creative direction specialists and Mixxed Feel. Today you get the four-level style dial and Style Pack v1.", "rb_cta": "Read the roadmap",
     },
     "pt": {
         "lang": "pt-BR", "home": "Início", "market": "Marketplace", "install": "Instalar", "gallery": "Galeria", "github": "GitHub",
@@ -107,9 +109,11 @@ T = {
         "guides": "Guias", "g1": "Guia de estilos e receitas", "g2": "Contribuir e o fluxo de pull request", "g3": "README", "g4": "Exemplos", "g5": "Roadmap",
         "rm_h": "Roadmap, ainda não disponível", "rm_p": "Planejado e claramente não entregue. Nada abaixo pode ser instalado hoje.",
         "rm1_h": "Bring Your Own Style / DS", "rm1_p": "Uma sexta direção feita com seus tokens e regras de marca, mantida local. Um design system privado nunca precisa ser publicado.",
-        "rm2_h": "Mixed Feel", "rm2_p": "Escolha sensações desejadas e tipo de conteúdo, com seeds reproduzíveis e limites de contraste, teclado e 360px.",
+        "rm2_h": "Mixxed Feel", "rm2_p": "Escolha sensações desejadas e tipo de conteúdo, com seeds reproduzíveis e limites de contraste, teclado e 360px.",
         "rm3_h": "Índice estático curado de catálogo", "rm3_p": "Um catálogo alimentado por pull request. Não há backend de registry, e nenhum está planejado por ora.",
         "soon": "Roadmap", "skip": "Pular para o conteúdo",
+        "rm4_h": "Especialistas de direção criativa", "rm4_p": "Oito especialistas de receita e seis visuais, incluindo Mixxed Feel e Bring Your Own Style / DS, guiados por um contrato ArtDirection versionado.",
+        "rb_kicker": "Roadmap, ainda não disponível", "rb_h": "O estilo é só o começo. Dê sua cara a cada dump.", "rb_p": "Planejado e claramente não entregue: especialistas de direção criativa e Mixxed Feel. Hoje você tem o dial de estilo de quatro níveis e o Style Pack v1.", "rb_cta": "Ler o roadmap",
     },
 }
 
@@ -182,6 +186,8 @@ def landing(key):
     out += '</ul></section>\n'
     out += (f'<section class="wrap band"><div><h2>{esc(t["sample_h"])}</h2><p>{esc(t["sample_p"])}</p>'
             f'<p><a class="btn primary" href="{ex}sample/">{esc(t["sample_cta"])}</a></p></div></section>\n')
+    out += (f'<section class="wrap roadband"><p class="kicker">{esc(t["rb_kicker"])}</p><h2>{esc(t["rb_h"])}</h2><p class="sub">{esc(t["rb_p"])}</p>'
+            f'<p><a class="btn" href="{BLOB}docs/{"pt-BR/" if key == "pt" else ""}roadmap.md">{esc(t["rb_cta"])}</a></p></section>\n')
     out += f'<section class="wrap" id="install"><h2>{esc(t["i_h"])}</h2><p class="sub">{esc(t["i_p"])}</p><div class="cols">'
     out += f'<div class="col"><h3>{esc(t["i_cc"])}</h3>{code("claude plugin marketplace add grippado/dump-this")}{code("claude plugin install dump-this@dump-this")}</div>'
     out += f'<div class="col"><h3>{esc(t["i_cx"])}</h3>{code("codex plugin marketplace add grippado/dump-this")}{code("codex plugin add dump-this@dump-this")}</div>'
@@ -245,7 +251,7 @@ def marketplace(key):
         out += f'<li><a href="{href}">{esc(label)}</a></li>'
     out += '</ul></section>\n'
     out += f'<section class="roadmap"><h2>{esc(t["rm_h"])}</h2><p class="sub">{esc(t["rm_p"])}</p><ul class="cards">'
-    for n in ("rm1", "rm2", "rm3"):
+    for n in ("rm4", "rm2", "rm1", "rm3"):
         out += tab_card(t[n + "_h"], t[n + "_p"], None, "", tag=t["soon"], soon=True)
     out += '</ul></section>\n</main>\n'
     out += foot(t).replace("</body>", f"<script src=\"{rl(pd, 'assets/tabs.js')}\"></script>\n</body>")
