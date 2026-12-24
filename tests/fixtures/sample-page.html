@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Seed library: spring inventory (fictional sample)</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4efe3;--ink:#1f2a22;--mut:#52604f;--line:#c9c2ad;--acc:#8a3b24;--card:#fffaf0}
+@media (prefers-color-scheme:dark){:root{--bg:#15201a;--ink:#f1ecde;--mut:#b9c4b4;--line:#46564a;--acc:#f0a58c;--card:#1d2a22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:clamp(1.8rem,7vw,2.8rem);line-height:1.05;margin:0 0 8px;letter-spacing:-.02em}
+p.lede{color:var(--mut);margin:0 0 24px}
+label{display:block;font:600 .85rem system-ui,sans-serif;margin-bottom:6px}
+input[type=search]{width:100%;padding:12px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px;padding:0;list-style:none}
+.chips button{min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:600 .9rem system-ui,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+ul.items{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.items li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.items strong{display:block}
+.items span{color:var(--mut);font:.85rem system-ui,sans-serif}
+.items li[hidden]{display:none}
+#count{font:600 .85rem system-ui,sans-serif;color:var(--mut);margin:0 0 12px}
+@media (prefers-reduced-motion:no-preference){.items li{transition:transform .15s}.items li:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Spring seed inventory</h1>
+<p class="lede">A fictional sample: 8 packets across 3 families. Filter by family or search by name.</p>
+<label for="q">Search packets</label>
+<input id="q" type="search" autocomplete="off">
+<ul class="chips" aria-label="Family">
+<li><button type="button" data-f="all" aria-pressed="true">All</button></li>
+<li><button type="button" data-f="herb" aria-pressed="false">Herbs</button></li>
+<li><button type="button" data-f="leaf" aria-pressed="false">Leaves</button></li>
+<li><button type="button" data-f="root" aria-pressed="false">Roots</button></li>
+</ul>
+<p id="count" role="status" aria-live="polite"></p>
+<ul class="items" id="list">
+<li data-f="herb"><strong>Basil, Genovese</strong><span>Herbs · 40 seeds · sow after last frost</span></li>
+<li data-f="herb"><strong>Coriander, Slow Bolt</strong><span>Herbs · 60 seeds · cool season</span></li>
+<li data-f="leaf"><strong>Kale, Lacinato</strong><span>Leaves · 80 seeds · tolerates frost</span></li>
+<li data-f="leaf"><strong>Lettuce, Little Gem</strong><span>Leaves · 120 seeds · partial shade</span></li>
+<li data-f="leaf"><strong>Spinach, Winter Giant</strong><span>Leaves · 90 seeds · autumn sowing</span></li>
+<li data-f="root"><strong>Beet, Chioggia</strong><span>Roots · 50 seeds · stripes inside</span></li>
+<li data-f="root"><strong>Carrot, Nantes</strong><span>Roots · 200 seeds · loose soil</span></li>
+<li data-f="root"><strong>Radish, French Breakfast</strong><span>Roots · 150 seeds · ready in 4 weeks</span></li>
+</ul>
+</main>
+<script>
+(function(){
+var q=document.getElementById('q'),items=[].slice.call(document.querySelectorAll('#list li')),
+btns=[].slice.call(document.querySelectorAll('.chips button')),out=document.getElementById('count'),f='all';
+function run(){var t=q.value.trim().toLowerCase(),n=0;items.forEach(function(li){
+var ok=(f==='all'||li.dataset.f===f)&&li.textContent.toLowerCase().indexOf(t)>-1;li.hidden=!ok;if(ok)n++});
+out.textContent=n+(n===1?' packet':' packets')+' shown'}
+btns.forEach(function(b){b.addEventListener('click',function(){f=b.dataset.f;
+btns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});run()})});
+q.addEventListener('input',run);run();
+})();
+</script>
+</body>
+</html>
