@@ -88,8 +88,8 @@ pode ficar fora.
 
 - [ ] O servidor responde por HTTPS com certificado válido no hostname de produção.
 - [ ] `tools/list` mostra quatro ferramentas, cada uma com `readOnlyHint`, `destructiveHint` false e `openWorldHint` false.
-- [ ] O pacote gerado com `--submission`, instalado, lista as quatro ferramentas.
 - [ ] Os cinco casos positivos e os três negativos passam no ChatGPT e no Codex.
+- [ ] O pacote gerado com `--submission`, instalado, lista as quatro ferramentas.
 - [ ] A gravação da demo abre para um revisor sem conta nossa.
 - [ ] Os links de privacidade, termos e suporte abrem e batem com o que o servidor faz.
 - [ ] O texto da listagem não afirma comunidade, números ou popularidade que não existem.
