@@ -60,8 +60,8 @@ t = open(sys.argv[1], encoding="utf-8").read()
 sys.exit(0 if t.index('id="built-with"') < t.index("<footer") and t.index('id="install"') < t.index('id="built-with"') else 1)
 PY2
   check "$f: built-with section sits after install and before the footer" "$?"
-  for a in dump-this.zip SHA256SUMS dump-this-chatgpt.txt; do grep -q "releases/download/v1.4.1/$a\"" "$page"; check "$f: $a points to the v1.4.1 release asset" "$?"; done
-  grep -q '<a class="btn primary" href="https://github.com/grippado/dump-this/releases/download/v1.4.1/dump-this.zip">' "$page"; check "$f: one common skill ZIP button for claude.ai and ChatGPT" "$?"
+  for a in dump-this.zip SHA256SUMS dump-this-chatgpt.txt; do grep -q "releases/download/v1.5.0/$a\"" "$page"; check "$f: $a points to the v1.5.0 release asset" "$?"; done
+  grep -q '<a class="btn primary" href="https://github.com/grippado/dump-this/releases/download/v1.5.0/dump-this.zip">' "$page"; check "$f: one common skill ZIP button for claude.ai and ChatGPT" "$?"
   ! grep -Eq '8[.,]185|8[.,]000' "$page" && grep -q 'help.openai.com' "$page"; check "$f: no stale TXT size warning and the OpenAI help article is linked" "$?"
   ! grep -Eiq 'all plans|todos os planos|every account|toda conta|official catalog is available|catálogo oficial está disponível' "$page"; check "$f: no claim that every plan supports skills or that the official catalog is available" "$?"
   ! grep -Eiq 'quando houver uma release|once a release exists' "$page"; check "$f: no pre-release placeholder text is left" "$?"
@@ -74,6 +74,14 @@ grep -q 'aria-current="page"' "$root/site/marketplace/index.html"; check "Market
 grep -q 'Roadmap' "$root/site/marketplace/index.html" && grep -q 'class="card soon"' "$root/site/marketplace/index.html"; check "post-release items are flagged as roadmap, not available" "$?"
 grep -Eiq 'registry|backend' "$root/site/marketplace/index.html" && grep -q 'no registry backend\|There is no registry backend' "$root/site/marketplace/index.html"; check "states there is no registry backend" "$?"
 
+dm="$root/site/examples/interpretations"
+for f in classic mixxed-calm-trust mixxed-drama-urgency; do [ -f "$dm/$f.html" ]; check "demo page $f.html is in the site" "$?"; grep -q "href=\"$f.html\"" "$dm/index.html" && grep -q "href=\"../../../examples/interpretations/$f.html\"" "$root/site/pt-BR/examples/interpretations/index.html"; check "demo index links $f.html in en and pt-BR" "$?"; done
+if grep -rqE 'https?://|<script|src=|@import' "$dm"/classic.html "$dm"/mixxed-*.html; then r=1; else r=0; fi; check "demo pages need no network or script" "$r"
+grep -c 'Use the dump-this skill' "$dm/index.html" | grep -q '^3$' && grep -c 'Use the dump-this skill' "$root/site/pt-BR/examples/interpretations/index.html" | grep -q '^3$'; check "both demo indexes show the three prompts" "$?"
+grep -q 'class="card"><span class="tag">1.5.0</span><h3>Mixxed Feel' "$root/site/marketplace/index.html" && grep -q 'class="card"><span class="tag">1.5.0</span><h3>Mixxed Feel' "$root/site/pt-BR/marketplace/index.html"; check "Mixxed Feel is listed as available in 1.5.0, in both languages" "$?"
+if grep -q 'class="card soon"><span class="tag">Roadmap</span><h3>Mixxed Feel' "$root/site/marketplace/index.html"; then r=1; else r=0; fi; check "Mixxed Feel is no longer in the roadmap list" "$r"
+grep -q 'Bring Your Own Style' "$root/site/marketplace/index.html" && grep -q 'class="card soon"><span class="tag">Roadmap</span><h3>Bring Your Own' "$root/site/marketplace/index.html"; check "Bring Your Own Style stays on the roadmap" "$?"
+for f in "$root/site/marketplace/index.html" "$root/site/pt-BR/marketplace/index.html"; do if grep -Eq 'not run with a model|não foram rodados com modelo' "$f"; then r=0; else r=1; fi; check "$(basename "$(dirname "$f")"): the untested clients are named, not claimed" "$r"; done
 if [ -z "$chrome" ]; then echo "skip browser checks: no Chrome found"; echo "$ok ok, $bad failed, browser skipped"; [ "$bad" = 0 ]; exit; fi
 
 work="$(mktemp -d)"
@@ -86,7 +94,7 @@ sleep 1
 
 probe='<script>
 window.addEventListener("load",function(){var out=[],pending=0;
-["/","/pt-BR/","/marketplace/","/pt-BR/marketplace/"].forEach(function(u,i){
+["/","/pt-BR/","/marketplace/","/pt-BR/marketplace/","/examples/interpretations/","/pt-BR/examples/interpretations/","/examples/interpretations/classic.html","/examples/interpretations/mixxed-calm-trust.html","/examples/interpretations/mixxed-drama-urgency.html"].forEach(function(u,i){
 var f=document.createElement("iframe");f.width=360;f.height=800;f.style.border=0;f.src=u;
 f.onload=function(){var d=f.contentDocument;
 out.push("p"+i+"_overflow="+(d.documentElement.scrollWidth<=d.documentElement.clientWidth&&d.documentElement.clientWidth>=340&&d.documentElement.clientWidth<=360));
@@ -99,7 +107,7 @@ out.push("p"+i+"_styles_back="+(!d.getElementById("panel-styles").hidden&&d.getE
 out.push("p"+i+"_cards="+d.querySelectorAll("#panel-recipes .card").length);
 out.push("p"+i+"_ctas="+d.querySelectorAll(".ctas .btn").length)}
 out.push("p"+i+"_taps="+[].slice.call(d.querySelectorAll(".btn,.tabs button,nav a,.more,.links a")).filter(function(e){return e.getClientRects().length}).every(function(e){return e.getBoundingClientRect().height>=44}));
-if(++pending===4){var p=document.createElement("pre");p.id="result";p.textContent=out.join(";");document.body.appendChild(p)}};
+if(++pending===9){var p=document.createElement("pre");p.id="result";p.textContent=out.join(";");document.body.appendChild(p)}};
 document.body.appendChild(f)})});
 </script>'
 printf '<!doctype html><meta charset="utf-8"><body>%s</body>' "$probe" > "$root/site/.probe.html"
@@ -108,15 +116,15 @@ dom="$("$chrome" --headless=new --disable-gpu --no-sandbox --user-data-dir="$wor
   --dump-dom "http://127.0.0.1:$port/.probe.html" 2>/dev/null)"
 rm -f "$root/site/.probe.html"
 res="$(printf '%s' "$dom" | sed -n 's/.*<pre id="result">\([^<]*\)<\/pre>.*/\1/p')"
-[ -n "$res" ]; check "browser loaded all four pages offline at 360px" "$?"
+[ -n "$res" ]; check "browser loaded all nine pages offline at 360px" "$?"
 has() { printf '%s' "$res" | grep -q "$1"; }
-for i in 0 1 2 3; do has "p${i}_overflow=true"; check "page $i has no horizontal overflow at 360px" "$?"; done
+for i in 0 1 2 3 4 5 6 7 8; do has "p${i}_overflow=true"; check "page $i has no horizontal overflow at 360px" "$?"; done
 for i in 2 3; do
   has "p${i}_recipes_open=true"; check "page $i: ArrowRight opens Recipes and hides Styles" "$?"
   has "p${i}_styles_back=true"; check "page $i: Home returns to Styles" "$?"
   has "p${i}_cards=8"; check "page $i: eight recipe cards" "$?"
   has "p${i}_ctas=4"; check "page $i: four create or contribute calls to action" "$?"
 done
-for i in 0 1 2 3; do has "p${i}_taps=true"; check "page $i: touch targets at least 44px" "$?"; done
+for i in 0 1 2 3 4 5 6 7 8; do has "p${i}_taps=true"; check "page $i: touch targets at least 44px" "$?"; done
 echo "$ok ok, $bad failed"
 [ "$bad" = 0 ]

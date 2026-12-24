@@ -12,10 +12,17 @@ SITE = ROOT / "site"
 REPO = "https://github.com/grippado/dump-this"
 BLOB = REPO + "/blob/main/"
 PAGES = "https://grippado.github.io/dump-this/"
-RELEASE_TAG = "v1.4.1"
+RELEASE_TAG = "v1.5.0"
 RELEASE_PAGE = REPO + "/releases/tag/" + RELEASE_TAG
 ASSET = REPO + "/releases/download/" + RELEASE_TAG + "/"
 HELP = {"en": "https://help.openai.com/en/articles/20001066-skills-in-chatgpt", "pt": "https://help.openai.com/pt-br/articles/20001066-skills-in-chatgpt"}
+DEMO_CONTENT = ("Content (fictional, invented): changelog of an app called Lanterna. v2.3: dark mode for the reader, fixed a crash when opening empty notebooks. "
+                "v2.2: offline search, faster sync on slow networks. v2.1: first public beta.")
+DEMO = (
+    ("classic", "dm1", "Use the dump-this skill to make a changelog page in a classic, conservative style. " + DEMO_CONTENT),
+    ("mixxed-calm-trust", "dm2", "Use the dump-this skill to make a changelog page with Mixxed Feel, feelings calm and trust, intensity 2, seed trig-3. " + DEMO_CONTENT),
+    ("mixxed-drama-urgency", "dm3", "Use the dump-this skill to make a changelog page with Mixxed Feel, feelings drama and urgency, intensity 4, seed trig-7. " + DEMO_CONTENT),
+)
 ECOSYSTEM = (
     ("flux", "https://grippado.github.io/flux/"),
     ("violeet", "https://grippado.github.io/violeet/"),
@@ -62,11 +69,11 @@ T = {
         "sample_cta": "Open the sample",
         "i_h": "Install it where you work", "i_p": "One skill, one install per client. Nothing runs on a server and nothing needs an account beyond the harness you already use.",
         "i_cc": "Claude Code", "i_cx": "Codex",
-        "i_cai": "claude.ai", "i_cai_p": "One ZIP, the same for both. It is the v1.4.1 release asset.",
+        "i_cai": "claude.ai", "i_cai_p": "One ZIP, the same for both. It is the v1.5.0 release asset.",
         "i_zbtn": "Download skill ZIP", "i_zip2": "claude.ai: Settings, Capabilities, Skills, then upload the ZIP.",
         "i_gpt_steps": "ChatGPT: Plugins, the Skills tab, Add, Upload from your computer. Skills depend on your plan and workspace, and OpenAI checks each upload before it is available.", "i_help": "OpenAI help article",
         "i_fb_h": "Only if your ChatGPT has no skill upload", "i_fb_p": "Paste the instructions text as a custom GPT or Project instruction.",
-        "i_sums": "SHA256SUMS", "i_txt": "Download dump-this-chatgpt.txt", "i_rel": "Release v1.4.1 notes",
+        "i_sums": "SHA256SUMS", "i_txt": "Download dump-this-chatgpt.txt", "i_rel": "Release v1.5.0 notes",
         "b_kicker": "The ecosystem", "b_h": "Built with, published with", "b_p": "dump-this came out of this toolchain. It stands on its own: it installs and works without any of the three.",
         "b_tag_flux": "Built with", "b_tag_violeet": "Alpha, internal use", "b_tag_dumps": "Optional publisher",
         "b_flux_h": "Flux", "b_flux_p": "The workflow used to develop Dumps and dump-this, from the idea to implementation and review.", "b_flux_cta": "Explore Flux",
@@ -94,7 +101,18 @@ T = {
         "rm3_h": "Static curated catalog index", "rm3_p": "A catalog fed by pull request. There is no registry backend, and none is planned for now.",
         "soon": "Roadmap", "skip": "Skip to content",
         "rm4_h": "Creative direction specialists", "rm4_p": "Eight recipe specialists and six visual ones, including Mixxed Feel and Bring Your Own Style / DS, guided by a versioned ArtDirection contract.",
-        "rb_kicker": "Roadmap, not available yet", "rb_h": "Remix the feel. Bring your own creative direction to every dump.", "rb_p": "Planned, and clearly not shipped: creative direction specialists and Mixxed Feel. Today you get the four-level style dial and Style Pack v1.", "rb_cta": "Read the roadmap",
+        "rb_kicker": "New in 1.5.0", "rb_h": "Remix the feel. Bring your own creative direction to every dump.", "rb_p": "Mixxed Feel and the specialists ship in 1.5.0. Still on the roadmap and not available: Bring Your Own Style / DS and a curated catalog index.", "rb_cta": "Read the roadmap",
+        "a_h": "New in 1.5.0", "a_p": "Shipped in this release. The Claude Code path was run for real. Codex, claude.ai and ChatGPT were not run with a model for these features.", "a_tag": "1.5.0",
+        "a1_h": "Mixxed Feel", "a1_p": "Pick the feelings and the content type, set an intensity, and get a reproducible direction from a seed, inside fixed limits for contrast, keyboard, 360px and reduced motion. An explicit style is never varied unless you ask for an overlay.", "a1_cta": "Read the recipe",
+        "a2_h": "Specialists", "a2_p": "Seventeen small guides: 8 for recipes, 6 for styles, a Director, a Composer and a Critic. By default the skill reads two of them inline and starts no subagent. Specialists and Mixxed Feel use subagents where the harness has them and run inline where it does not.", "a2_cta": "Read the routing",
+        "d_h": "Same content, three interpretations", "d_p": "One fictional changelog, asked three ways: Classic, and two Mixxed Feel directions. Real outputs, with the prompt of each.", "d_cta": "See the three pages",
+        "dm_title": "Same content, three interpretations", "dm_desc": "One fictional changelog in Classic and two Mixxed Feel directions, with the prompts and the real pages.",
+        "dm_h1": "Same content, three interpretations", "dm_lede": "One fictional changelog (the app Lanterna does not exist), asked three ways. Each page is a real output of the skill, saved untouched. Nothing was published.",
+        "dm_prompt": "Prompt", "dm_open": "Open the page", "dm_how": "How these were made", "dm_how_p": "Headless Claude Code sessions with the plugin loaded from the repository, no MCP, no publishing. Each page was checked in a headless browser at 360px: no horizontal overflow and no interactive element under 44px. The model output varies between runs: the seed fixes the sampler choices, not the text of the page. Real devices and other browsers were not tested.",
+        "dm1_h": "Classic", "dm1_tag": "Default route, explicit style, no subagent", "dm1_p": "The skill reads the changelog guide and the classic style guide and applies them in the conversation. The style stays as chosen: no sampler, no Director.",
+        "dm2_h": "Mixxed Feel: calm and trust", "dm2_tag": "Creative route, seed trig-3, intensity 2", "dm2_p": "Sampler, Director, Composer and one Critic round. A timeline with a glowing spine and a serif and sans pairing.",
+        "dm3_h": "Mixxed Feel: drama and urgency", "dm3_tag": "Creative route, seed trig-7, intensity 4", "dm3_p": "Same route and content, other feelings and a higher intensity: a stage-lit hero release, condensed uppercase type and an amber accent.",
+        "i_spec": "Claude Code gets the 17 specialist agents with the plugin, named dump-this:<id>. The ZIPs carry the same specialists as portable files.",
     },
     "pt": {
         "lang": "pt-BR", "home": "Início", "market": "Marketplace", "install": "Instalar", "gallery": "Galeria", "github": "GitHub",
@@ -110,11 +128,11 @@ T = {
         "sample_cta": "Abrir o exemplo",
         "i_h": "Instale onde você trabalha", "i_p": "Uma skill, uma instalação por cliente. Nada roda em servidor e nada exige conta além do cliente que você já usa.",
         "i_cc": "Claude Code", "i_cx": "Codex",
-        "i_cai": "claude.ai", "i_cai_p": "Um ZIP, o mesmo para os dois. É o asset da release v1.4.1.",
+        "i_cai": "claude.ai", "i_cai_p": "Um ZIP, o mesmo para os dois. É o asset da release v1.5.0.",
         "i_zbtn": "Baixar skill ZIP", "i_zip2": "claude.ai: Settings, Capabilities, Skills e envie o ZIP.",
         "i_gpt_steps": "ChatGPT: Plugins, aba Skills, Adicionar, Enviar do computador. Skills dependem do seu plano e do seu workspace, e a OpenAI verifica cada envio antes de liberar.", "i_help": "Artigo de ajuda da OpenAI",
         "i_fb_h": "Só se o seu ChatGPT não tiver envio de skill", "i_fb_p": "Cole o texto de instruções como instrução de um GPT personalizado ou de um Projeto.",
-        "i_sums": "SHA256SUMS", "i_txt": "Baixar dump-this-chatgpt.txt", "i_rel": "Notas da release v1.4.1",
+        "i_sums": "SHA256SUMS", "i_txt": "Baixar dump-this-chatgpt.txt", "i_rel": "Notas da release v1.5.0",
         "b_kicker": "O ecossistema", "b_h": "Feito com, publicado com", "b_p": "O dump-this nasceu dessa cadeia de ferramentas. Ele é independente: instala e funciona sem nenhuma das três.",
         "b_tag_flux": "Feito com", "b_tag_violeet": "Alpha, uso interno", "b_tag_dumps": "Publicador opcional",
         "b_flux_h": "Flux", "b_flux_p": "O fluxo de trabalho usado para desenvolver o Dumps e o dump-this, da ideia à implementação e à revisão.", "b_flux_cta": "Conhecer o Flux",
@@ -142,7 +160,18 @@ T = {
         "rm3_h": "Índice estático curado de catálogo", "rm3_p": "Um catálogo alimentado por pull request. Não há backend de registry, e nenhum está planejado por ora.",
         "soon": "Roadmap", "skip": "Pular para o conteúdo",
         "rm4_h": "Especialistas de direção criativa", "rm4_p": "Oito especialistas de receita e seis visuais, incluindo Mixxed Feel e Bring Your Own Style / DS, guiados por um contrato ArtDirection versionado.",
-        "rb_kicker": "Roadmap, ainda não disponível", "rb_h": "O estilo é só o começo. Dê sua cara a cada dump.", "rb_p": "Planejado e claramente não entregue: especialistas de direção criativa e Mixxed Feel. Hoje você tem o dial de estilo de quatro níveis e o Style Pack v1.", "rb_cta": "Ler o roadmap",
+        "rb_kicker": "Novo na 1.5.0", "rb_h": "O estilo é só o começo. Dê sua cara a cada dump.", "rb_p": "O Mixxed Feel e os especialistas saem na 1.5.0. Ainda no roadmap e não disponíveis: Bring Your Own Style / DS e um índice de catálogo curado.", "rb_cta": "Ler o roadmap",
+        "a_h": "Novo na 1.5.0", "a_p": "Entregue nesta versão. O caminho do Claude Code foi rodado de verdade. Codex, claude.ai e ChatGPT não foram rodados com modelo para estas funções.", "a_tag": "1.5.0",
+        "a1_h": "Mixxed Feel", "a1_p": "Escolha as sensações e o tipo de conteúdo, defina uma intensidade e receba uma direção reproduzível a partir de uma seed, dentro de limites fixos de contraste, teclado, 360px e movimento reduzido. Um estilo explícito nunca é variado, a menos que você peça um overlay.", "a1_cta": "Ler a receita",
+        "a2_h": "Especialistas", "a2_p": "Dezessete guias curtos: 8 de receita, 6 de estilo, um Director, um Composer e um Critic. Por padrão a skill lê dois deles inline e não inicia subagente. Especialistas e Mixxed Feel usam subagentes onde o harness tem e rodam inline onde não tem.", "a2_cta": "Ler o roteamento",
+        "d_h": "Mesmo conteúdo, três interpretações", "d_p": "Um changelog fictício pedido de três jeitos: Classic e duas direções Mixxed Feel. Saídas reais, com o prompt de cada uma.", "d_cta": "Ver as três páginas",
+        "dm_title": "Mesmo conteúdo, três interpretações", "dm_desc": "Um changelog fictício em Classic e em duas direções Mixxed Feel, com os prompts e as páginas reais.",
+        "dm_h1": "Mesmo conteúdo, três interpretações", "dm_lede": "Um changelog fictício (o app Lanterna não existe), pedido de três jeitos. Cada página é uma saída real da skill, salva sem edição. Nada foi publicado.",
+        "dm_prompt": "Prompt", "dm_open": "Abrir a página", "dm_how": "Como foram feitas", "dm_how_p": "Sessões headless do Claude Code com o plugin carregado do repositório, sem MCP e sem publicar. Cada página foi conferida em navegador headless a 360px: sem overflow horizontal e sem elemento interativo abaixo de 44px. A saída do modelo varia entre execuções: a seed fixa as escolhas do sampler, não o texto da página. Dispositivos reais e outros navegadores não foram testados. Os prompts e o conteúdo das páginas estão em inglês.",
+        "dm1_h": "Classic", "dm1_tag": "Rota padrão, estilo explícito, sem subagente", "dm1_p": "A skill lê o guia de changelog e o guia do estilo classic e os aplica na conversa. O estilo fica como escolhido: sem sampler, sem Director.",
+        "dm2_h": "Mixxed Feel: calma e confiança", "dm2_tag": "Rota criativa, seed trig-3, intensidade 2", "dm2_p": "Sampler, Director, Composer e uma rodada do Critic. Uma linha do tempo com eixo luminoso e par de fontes serifada e sem serifa.",
+        "dm3_h": "Mixxed Feel: drama e urgência", "dm3_tag": "Rota criativa, seed trig-7, intensidade 4", "dm3_p": "Mesma rota e mesmo conteúdo, outras sensações e intensidade maior: uma versão em destaque iluminado, tipografia condensada em caixa alta e acento âmbar.",
+        "i_spec": "O Claude Code recebe os 17 agentes especialistas com o plugin, chamados dump-this:<id>. Os ZIPs levam os mesmos especialistas como arquivos portáteis.",
     },
 }
 
@@ -215,6 +244,9 @@ def landing(key):
     out += '</ul></section>\n'
     out += (f'<section class="wrap band"><div><h2>{esc(t["sample_h"])}</h2><p>{esc(t["sample_p"])}</p>'
             f'<p><a class="btn primary" href="{ex}sample/">{esc(t["sample_cta"])}</a></p></div></section>\n')
+    dm = rl(pd, "examples/interpretations/" if key == "en" else "pt-BR/examples/interpretations/")
+    out += (f'<section class="wrap band"><div><h2>{esc(t["d_h"])}</h2><p>{esc(t["d_p"])}</p>'
+            f'<p><a class="btn" href="{dm}">{esc(t["d_cta"])}</a></p></div></section>\n')
     out += (f'<section class="wrap roadband"><p class="kicker">{esc(t["rb_kicker"])}</p><h2>{esc(t["rb_h"])}</h2><p class="sub">{esc(t["rb_p"])}</p>'
             f'<p><a class="btn" href="{BLOB}docs/{"pt-BR/" if key == "pt" else ""}roadmap.md">{esc(t["rb_cta"])}</a></p></section>\n')
     out += f'<section class="wrap" id="install"><h2>{esc(t["i_h"])}</h2><p class="sub">{esc(t["i_p"])}</p><div class="cols">'
@@ -224,6 +256,7 @@ def landing(key):
             f'<p><a class="btn primary" href="{ASSET}dump-this.zip">{esc(t["i_zbtn"])}</a></p>'
             f'<p>{esc(t["i_zip2"])}</p><p>{esc(t["i_gpt_steps"])} <a href="{HELP[key]}">{esc(t["i_help"])}</a></p>'
             f'<ul class="links"><li><a href="{ASSET}SHA256SUMS">{esc(t["i_sums"])}</a></li><li><a href="{RELEASE_PAGE}">{esc(t["i_rel"])}</a></li></ul>'
+            f'<p>{esc(t["i_spec"])}</p>'
             f'<h3>{esc(t["i_fb_h"])}</h3><p>{esc(t["i_fb_p"])}</p><ul class="links"><li><a href="{ASSET}dump-this-chatgpt.txt">{esc(t["i_txt"])}</a></li></ul></div></div>')
     out += f'<p class="note">{esc(t["i_note"])}</p></section>\n'
     out += f'<section class="wrap band"><div><h2>{esc(t["p_h"])}</h2><p>{esc(t["p_p"])}</p></div></section>\n'
@@ -276,6 +309,12 @@ def marketplace(key):
     out += '</ul>'
     out += f'<p class="ctas"><a class="btn primary" href="{BLOB}docs/{"pt-BR/" if key == "pt" else ""}styles-and-recipes.md">{esc(t["r_cta1"])}</a>'
     out += f'<a class="btn" href="{BLOB}CONTRIBUTING{".pt-BR" if key == "pt" else ""}.md#contribute-a-recipe">{esc(t["r_cta2"])}</a></p></section>\n'
+    dm = rl(pd, "examples/interpretations/" if key == "en" else "pt-BR/examples/interpretations/")
+    out += f'<section class="new"><h2>{esc(t["a_h"])}</h2><p class="sub">{esc(t["a_p"])}</p><ul class="cards">'
+    out += tab_card(t["a1_h"], t["a1_p"], BLOB + "skills/dump-this/recipes/mixxed-feel.md", t["a1_cta"], tag=t["a_tag"])
+    out += tab_card(t["a2_h"], t["a2_p"], BLOB + "skills/dump-this/recipes/specialists.md", t["a2_cta"], tag=t["a_tag"])
+    out += tab_card(t["d_h"], t["d_p"], dm, t["d_cta"], tag=t["a_tag"])
+    out += '</ul></section>\n'
     out += f'<section class="guides"><h2>{esc(t["guides"])}</h2><ul class="links">'
     pt = "pt-BR/" if key == "pt" else ""
     for label, href in (
@@ -288,10 +327,27 @@ def marketplace(key):
         out += f'<li><a href="{href}">{esc(label)}</a></li>'
     out += '</ul></section>\n'
     out += f'<section class="roadmap"><h2>{esc(t["rm_h"])}</h2><p class="sub">{esc(t["rm_p"])}</p><ul class="cards">'
-    for n in ("rm4", "rm2", "rm1", "rm3"):
+    for n in ("rm1", "rm3"):
         out += tab_card(t[n + "_h"], t[n + "_p"], None, "", tag=t["soon"], soon=True)
     out += '</ul></section>\n</main>\n'
     out += foot(t).replace("</body>", f"<script src=\"{rl(pd, 'assets/tabs.js')}\"></script>\n</body>")
+    return out
+
+
+def demo(key):
+    t = T[key]
+    pd = "examples/interpretations" if key == "en" else "pt-BR/examples/interpretations"
+    other_href = rl(pd, "pt-BR/examples/interpretations/" if key == "en" else "examples/interpretations/")
+    out = head(t, t["dm_title"], t["dm_desc"], pd, ("examples/interpretations/",))
+    out += '<body>\n<a class="skip" href="#main">' + t["skip"] + '</a>\n' + nav(t, pd, "none", other_href)
+    out += f'<main id="main" class="wrap"><h1>{esc(t["dm_h1"])}</h1><p class="lede">{esc(t["dm_lede"])}</p>\n'
+    for slug, k, prompt in DEMO:
+        href = rl(pd, f"examples/interpretations/{slug}.html")
+        out += (f'<section><h2>{esc(t[k + "_h"])}</h2><span class="tag">{esc(t[k + "_tag"])}</span><p>{esc(t[k + "_p"])}</p>'
+                f'<p class="sub">{esc(t["dm_prompt"])}:</p><pre><code>{esc(prompt)}</code></pre>'
+                f'<p><a class="btn primary" href="{href}">{esc(t["dm_open"])}</a></p></section>\n')
+    out += f'<section><h2>{esc(t["dm_how"])}</h2><p class="sub">{esc(t["dm_how_p"])}</p></section>\n</main>\n'
+    out += foot(t)
     return out
 
 
@@ -302,6 +358,10 @@ def build():
         SITE / "marketplace" / "index.html": marketplace("en"),
         SITE / "pt-BR" / "marketplace" / "index.html": marketplace("pt"),
     }
+    files[SITE / "examples" / "interpretations" / "index.html"] = demo("en")
+    files[SITE / "pt-BR" / "examples" / "interpretations" / "index.html"] = demo("pt")
+    for slug, _, _ in DEMO:
+        files[SITE / "examples" / "interpretations" / f"{slug}.html"] = (ROOT / "prototypes/mixxed-feel/demo" / f"{slug}.html").read_text(encoding="utf-8")
     sample = ROOT / "tests/fixtures/sample-page.html"
     files[SITE / "examples" / "sample" / "index.html"] = sample.read_text(encoding="utf-8")
     return files
