@@ -66,6 +66,24 @@ A Style Pack v1 adds reusable design tokens, voice and presentation rules. Valid
 python3 -I tools/validate-style-pack.py skills/dump-this/style-packs
 ```
 
+## Styles and recipes
+
+The style dial has four levels today: classic, refined, bold and avant-garde. A sixth direction,
+Bring Your Own Style / DS, is planned and is not available yet (see [the roadmap](docs/roadmap.md)).
+Today a pack is a local JSON file validated by `tools/validate-style-pack.py`. A private design system
+never needs to be published: keep the pack on your machine. Details are in
+[`docs/styles-and-recipes.md`](docs/styles-and-recipes.md).
+
+## Pages site
+
+The landing page lives at https://grippado.github.io/dump-this/ (English) and
+https://grippado.github.io/dump-this/pt-BR/ (Português), once GitHub Pages is enabled for this
+repository.
+
+## Contribute
+
+Style packs and recipes are welcome through pull requests. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

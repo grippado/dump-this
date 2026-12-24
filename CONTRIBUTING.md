@@ -42,8 +42,68 @@ bash tests/version-gate.sh
 bash tests/install-sandbox.sh all --from v1.3.0 --to HEAD
 ```
 
+## Contribute a style pack
+
+A pack is a single JSON file. It is untrusted declarative data: tokens, voice and rules only. No
+code, no remote scripts, no URLs to fetch at run time. A license is required, for the pack and for
+every bundled asset.
+
+1. Copy `skills/dump-this/style-packs/field-notes.json` to a new file and change `id`, `metadata`
+   and `examples`.
+2. Edit the design tokens and the brand guidelines locally.
+3. Run the validator:
+
+```bash
+python3 -I tools/validate-style-pack.py skills/dump-this/style-packs
+```
+
+4. Open a pull request. Public packs go under `skills/dump-this/style-packs/`. A private design
+   system stays on your machine and is never submitted.
+
+The full walkthrough is in [`docs/styles-and-recipes.md`](docs/styles-and-recipes.md).
+
+## Contribute a recipe
+
+A recipe is one Markdown file under `skills/dump-this/recipes/`. It tells the agent how to make one
+kind of page. A recipe must say when it applies, the structure of the page, what to never do, and the
+accessibility floor it shares with `base.md` (contrast, keyboard, 360px, reduced motion). It must not
+contain credentials, personal hosts or a dependency on any publisher.
+
+## Curated catalog
+
+Today the catalog is the set of files in this repository, reviewed by pull request. A separate static
+catalog index is on the roadmap and does not exist yet. See [`docs/roadmap.md`](docs/roadmap.md).
+
 ## Pull requests
 
 - Keep docs in both English and pt-BR in step.
 - Do not add credentials, analytics or a hard dependency on any publisher to the skill.
 - Conventional Commits with an emoji prefix, in English.
+
+### Checklist
+
+Run these before opening the pull request:
+
+```bash
+bash scripts/check-version.sh
+```
+
+```bash
+python3 -I tools/validate-style-pack.py skills/dump-this/style-packs
+```
+
+```bash
+python3 -I scripts/check-guardrails.py
+```
+
+```bash
+python3 -I scripts/check-docs-parity.py
+```
+
+```bash
+bash tests/sample-page-gate.sh
+```
+
+```bash
+shellcheck -S warning -x scripts/*.sh tests/*.sh
+```
