@@ -38,3 +38,11 @@ jobs:
         run: bash tests/sample-page-gate.sh
       - name: site pages, links, tabs and 360px
         run: bash tests/site-gate.sh
+      - name: ArtDirection v1 schema, examples and negative cases
+        run: bash tests/art-direction-gate.sh
+      - name: Mixxed Feel seeded sampler
+        run: bash tests/mixxed-feel-gate.sh
+      - name: Mixxed Feel is in the skill, packaged and reproducible
+        run: bash tests/skill-mixxed-gate.sh
+      - name: Mixxed Feel specialists, adapters and gallery have no drift
+        run: bash tests/specialists-gate.sh
