@@ -56,6 +56,6 @@ carry a `marketplace.json`, so it does not create a second marketplace.
 ## Before a submission
 
 The bundle has to be on a tag. The submission form takes the repository, the branch or tag and the
-plugin path; auto-publish stays off. The folder first ships in `v1.6.0`; `v1.5.1` and earlier do not contain it, so a
-submission points at that tag or a later one. The release is a separate step with its own
+plugin path; auto-publish stays off. The folder first ships in `v1.6.0`; `v1.5.1` and earlier do not contain it. The listing links in its
+manifest first ship in `v1.6.1`, so a submission points at that tag or a later one. The release is a separate step with its own
 approval, and nothing in this repository submits anything.
