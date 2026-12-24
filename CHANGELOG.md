@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [1.5.0] - 2026-12-24
+
 ### Added
 
 - Mixxed Feel in the skill: `recipes/mixxed-feel.md`, a seeded sampler (`mixxed-feel/sample.py`) and its
@@ -20,6 +24,16 @@ All notable changes to this project are documented here. The format follows
   (Mixxed Feel, overlay, named feelings, creative direction) adds the sampler, Director, Composer and Critic,
   with an inline fallback where the harness has no subagents. The ArtDirection v1 validator and schema ship in the
   skill. Specialists cannot start agents, run commands, fetch the web or publish.
+
+### Compatibility
+
+- No change to the marketplaces, the plugin id or the legacy URLs.
+- By default a dump adds two short file reads (the recipe and style guides) and starts no subagent.
+- The Claude Code agents come with the plugin. The ZIPs carry the same specialists as portable files, and the
+  ChatGPT instructions text is unchanged (7,994 characters).
+- This release exists as a version bump so the Codex plugin cache refreshes.
+- Upgrade and rollback from 1.3.0, 1.4.0 and 1.4.1 are covered by `scripts/release-check.sh`.
+- The landing and its Marketplace card still show Mixxed Feel as roadmap until this release is published.
 
 ## [1.4.1] - 2026-12-24
 
