@@ -19,8 +19,12 @@ function canonical(value: unknown): string {
   return JSON.stringify(value);
 }
 
+function sha256(value: unknown) {
+  return createHash("sha256").update(canonical(value), "utf8").digest("hex");
+}
+
 function digest({ itemSha256: _, ...rest }: Item) {
-  return createHash("sha256").update(canonical(rest), "utf8").digest("hex");
+  return sha256(rest);
 }
 
 function stored(id: string, version: string): Item {
@@ -54,6 +58,21 @@ describe.each([
   ["2026-07-28", { pin: "2026-07-28" }],
   ["legacy", "legacy"],
 ] as const)("served items keep their published digest (%s)", (_name, mode) => {
+  it("serves the snapshot id of the stored items from every tool", async () => {
+    expect(sha256([snapshot.items, snapshot.withdrawn])).toBe(snapshot.snapshotId);
+    const client = await connect(mode, COMMIT);
+    const { id, version } = published[0];
+    for (const [name, args] of [
+      ["list_catalog", {}],
+      ["search_catalog", { tags: ["report"] }],
+      ["get_catalog_item", { id, version }],
+      ["recommend_combinations", { recipe: "report" }],
+    ] as const) {
+      expect((await call(client, name, args)).snapshotId).toBe(snapshot.snapshotId);
+    }
+    await client.close();
+  });
+
   it("returns every item and version exactly as stored", async () => {
     const client = await connect(mode, COMMIT);
     for (const entry of published) {
