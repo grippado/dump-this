@@ -69,5 +69,9 @@ fresh
 append skills/dump-this/publishers/dumps-cli.md "Adapter text that mentions dumps is allowed."
 expect_pass "dumps dentro de publishers/ é permitido"
 
+fresh
+append chatgpt/instructions.md "$(python3 -I -c 'print("x" * 200)')"
+expect_fail "instruções do ChatGPT acima de 8000 falham" "acima do limite de 8000"
+
 echo "resultado: $pass ok, $fail falhas"
 [[ "$fail" -eq 0 ]]
