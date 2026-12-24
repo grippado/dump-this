@@ -37,8 +37,10 @@ With Codex CLI and a local server, using a throwaway project and ignoring the us
 
 | Case | Result |
 |---|---|
-| page with the catalog | called `recommend_combinations` and then `get_catalog_item` for the recipe, the style and the pack; the colophon names ids, versions, author, license and snapshot |
-| server not running | said the live catalog was not available, used the bundled files, wrote that in the colophon and named no catalog id |
+| page from named feelings | called `recommend_combinations` with the style `mixxed-feel`, then `get_catalog_item` for the recipe and the style, with no pack; the colophon names ids, versions, author, license and snapshot |
+| remote address given as a style source | called no catalog tool and asked for the file or a catalog id |
+| page, server not running | said the live catalog was not available, used the bundled files, wrote that in the colophon and named no catalog id |
+| browsing, server not running | said so, offered the bundled styles and made no page |
 
 Not checked: ChatGPT, a remote server, the OpenAI portal, and the other review cases in a client.
 

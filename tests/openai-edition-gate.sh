@@ -93,6 +93,7 @@ PROD="https://dump-this-mcp.gripp.link/mcp"
 for host in catalog.example.com 10.0.0.1 127.0.0.2 dump-this-mcp-debug.gripp.link; do
   expect_fail "submissão recusa $host" "real public server" "${BUILD[@]}" --mcp-url "https://$host/mcp" --submission --demo-url https://video.gripp.link/a --out "$WORK/x"
 done
+expect_fail "porta fora do padrão recusada" "real public server" "${BUILD[@]}" --mcp-url "https://dump-this-mcp.gripp.link:8443/mcp" --submission --demo-url https://video.gripp.link/a --out "$WORK/x"
 expect_fail "demo fictícia recusada" "real recording" "${BUILD[@]}" --mcp-url "$PROD" --submission --demo-url https://example.com/demo --out "$WORK/x"
 expect_pass "submissão com produção e demo" "${BUILD[@]}" --mcp-url "$PROD" --submission --demo-url https://video.gripp.link/a --out "$WORK/x"
 

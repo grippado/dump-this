@@ -37,8 +37,10 @@ Com o Codex CLI e um servidor local, num projeto descartável e ignorando a conf
 
 | Caso | Resultado |
 |---|---|
-| página com o catálogo | chamou `recommend_combinations` e depois `get_catalog_item` para a receita, o estilo e o pack; o colofão traz ids, versões, autoria, licença e snapshot |
-| servidor desligado | disse que o catálogo ao vivo não estava disponível, usou os arquivos da skill, registrou isso no colofão e não citou id de catálogo |
+| página a partir de sensações | chamou `recommend_combinations` com o estilo `mixxed-feel` e depois `get_catalog_item` para a receita e o estilo, sem pack; o colofão traz ids, versões, autoria, licença e snapshot |
+| endereço remoto como fonte de estilo | não chamou o catálogo e pediu o arquivo ou um id do catálogo |
+| página com servidor desligado | disse que o catálogo ao vivo não estava disponível, usou os arquivos da skill, registrou isso no colofão e não citou id de catálogo |
+| navegação com servidor desligado | avisou, ofereceu os estilos da skill e não criou página |
 
 Não conferido: ChatGPT, servidor remoto, o portal da OpenAI e os demais casos de revisão num cliente.
 

@@ -58,7 +58,7 @@ def build(args):
     if urlsplit(args.mcp_url).path != "/mcp":
         fail("--mcp-url must end in /mcp")
     if args.submission:
-        if args.local or host != PRODUCTION_HOST:
+        if args.local or args.mcp_url != f"https://{PRODUCTION_HOST}/mcp":
             fail(f"a submission needs the real public server, {PRODUCTION_HOST}")
         if not args.demo_url:
             fail("a submission needs --demo-url")
