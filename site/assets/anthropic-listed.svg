@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="28" viewBox="0 0 180 28" role="img" aria-label="Anthropic skill listed">
+<title>Anthropic skill listed</title>
+<rect width="180" height="28" rx="4" fill="#15120f"/>
+<rect x="120" width="60" height="28" fill="#f2eee2"/>
+<rect x="0.5" y="0.5" width="179" height="27" rx="4" fill="none" stroke="#6b645a"/>
+<g font-family="Verdana,DejaVu Sans,sans-serif" font-size="12">
+<text x="10" y="18" fill="#ffffff" textLength="100" lengthAdjust="spacingAndGlyphs">Anthropic skill</text>
+<text x="130" y="18" fill="#15120f" font-weight="bold" textLength="40" lengthAdjust="spacingAndGlyphs">listed</text>
+</g>
+</svg>

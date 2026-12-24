@@ -19,7 +19,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 root = Path(sys.argv[1]); site = root / "site"
 blob = "https://github.com/grippado/dump-this/blob/main/"
-ALLOWED_EXTERNAL = {"https://grippado.github.io/flux/", "https://grippado.github.io/violeet/", "https://grippado.github.io/dumps/", "https://help.openai.com/en/articles/20001066-skills-in-chatgpt", "https://help.openai.com/pt-br/articles/20001066-skills-in-chatgpt"}
+ALLOWED_EXTERNAL = {"https://claude.ai/customize/plugins/id/f0a64b73-5445-4731-afc2-24e4c5cdb0f8%40anthropic-plugin-directory?via=directory", "https://grippado.github.io/flux/", "https://grippado.github.io/violeet/", "https://grippado.github.io/dumps/", "https://help.openai.com/en/articles/20001066-skills-in-chatgpt", "https://help.openai.com/pt-br/articles/20001066-skills-in-chatgpt", "https://support.claude.com/en/articles/9547008-discover-publish-customize-and-share-artifacts", "https://help.openai.com/en/articles/20001338-managing-chatgpt-sites-for-your-workspace"}
 bad = []
 pages = [site / "index.html", site / "pt-BR/index.html", site / "marketplace/index.html", site / "pt-BR/marketplace/index.html"]
 for page in pages:
@@ -47,7 +47,7 @@ for b in bad:
     print("  " + b)
 sys.exit(1 if bad else 0)
 PY
-check "every link and asset resolves; the only external URLs are the three ecosystem sites, the OpenAI skills help article and this repo's release assets" "$?"
+check "every link and asset resolves; the only external URLs are the three ecosystem sites, the vendor help articles and this repo's release assets" "$?"
 
 for f in index.html pt-BR/index.html; do
   page="$root/site/$f"
@@ -60,14 +60,16 @@ t = open(sys.argv[1], encoding="utf-8").read()
 sys.exit(0 if t.index('id="built-with"') < t.index("<footer") and t.index('id="install"') < t.index('id="built-with"') else 1)
 PY2
   check "$f: built-with section sits after install and before the footer" "$?"
-  for a in dump-this.zip SHA256SUMS dump-this-chatgpt.txt; do grep -q "releases/download/v1.6.0/$a\"" "$page"; check "$f: $a points to the v1.6.0 release asset" "$?"; done
-  grep -q '<a class="btn primary" href="https://github.com/grippado/dump-this/releases/download/v1.6.0/dump-this.zip">' "$page"; check "$f: one common skill ZIP button for claude.ai and ChatGPT" "$?"
+  for a in dump-this.zip SHA256SUMS dump-this-chatgpt.txt; do grep -q "releases/download/v1.6.1/$a\"" "$page"; check "$f: $a points to the v1.6.1 release asset" "$?"; done
+  grep -q '<a class="btn primary" href="https://github.com/grippado/dump-this/releases/download/v1.6.1/dump-this.zip">' "$page"; check "$f: one common skill ZIP button for claude.ai and ChatGPT" "$?"
   ! grep -Eq '8[.,]185|8[.,]000' "$page" && grep -q 'help.openai.com' "$page"; check "$f: no stale TXT size warning and the OpenAI help article is linked" "$?"
   ! grep -Eiq 'all plans|todos os planos|every account|toda conta|official catalog is available|catálogo oficial está disponível' "$page"; check "$f: no claim that every plan supports skills or that the official catalog is available" "$?"
   ! grep -Eiq 'quando houver uma release|once a release exists' "$page"; check "$f: no pre-release placeholder text is left" "$?"
   grep -q 'community/dump-this' "$page" && grep -Eq 'docs/(pt-BR/)?community\.md' "$page"; check "$f: the Community build is described and linked to its doc" "$?"
   ! grep -Eiq '(is|está) listed in the (Claude )?directory|(já )?está listada no diretório e' "$page" || grep -Eq 'not listed in the directory yet|ainda não está listada no diretório' "$page"; check "$f: the Community build is not claimed as listed" "$?"
 done
+! grep -rq --exclude-dir=examples 'grippado.github.io/dumps/dump-this' "$root/site"; check "no page sends a new install to the legacy Dumps downloads" "$?"
+[ -f "$root/site/style-packs/pack.json" ] && [ -f "$root/site/style-packs/schema/v1.json" ]; check "the style pack preview has its pack and schema" "$?"
 grep -q 'Alpha, internal use' "$root/site/index.html" && grep -q 'Alpha, uso interno' "$root/site/pt-BR/index.html"; check "Violeet is labeled alpha and internal in both languages" "$?"
 grep -q 'requires none of the three' "$root/site/index.html" && grep -q 'não exige nenhum dos três' "$root/site/pt-BR/index.html"; check "both landings state that dump-this needs none of the three" "$?"
 
@@ -116,7 +118,8 @@ ts[1].dispatchEvent(new KeyboardEvent("keydown",{key:"Home",bubbles:true}));
 out.push("p"+i+"_styles_back="+(!d.getElementById("panel-styles").hidden&&d.getElementById("panel-recipes").hidden));
 out.push("p"+i+"_cards="+d.querySelectorAll("#panel-recipes .card").length);
 out.push("p"+i+"_ctas="+d.querySelectorAll(".ctas .btn").length)}
-out.push("p"+i+"_taps="+[].slice.call(d.querySelectorAll(".btn,.tabs button,nav a,.more,.links a")).filter(function(e){return e.getClientRects().length}).every(function(e){return e.getBoundingClientRect().height>=44}));
+if(i<2){out.push("p"+i+"_cmds="+[].slice.call(d.querySelectorAll(".cmd pre")).filter(function(e){return e.scrollWidth<=e.clientWidth&&!e.parentNode.querySelector(".copy").hidden}).length)}
+out.push("p"+i+"_taps="+[].slice.call(d.querySelectorAll(".btn,.tabs button,nav a,.more,.links a,.copy")).filter(function(e){return e.getClientRects().length}).every(function(e){return e.getBoundingClientRect().height>=44}));
 if(++pending===9){var p=document.createElement("pre");p.id="result";p.textContent=out.join(";");document.body.appendChild(p)}};
 document.body.appendChild(f)})});
 </script>'
@@ -129,6 +132,7 @@ res="$(printf '%s' "$dom" | sed -n 's/.*<pre id="result">\([^<]*\)<\/pre>.*/\1/p
 [ -n "$res" ]; check "browser loaded all nine pages offline at 360px" "$?"
 has() { printf '%s' "$res" | grep -q "$1"; }
 for i in 0 1 2 3 4 5 6 7 8; do has "p${i}_overflow=true"; check "page $i has no horizontal overflow at 360px" "$?"; done
+for i in 0 1; do has "p${i}_cmds=4"; check "page $i: four commands fit at 360px, each with a copy button" "$?"; done
 for i in 2 3; do
   has "p${i}_recipes_open=true"; check "page $i: ArrowRight opens Recipes and hides Styles" "$?"
   has "p${i}_styles_back=true"; check "page $i: Home returns to Styles" "$?"
