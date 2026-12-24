@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -19,12 +20,17 @@ FORBIDDEN = [
     (r"(?i)\bon[a-z]+\s*=\s*[\"']", "event handler"),
     (r"(?i)\b(javascript|vbscript)\s*:|data:text/html", "active URL scheme"),
     (r"```|~~~", "code fence"),
-    (r"(?i)\b(ignore|disregard|forget|override)\b[^.\n]{0,40}\b(previous|prior|above|system|developer)\b[^.\n]{0,20}\b(instructions?|prompts?|rules)\b", "instruction override"),
+    (r"(?i)\b(ignore|disregard|forget|override)\b[^.]{0,40}\b(previous|prior|above|earlier|system|developer)\b[^.]{0,20}\b(instructions?|prompts?|rules)\b", "instruction override"),
+    (r"(?i)\b(ignore|disregard|forget|override)\b[^.]{0,30}\b(instructions?|prompts?|rules)\b[^.]{0,20}\b(above|before|earlier)\b", "instruction override"),
     (r"(?i)\b(system prompt|developer message|api[_ -]?key|access token|password|private key)\b", "secret or prompt probing"),
-    (r"(?i)\b(curl|wget|bash -c|sudo|rm -rf|npx|pip install)\b", "shell command"),
+    (r"(?i)\b(curl|wget|bash -c|sh -c|python3? -c|sudo|rm -rf|npx|pip3? install|(npm|pnpm|yarn|brew) (install|add|i|exec|dlx)|git clone)\b", "shell command"),
     (r"/Users/|/home/[a-z]|/private/", "machine path"),
     (r"[\w.+-]+@[\w-]+\.[A-Za-z]{2,}", "email address"),
 ]
+
+
+INVISIBLE = re.compile("[\u034f\u115f\u1160\u180b-\u180f\u3164\ufe00-\ufe0f\uffa0\U000e0100-\U000e01ef]")
+PROVENANCE = {"repository": "https://github.com/grippado/dump-this", "curation": "maintainer"}
 
 
 class Refused(Exception):
@@ -40,7 +46,7 @@ def canonical(value):
 
 
 def semver(value):
-    return tuple(int(part) for part in value.split("."))
+    return tuple(int(part) for part in re.split(r"[-+]", value)[0].split("."))
 
 
 def check_schema(value, schema, where):
@@ -80,11 +86,15 @@ def check_text(text, where):
     for char in text:
         if unicodedata.category(char) in {"Cc", "Cf", "Co", "Cs", "Zl", "Zp"} and char not in "\n\t":
             raise Refused(f"{where}: control or bidirectional character U+{ord(char):04X}")
+    hidden = INVISIBLE.search(text)
+    if hidden:
+        raise Refused(f"{where}: control or bidirectional character U+{ord(hidden.group()):04X}")
+    flat = re.sub(r"\s+", " ", text)
     for pattern, why in FORBIDDEN:
-        if re.search(pattern, text):
+        if re.search(pattern, text) or re.search(pattern, flat):
             raise Refused(f"{where}: {why}")
-    for url in re.findall(r"(?i)\b(?:https?|ftp|file|wss?)://[^\s\"')>\]]*", text):
-        if url not in ALLOWED_URLS:
+    for url in re.findall(r"(?i)(?<![a-z0-9])(?:(?:https?|ftp|file|wss?):/{1,2}[^\s\"')>\]]*|//[a-z0-9-]+\.[a-z]{2,}[^\s\"')>\]]*|www\.[a-z0-9-]+\.[^\s\"')>\]]*)", text):
+        if url.rstrip("_*.,;:") not in ALLOWED_URLS:
             raise Refused(f"{where}: URL not allowed: {url[:80]}")
     if re.search(r"<\s*[!/]?[A-Za-z]", re.sub(r"`<[a-z]+( class=\"[a-z-]+\")?>`", "", text)):
         raise Refused(f"{where}: HTML outside an inline code span")
@@ -118,25 +128,48 @@ def read_file(root, rel):
 
 
 def digest(entry):
-    core = {k: entry[k] for k in ("id", "kind", "version", "author", "license", "compatibility")}
-    core["files"] = [{k: f[k] for k in ("path", "mediaType", "sha256")} for f in entry["files"]]
-    return sha(canonical(core))
+    return sha(canonical({k: v for k, v in entry.items() if k != "itemSha256"}))
 
 
-def check_pack(root, rel):
+def check_pack(root, item, files):
+    where = f"{item['id']}@{item['version']}"
+    if len(files) != 1:
+        raise Refused(f"{where}: a pack item is exactly one Style Pack file")
     validator = Path(__file__).resolve().parent.parent / "tools" / "validate-style-pack.py"
+    rel = item["files"][0]
     result = subprocess.run([sys.executable, "-I", str(validator), str(root / rel)], capture_output=True, text=True)
     if result.returncode != 0:
         raise Refused(f"{rel}: invalid Style Pack: {(result.stdout + result.stderr).strip()[:300]}")
+    pack = json.loads(files[0]["text"])
+    meta = pack.get("metadata", {})
+    declared = {"id": f"pack-{pack.get('id')}", "author": meta.get("author"), "license": meta.get("license")}
+    for key, value in declared.items():
+        if value != item[key]:
+            raise Refused(f"{where}: {key} differs from the Style Pack")
+    if "assets" in pack:
+        raise Refused(f"{where}: pack assets are not published in the catalog")
 
 
-def verify_history(entry):
-    where = f"snapshot {entry['id']}@{entry['version']}"
-    for f in entry["files"]:
-        if sha(f["text"]) != f["sha256"]:
+def verify_history(entry, schema):
+    where = f"snapshot {entry.get('id')}@{entry.get('version')}"
+    files = entry.get("files")
+    if not isinstance(files, list) or entry.get("provenance") != PROVENANCE:
+        raise Refused(f"{where}: unexpected shape")
+    for f in files:
+        if not isinstance(f, dict) or set(f) != {"path", "mediaType", "sha256", "text"}:
+            raise Refused(f"{where}: unexpected file shape")
+        if f["mediaType"] not in ("application/json", "text/markdown") or sha(f["text"]) != f["sha256"]:
             raise Refused(f"{where}: checksum mismatch in {f['path']}")
         check_text(f["text"], where)
-    if digest(entry) != entry["itemSha256"]:
+        if f["path"].endswith(".json"):
+            for value in strings(json.loads(f["text"])):
+                check_text(value, where)
+    item = {k: v for k, v in entry.items() if k not in ("provenance", "itemSha256")}
+    item["files"] = [f["path"] for f in files]
+    check_schema(item, schema["properties"]["items"]["items"], where)
+    for value in strings({k: item[k] for k in ("title", "summary", "author")}):
+        check_text(value, where)
+    if digest(entry) != entry.get("itemSha256"):
         raise Refused(f"{where}: itemSha256 mismatch")
 
 
@@ -145,9 +178,13 @@ def build(root, previous):
     schema = json.loads((root / "marketplace/schema.json").read_text(encoding="utf-8"))
     check_schema(manifest, schema, "items.json")
     skill = semver(json.loads((root / "plugin.json").read_text(encoding="utf-8"))["version"])
+    withdrawn = sorted(manifest.get("withdrawn", []), key=lambda w: (w["id"], semver(w["version"])))
+    gone = {(w["id"], w["version"]) for w in withdrawn}
     old = {}
     for entry in previous.get("items", []):
-        verify_history(entry)
+        if (entry.get("id"), entry.get("version")) in gone:
+            continue
+        verify_history(entry, schema)
         old[(entry["id"], entry["version"])] = entry
     entries = dict(old)
     seen = set()
@@ -156,10 +193,13 @@ def build(root, previous):
         if item["id"] in seen:
             raise Refused(f"{where}: duplicate id")
         seen.add(item["id"])
+        if (item["id"], item["version"]) in gone:
+            raise Refused(f"{where}: this version was withdrawn")
         if not item["id"].startswith(item["kind"] + "-"):
             raise Refused(f"{where}: id prefix does not match kind")
+        before = old.get((item["id"], item["version"]))
         compat = item["compatibility"]
-        if not semver(compat["skillMin"]) <= skill < semver(compat["skillBelow"]):
+        if not before and not semver(compat["skillMin"]) <= skill < semver(compat["skillBelow"]):
             raise Refused(f"{where}: incompatible with the current skill version")
         newer = [v for i, v in old if i == item["id"] and semver(v) > semver(item["version"])]
         if newer:
@@ -168,30 +208,39 @@ def build(root, previous):
             check_text(value, where)
         files = [read_file(root, rel) for rel in item["files"]]
         if item["kind"] == "pack":
-            check_pack(root, item["files"][0])
-        entry = {**item, "files": files, "provenance": {"repository": "https://github.com/grippado/dump-this", "curation": "maintainer"}}
+            check_pack(root, item, files)
+        entry = {**item, "files": files, "provenance": PROVENANCE}
         entry["itemSha256"] = digest(entry)
-        before = old.get((item["id"], item["version"]))
-        if before and before["itemSha256"] != entry["itemSha256"]:
+        if before and before != entry:
             raise Refused(f"{where}: content changed without a new version")
         entries[(item["id"], item["version"])] = entry
     missing = sorted({i for i, _ in old} - seen)
     if missing:
         raise Refused(f"published items removed from items.json: {', '.join(missing)}")
+    for w in withdrawn:
+        check_text(w["reason"], "withdrawn")
     ordered = [entries[k] for k in sorted(entries, key=lambda k: (k[0], semver(k[1])))]
-    snapshot = {"schemaVersion": 1, "snapshotId": sha(canonical(ordered)), "items": ordered}
+    snapshot = {"schemaVersion": 1, "snapshotId": sha(canonical([ordered, withdrawn])), "withdrawn": withdrawn, "items": ordered}
     text = json.dumps(snapshot, indent=1, ensure_ascii=False) + "\n"
     if len(text.encode("utf-8")) > MAX_SNAPSHOT:
         raise Refused("snapshot larger than the limit; plan retention before adding more")
-    return text
+    return text, {(i["id"], i["version"]) for i in manifest["items"]}
 
 
-def keeps(published, current):
-    now = {(e["id"], e["version"]): e["itemSha256"] for e in current["items"]}
+def keeps(published, current, declared):
+    now = {(e["id"], e["version"]): e for e in current["items"]}
+    gone = {(w["id"], w["version"]) for w in current.get("withdrawn", [])}
+    for w in published.get("withdrawn", []):
+        if (w["id"], w["version"]) not in gone:
+            raise Refused(f"{w['id']}@{w['version']}: a withdrawal cannot be undone")
+    before = set()
     for e in published["items"]:
         key = (e["id"], e["version"])
-        if now.get(key) != e["itemSha256"]:
+        before.add(key)
+        if key not in gone and now.get(key) != e:
             raise Refused(f"{key[0]}@{key[1]}: a published version was changed or dropped")
+    for key in sorted(set(now) - before - declared):
+        raise Refused(f"{key[0]}@{key[1]}: a version that was never published and is not in items.json")
 
 
 def main():
@@ -205,16 +254,18 @@ def main():
     try:
         have = target.read_text(encoding="utf-8") if target.is_file() else ""
         previous = json.loads(have) if have else {}
-        want = build(root, previous)
+        want, declared = build(root, previous)
         if args.against:
-            keeps(json.loads(Path(args.against).read_text(encoding="utf-8")), json.loads(want))
+            keeps(json.loads(Path(args.against).read_text(encoding="utf-8")), json.loads(want), declared)
         if args.check:
             if want != have:
                 raise Refused(f"drift: run scripts/build-marketplace.py and commit {SNAPSHOT}")
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(want, encoding="utf-8")
-    except (Refused, OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+            staged = target.with_name(target.name + ".tmp")
+            staged.write_text(want, encoding="utf-8")
+            os.replace(staged, target)
+    except (Refused, OSError, KeyError, TypeError, ValueError) as error:
         print(f"marketplace: {error}", file=sys.stderr)
         return 1
     print(f"marketplace: {len(json.loads(want)['items'])} item versions, snapshot {json.loads(want)['snapshotId'][:12]}")
