@@ -11,10 +11,56 @@ export interface Env {
 
 const MAX_BODY_BYTES = 16 * 1024;
 
+const CORS_HEADERS = "content-type, accept, mcp-protocol-version, mcp-method, mcp-name";
+
 const quiet = () => {};
 
 function plain(status: number, body: string, headers: Record<string, string> = {}) {
   return new Response(body, { status, headers: { "content-type": "text/plain; charset=utf-8", "x-content-type-options": "nosniff", ...headers } });
+}
+
+function clientKey(address: string) {
+  if (!address.includes(":")) return address;
+  const [head, tail] = address.split("::");
+  const left = head.split(":").filter(Boolean);
+  const right = (tail ?? "").split(":").filter(Boolean);
+  const groups = tail === undefined ? left : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right];
+  return groups.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(":");
+}
+
+async function readBody(request: Request): Promise<string | null> {
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
+async function serve(request: Request, env: Env): Promise<Response> {
+  if (request.method === "POST") {
+    const body = await readBody(request);
+    if (body === null) return plain(413, "request body too large");
+    if (body.trimStart().startsWith("[")) return plain(400, "batch requests are not supported");
+    request = new Request(request.url, { method: "POST", headers: request.headers, body });
+  }
+  const handler = createMcpHandler(() => createServer(snapshot, env.SOURCE_COMMIT), {
+    maxRequestBodySize: MAX_BODY_BYTES,
+    maxSubscriptions: 0,
+    responseMode: "json",
+    onerror: quiet,
+    logger: { debug: quiet, warn: quiet },
+  });
+  return handler.fetch(request);
 }
 
 export default {
@@ -27,16 +73,17 @@ export default {
     if (pathname !== "/mcp") return plain(404, "not found");
     const origin = request.headers.get("origin");
     if (origin !== null && !(env.ALLOWED_ORIGINS ?? "").split(",").filter(Boolean).includes(origin)) return plain(403, "origin not allowed");
-    if (env.LIMITER) {
-      const { success } = await env.LIMITER.limit({ key: request.headers.get("cf-connecting-ip") ?? "unknown" });
-      if (!success) return plain(429, "too many requests", { "retry-after": "60" });
+    if (!env.LIMITER) return plain(503, "rate limiter is not configured");
+    const cors: Record<string, string> = origin === null ? {} : { "access-control-allow-origin": origin, vary: "origin" };
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "POST", "access-control-allow-headers": CORS_HEADERS } });
     }
-    const handler = createMcpHandler(() => createServer(snapshot, env.SOURCE_COMMIT), {
-      maxRequestBodySize: MAX_BODY_BYTES,
-      responseMode: "json",
-      onerror: quiet,
-      logger: { debug: quiet, warn: quiet },
-    });
-    return handler.fetch(request);
+    const { success } = await env.LIMITER.limit({ key: clientKey(request.headers.get("cf-connecting-ip") ?? "unknown") });
+    if (!success) return plain(429, "too many requests", { ...cors, "retry-after": "60" });
+    const response = await serve(request, env);
+    if (origin === null) return response;
+    const headers = new Headers(response.headers);
+    for (const [name, value] of Object.entries(cors)) headers.set(name, value);
+    return new Response(response.body, { status: response.status, headers });
   },
 };

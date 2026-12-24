@@ -14,16 +14,21 @@ nem do bundle Community, e a skill funciona sem ele.
 - `marketplace/snapshot/v1.json`: gerado. Traz o texto de cada arquivo com o SHA-256, um `itemSha256` por
   versão de item e um `snapshotId` do conjunto.
 
-Todo item é escrito pelo mantenedor. Não há números de download, avaliação ou popularidade.
+Todo item publicado hoje é mantido neste repositório, e `curation` registra que o mantenedor o revisou. Não há
+números de download, avaliação ou popularidade.
 
 ## Versões e checksums
 
 Uma versão publicada nunca muda. Conteúdo novo pede um SemVer novo em `items.json`, e as versões antigas
-continuam no snapshot. O CI compara o snapshot com o da branch base e recusa alteração ou remoção.
+continuam no snapshot. O CI compara o snapshot com o da `main` e recusa mudança, remoção ou uma versão que não
+veio de `items.json`.
 
-O checksum de um arquivo é o SHA-256 dos bytes UTF-8, igual ao arquivo do repositório. `itemSha256` é o
-SHA-256 do JSON canônico (chaves ordenadas, sem espaços) de id, tipo, versão, autoria, licença,
-compatibilidade e o caminho, tipo de mídia e checksum de cada arquivo.
+Para retirar uma versão ruim, liste id, versão e motivo em `withdrawn` no `items.json` e publique uma versão
+mais nova se o item continuar. O texto sai do snapshot e a retirada não pode ser desfeita.
+
+O checksum de um arquivo é o SHA-256 dos bytes em UTF-8, o mesmo do arquivo no repositório. O `itemSha256` é o
+SHA-256 do JSON canônico (chaves ordenadas, sem espaços) da entrada inteira do snapshot, menos o próprio
+`itemSha256`.
 
 ## O que é recusado
 

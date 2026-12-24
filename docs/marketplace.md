@@ -14,16 +14,20 @@ of any ZIP or of the Community build, and the skill works without it.
 - `marketplace/snapshot/v1.json`: generated. It carries the text of every file with its SHA-256, an
   `itemSha256` per item version and a `snapshotId` for the whole set.
 
-Every item is written by the maintainer. There are no downloads, ratings or popularity numbers.
+Every item published today is maintained in this repository, and `curation` records that the maintainer reviewed it.
+There are no downloads, ratings or popularity numbers.
 
 ## Versions and checksums
 
 A published version never changes. New content needs a new SemVer in `items.json`, and the older versions
-stay in the snapshot. CI compares the snapshot with the one on the base branch and refuses a change or removal.
+stay in the snapshot. CI compares the snapshot with the one on `main` and refuses a change, a removal or a
+version that did not come from `items.json`.
+
+To retire a bad version, list its id, version and reason under `withdrawn` in `items.json` and publish a newer
+version if the item stays. The text leaves the snapshot and the withdrawal cannot be undone.
 
 A file checksum is the SHA-256 of its UTF-8 bytes, the same as the file in the repository. `itemSha256` is the
-SHA-256 of the canonical JSON (sorted keys, no spaces) of id, kind, version, author, license, compatibility
-and the path, media type and checksum of each file.
+SHA-256 of the canonical JSON (sorted keys, no spaces) of the whole snapshot entry except `itemSha256` itself.
 
 ## What is refused
 

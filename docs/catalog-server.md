@@ -21,11 +21,13 @@ never replaced by a recommendation.
 ## Protocol and limits
 
 Streamable HTTP on `POST /mcp`, built with the official TypeScript SDK. It serves the 2026-07-28 revision and
-the older `initialize` handshake, without sessions. A request body is limited to 16 KiB. A request with an
+the older `initialize` handshake, without sessions. A request body is limited to 16 KiB, a batch of messages is
+refused and no subscription stream is opened, so one request is one call. Without the rate limit binding the
+Worker answers 503, and the unnamed environment has another Worker name. A request with an
 `Origin` header that is not listed gets 403. Outside `/mcp` there is only the OpenAI domain challenge path,
 which answers 404 until a token is configured.
 
-The rate limit uses the Cloudflare rate limiting binding keyed by client address: 120 requests a minute in
+The rate limit uses the Cloudflare rate limiting binding keyed by client address (the /64 prefix for IPv6): 120 requests a minute in
 debug and 600 in production. It is approximate and counted per Cloudflare location. Many users of one AI
 service can share an address, so the production value needs to be watched.
 

@@ -1,6 +1,7 @@
 {
  "schemaVersion": 1,
- "snapshotId": "9216432dd7a3f29e428a62ca5b6ae5da2309cc7b861a1c0167145a6cea037afe",
+ "snapshotId": "1df7265e0f82b0b53c6efc692c3c7aa38ffc71e949d5e6fcf6a2255c33d3ba3a",
+ "withdrawn": [],
  "items": [
   {
    "id": "pack-field-notes",
@@ -8,7 +9,7 @@
    "version": "1.0.0",
    "title": "Field Notes",
    "summary": "An editorial guide for practical, human-scale product stories.",
-   "author": "Grippado",
+   "author": "dump-this contributors",
    "license": "MIT",
    "compatibility": {
     "skillMin": "1.6.0",
@@ -40,7 +41,7 @@
     "repository": "https://github.com/grippado/dump-this",
     "curation": "maintainer"
    },
-   "itemSha256": "b31eba633e658df637b196d1021e826f5cdb87d7d1f0caec1da311a8b3c589b3"
+   "itemSha256": "49ad192fcc97c3185d28bf34f7c89c25cec4dff2dfb90faa0d6bf17383262b30"
   },
   {
    "id": "pack-ledger",
@@ -84,7 +85,7 @@
     "repository": "https://github.com/grippado/dump-this",
     "curation": "maintainer"
    },
-   "itemSha256": "d593e04ded588fb74c7aab8c4668ea6f01d048c68a49f2a21fee0d280eaaa4e2"
+   "itemSha256": "5971e78db5024f0c9a1f1de657d179e00307e7f194dedf7db99a8e97776c3280"
   },
   {
    "id": "pack-signal",
@@ -126,7 +127,7 @@
     "repository": "https://github.com/grippado/dump-this",
     "curation": "maintainer"
    },
-   "itemSha256": "4fbd416f94461627943ce70d5493422ec221b923680de4de73e558e6a858e5a5"
+   "itemSha256": "6604842bcd5f8273d9275b90ad600094eb472c5fd3c0bd9e77efaa82ebeff06b"
   },
   {
    "id": "recipe-changelog",
@@ -169,7 +170,7 @@
     "repository": "https://github.com/grippado/dump-this",
     "curation": "maintainer"
    },
-   "itemSha256": "e2a0db18926d4d56045d1f6d7e1228473e2c4837b3a113776d628dc742fd96c9"
+   "itemSha256": "0a3a9e063200cc1ee37602e3c872bdaa16594b6f51bb2a3e14bc4f54df6c9ff8"
   },
   {
    "id": "recipe-comparison",
@@ -211,7 +212,7 @@
     "repository": "https://github.com/grippado/dump-this",
     "curation": "maintainer"
    },
-   "itemSha256": "fb479611a4dc14034c142ebd3ee354649849d01849528e56e9a4315464a68895"
+   "itemSha256": "d69b1170fae4bba215bf1ed9fbac0a0752cadab267dd13bb907f2a382e87e5bd"
   },
   {
    "id": "recipe-dashboard",
@@ -254,7 +255,7 @@
     "repository": "https://github.com/grippado/dump-this",
     "curation": "maintainer"
    },
-   "itemSha256": "3dd8f38dec22f9776f1cdb058435d9484afceae089fe3fa1c606e8fb3514da8d"
+   "itemSha256": "69909d13246430354b2116c6b987d96c0ea99f6a3ffe626f7e0ee47975f2486b"
   },
   {
    "id": "recipe-doc",
@@ -297,7 +298,7 @@
     "repository": "https://github.com/grippado/dump-this",
     "curation": "maintainer"
    },
-   "itemSha256": "237cf8d7447f9f95a326328620ced51dcd4d3661efd223bbf831cab3fa9c5e89"
+   "itemSha256": "de323dc7f50f4c8e3146aad07c256fcdb7be8c0e56a8551d54c4ccf826af461e"
   },
   {
    "id": "recipe-landing",
@@ -341,7 +342,7 @@
     "repository": "https://github.com/grippado/dump-this",
     "curation": "maintainer"
    },
-   "itemSha256": "4b564973cf4a6d3fc529f8d789d756199a77134d8f48460e76c60bfa073e1414"
+   "itemSha256": "b7b0e8b690affd4d6c81c767b27971fae5adb3b3fa2c8884f94c93dd167f0c97"
   },
   {
    "id": "recipe-report",
@@ -385,7 +386,7 @@
     "repository": "https://github.com/grippado/dump-this",
     "curation": "maintainer"
    },
-   "itemSha256": "22bbec65451d86c51d5d9817d95f022af9e0697fb10e63e00acc205a8a337136"
+   "itemSha256": "e0c3857fad8c78b61deaf36f962ef7c3720fed00e234d1f7675ea83283e6a2fc"
   },
   {
    "id": "recipe-slides",
@@ -429,7 +430,7 @@
     "repository": "https://github.com/grippado/dump-this",
     "curation": "maintainer"
    },
-   "itemSha256": "13ba689549e559d6bb5fddcd3a8cdfa5920313a8f01d5f2db0a5b50939061a6c"
+   "itemSha256": "b694e2074e1a6e7d93fe7abb5a395da985a101ad5171b2135c135b8fd42a68e5"
   },
   {
    "id": "recipe-story",
@@ -472,7 +473,7 @@
     "repository": "https://github.com/grippado/dump-this",
     "curation": "maintainer"
    },
-   "itemSha256": "ea345f795a774a19676b7b5101fc2d4c84342fe25d363fbac174c60a7acac927"
+   "itemSha256": "79a99b742fd48d6e388d036a3702e76a8211092fe6adb4d1e0229caa52092d81"
   },
   {
    "id": "style-avant-garde",
@@ -516,7 +517,7 @@
     "repository": "https://github.com/grippado/dump-this",
     "curation": "maintainer"
    },
-   "itemSha256": "883b57508c131b736dcbfcdb58633fa7076c719d42338aba6ab912922d5b7e38"
+   "itemSha256": "2fbfd1d033b3f8b17093f469aa9d1c11ef265dcd7a30386e6744d4b23de63de0"
   },
   {
    "id": "style-bold",
@@ -560,7 +561,7 @@
     "repository": "https://github.com/grippado/dump-this",
     "curation": "maintainer"
    },
-   "itemSha256": "95f36b9d088a8f4fa670e0d7e65525a6dfa19a55e361951f43c514ad70054d9f"
+   "itemSha256": "de6daffc8027d691d5780de38bd36409d696a66d9c2c5f24a5dcc9925493dfab"
   },
   {
    "id": "style-byos",
@@ -601,7 +602,7 @@
     "repository": "https://github.com/grippado/dump-this",
     "curation": "maintainer"
    },
-   "itemSha256": "a0b781720592d943ac55da9308acdf729512f1bbb5142d34b76e9b16bd0c93ce"
+   "itemSha256": "4b879e0ec3ce533acfca3780197ad0780ba98ab43087f4f052997afa5cffb5bd"
   },
   {
    "id": "style-classic",
@@ -645,7 +646,7 @@
     "repository": "https://github.com/grippado/dump-this",
     "curation": "maintainer"
    },
-   "itemSha256": "7fba8771ba408d3995da8a8438da8945588f03309b9c1009707c9e43f9be7e0d"
+   "itemSha256": "f404033241e4f2e414a342be0c6a4e3c5fc854fec95f6cc36ce2a89a9a2543de"
   },
   {
    "id": "style-mixxed-feel",
@@ -699,7 +700,7 @@
     "repository": "https://github.com/grippado/dump-this",
     "curation": "maintainer"
    },
-   "itemSha256": "688c1799933d2ab71ad2b90ba62be467c7650bbd0fbae6c3e7ac0ef7f3a7888b"
+   "itemSha256": "b61af4b821a20c016462ebb7f2f46f787a68da7fb7d239aa46db39df9ef601f1"
   },
   {
    "id": "style-refined",
@@ -743,7 +744,7 @@
     "repository": "https://github.com/grippado/dump-this",
     "curation": "maintainer"
    },
-   "itemSha256": "6b72123042b078fcc7ad514e55f318f0eed781d17dcaa856f4676b30ffd7a0b0"
+   "itemSha256": "1a5f4fb9c39ecfe737d26f105b92b406eb176ff79a4c71d398e6a13678e8294f"
   }
  ]
 }

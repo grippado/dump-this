@@ -9,7 +9,7 @@ const INSTRUCTIONS =
 
 const version = z.string().max(20).regex(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
 const id = z.string().max(63).regex(/^(recipe|style|pack)-[a-z0-9]+(-[a-z0-9]+)*$/);
-const cursor = z.string().max(20).describe("nextCursor from the previous page");
+const cursor = z.string().max(32).describe("nextCursor from the previous page");
 const limit = z.number().int().min(1).max(20);
 const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
 
