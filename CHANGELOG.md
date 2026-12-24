@@ -5,11 +5,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [1.5.1] - 2026-12-24
+
 ### Fixed
 
 - The Claude manifests now carry the SemVer. `.claude-plugin/plugin.json` and `plugins[0].version` in
-  `.claude-plugin/marketplace.json` both say the same version as `plugin.json` and the skill, so claude.ai shows
-  the real version instead of `v1`. `scripts/check-version.sh` requires all five places to agree, and
+  `.claude-plugin/marketplace.json` both say the same version as `plugin.json` and the skill, so Claude can show
+  the declared version. The claude.ai interface itself was not validated with an isolated upload; Claude Code
+  records and lists 1.5.1 in a throwaway profile. `scripts/check-version.sh` requires all five places to agree, and
   `tests/version-gate.sh` fails on a divergent or missing version in either Claude manifest, and on a version
   pinned in the Codex marketplace.
 

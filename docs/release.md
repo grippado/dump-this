@@ -7,7 +7,7 @@ repository runs each step below.
 ## Before the tag
 
 1. Start from a clean checkout of `main`.
-2. Run `scripts/release-check.sh`. It checks the version everywhere (`plugin.json`, both Claude manifests, the skill and the site, all the same SemVer; claude.ai shows the manifest version), the guardrails, the docs
+2. Run `scripts/release-check.sh`. It checks the version everywhere (`plugin.json`, both Claude manifests, the skill and the site, all the same SemVer; this lets Claude show the declared version, and the claude.ai interface is not yet validated), the guardrails, the docs
    parity, the generated site, the sample page and the site at 360px, that the dist build is
    reproducible, and a clean install plus an upgrade and rollback from `v1.3.0`, `v1.4.0`, `v1.4.1` and `v1.5.0` for Claude Code
    and Codex, under both `dump-this@dump-this` and `dump-this@dumps`, in throwaway profiles.
