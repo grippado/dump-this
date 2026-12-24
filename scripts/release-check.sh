@@ -22,7 +22,15 @@ step() {
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/dump-this-release.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
-no_tag() { ! git show-ref --verify -q "refs/tags/v$VERSION" && [ -z "$(git ls-remote --tags origin "refs/tags/v$VERSION" 2>/dev/null)" ]; }
+no_tag() {
+  local out rc
+  git show-ref --verify -q "refs/tags/v$VERSION" && return 1
+  out="$(git ls-remote --tags origin "refs/tags/v$VERSION" 2>&1)"
+  rc=$?
+  [ "$rc" = 0 ] || { echo "cannot reach origin (ls-remote exit $rc), refusing to assume the tag is absent" >&2; return 1; }
+  [ -z "$out" ] || { echo "tag already on origin: $out" >&2; return 1; }
+  git ls-remote --tags origin 2>/dev/null | grep -q 'refs/tags/v1.3.0$' || { echo "origin answered but does not list v1.3.0, so the answer is not trusted" >&2; return 1; }
+}
 clean_tree() { [ -z "$(git status --porcelain)" ]; }
 changelog_ready() { grep -qE "^## \[(Unreleased|$VERSION)\]" CHANGELOG.md; }
 build_twice() {
@@ -37,7 +45,7 @@ workflows_read_only() {
 
 echo "release-check: version $VERSION, commit $(git rev-parse --short HEAD)"
 step "working tree is clean" clean_tree
-step "tag v$VERSION does not exist locally or on origin" no_tag
+step "tag v$VERSION is absent locally and on origin (fails closed if origin is unreachable)" no_tag
 step "CHANGELOG has an entry for $VERSION" changelog_ready
 step "manifests are valid JSON" bash -c 'for f in plugin.json .claude-plugin/plugin.json .claude-plugin/marketplace.json .agents/plugins/marketplace.json skills/dump-this/style-packs/*.json; do jq empty "$f" || exit 1; done'
 step "style packs validate" python3 -I tools/validate-style-pack.py skills/dump-this/style-packs
