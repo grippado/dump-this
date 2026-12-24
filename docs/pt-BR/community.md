@@ -57,6 +57,6 @@ depois. O caminho é `community/dump-this`. Ele fica fora de `skills/`, `agents/
 ## Antes de uma submissão
 
 O bundle precisa estar numa tag. O formulário pede o repositório, o branch ou a tag e o caminho do
-plugin; o auto-publish fica desligado. A tag atual, `v1.5.1`, não contém esta pasta, então a
-submissão exige uma versão posterior, com o bump em todos os manifests. Essa release é um passo
-separado, com aprovação própria. Nada neste repositório submete coisa alguma.
+plugin; o auto-publish fica desligado. A pasta chega primeiro na `v1.6.0`; a `v1.5.1` e as anteriores não a
+contêm, então a submissão aponta para essa tag ou uma posterior. A release é um passo separado,
+com aprovação própria, e nada neste repositório submete coisa alguma.
