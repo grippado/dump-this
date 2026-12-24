@@ -13,8 +13,11 @@ All notable changes to this project are documented here. The format follows
   style is never varied unless the user asks for an overlay.
 - Not in the ChatGPT instructions text, which has no room under its 8,000 character limit.
 
-The ArtDirection contract, the Director, Composer and Critic agents and the specialists stay prototypes
-outside the skill.
+- Specialists shipped with the skill: 8 recipe, 6 style, and a Director, Composer and Critic for Mixxed Feel.
+  Portable files in `skills/dump-this/specialists/` (both ZIPs carry them) and read-only Claude Code agents in
+  `agents/`, from one source. `recipes/specialists.md` routes to them only on request or for Mixxed Feel, with
+  an inline fallback where the harness has no subagents. The ArtDirection v1 validator and schema ship in the
+  skill. Specialists cannot start agents, run commands, fetch the web or publish.
 
 ## [1.4.0] - 2026-12-24
 

@@ -16,7 +16,7 @@ for needle in '4.5:1' '360px' 'prefers-reduced-motion' '44px' 'keyboard'; do gre
 
 sample="$root/skills/dump-this/recipes/../mixxed-feel/sample.py"
 python3 -I "$sample" "${args[@]}" > "$work/a.json"; check "the documented sampler path resolves from the recipe folder and runs" "$?"
-python3 -I "$root/tools/validate-art-direction.py" "$work/a.json" >/dev/null; check "its contract validates against ArtDirection v1" "$?"
+python3 -I "$root/skills/dump-this/mixxed-feel/validate.py" "$work/a.json" >/dev/null; check "its contract validates against ArtDirection v1" "$?"
 python3 -I "$sample" "${args[@]}" | cmp -s - "$work/a.json"; check "the same seed and inputs give the same contract" "$?"
 python3 -I "$sample" "${args[@]}" --style classic >/dev/null 2>&1; [ "$?" != 0 ]; check "an explicit style without an overlay request is refused" "$?"
 python3 -I "$sample" "${args[@]}" --style classic --mode overlay > "$work/o.json"; check "an overlay on an explicit style is accepted" "$?"

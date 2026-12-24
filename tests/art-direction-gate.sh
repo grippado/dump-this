@@ -4,7 +4,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 ok=0; bad=0
 check() { if [ "$2" = "0" ]; then echo "ok   $1"; ok=$((ok+1)); else echo "FAIL $1"; bad=$((bad+1)); fi; }
 
-python3 -I "$root/tools/validate-art-direction.py" >/dev/null; check "the three examples validate" "$?"
+python3 -I "$root/skills/dump-this/mixxed-feel/validate.py" >/dev/null; check "the three examples validate" "$?"
 python3 -I "$root/tools/validate-style-pack.py" "$root/skills/dump-this/style-packs" >/dev/null; check "Style Pack v1 files still validate unchanged" "$?"
 
 python3 -I - "$root" <<'PY'
@@ -32,7 +32,7 @@ exec(code)
 json.dump(d, open(dst, "w"))
 PY
   [ -s "$work/$1.json" ] || return 1
-  python3 -I "$root/tools/validate-art-direction.py" "$work/$1.json" >"$work/$1.out" 2>&1
+  python3 -I "$root/skills/dump-this/mixxed-feel/validate.py" "$work/$1.json" >"$work/$1.out" 2>&1
   [ "$?" != "0" ] && grep -q "invalid$" "$work/$1.out"
 }
 mutate no-invariants 'del d["invariants"]'; check "rejects a contract without invariants" "$?"

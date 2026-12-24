@@ -63,5 +63,6 @@ Feel: calm and trust, intensity 3, seed spring-1, concept quiet ledger."
 
 ## What is not here
 
-The Director, Composer and Critic as separate agents are prototypes outside this skill. Do the work in
+Specialist roles for the recipe, the style and the creative direction (Director, Composer, Critic) are in
+`specialists.md`. Read it when the user asks for specialists or a creative direction. Otherwise do the work in
 this conversation and start no other agent. Publishing stays the separate, explicit step of the skill.

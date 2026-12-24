@@ -10,7 +10,7 @@ gen() {
   local out="$1"; shift
   python3 -I "$root/skills/dump-this/mixxed-feel/sample.py" --recipe dashboard --id seed-gate --intent "Show the spring seed inventory" --audience "Home gardeners" --concept "A quiet greenhouse ledger of labelled jars." --signature "Packet cards styled as stoppered jars" "$@" >"$out" 2>"$out.err"
 }
-valid() { python3 -I "$root/tools/validate-art-direction.py" "$1" >/dev/null 2>&1; }
+valid() { python3 -I "$root/skills/dump-this/mixxed-feel/validate.py" "$1" >/dev/null 2>&1; }
 refused() { local out="$1"; shift; gen "$out" "$@"; [ "$?" = "2" ] && grep -q '^refused:' "$out.err" && [ ! -s "$out" ]; }
 
 gen "$work/a.json" --primary calm --secondary curiosity --intensity 3 --seed mx-4821; check "sampler runs for a direct Mixxed Feel" "$?"

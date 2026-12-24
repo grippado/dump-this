@@ -83,7 +83,7 @@ The approved landing anchor for this work, shown only as roadmap: "Remix the fee
 
 ### Status
 
-Not started. Separate from the migration and from v1.4.0.
+In the skill on `main`, not released yet. Seventeen specialists (8 recipe, 6 style, and the Director, Composer and Critic) come from one source, `tools/specialists.json`, in two formats: `skills/dump-this/specialists/` inside the skill, so both ZIPs carry them, and `agents/` as read-only Claude Code subagents named `dump-this:<id>`. `recipes/specialists.md` routes to them only when the user asks for specialists or a creative direction, or when Mixxed Feel is the style, with subagents where the harness has them and an inline fallback otherwise. The ArtDirection v1 validator and schema ship in the skill. Not done: native Codex custom agents (Codex gets the portable files and starts a subagent from them), a rendered demo with three prompts, and a Critic loop test against a real client.
 
 ## Bring Your Own Style / DS
 
