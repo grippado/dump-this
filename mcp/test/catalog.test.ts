@@ -22,6 +22,10 @@ describe("versions", () => {
     expect(() => get(withNewer, { id: "recipe-report", version: "1.1.0", skillVersion: "1.6.1" })).toThrow("needs a skill from 1.7.0");
     expect(() => get(base, { id: "recipe-report", skillVersion: "2.0.0" })).toThrow(CatalogError);
   });
+  it("recommends the older version when the newest does not fit the skill", () => {
+    expect(recommend(withNewer, { recipe: "report", skillVersion: "1.6.1" }).combinations[0].recipe.version).toBe("1.0.0");
+    expect(recommend(withNewer, { recipe: "report", skillVersion: "1.7.0" }).combinations[0].recipe.version).toBe("1.1.0");
+  });
   it("names the published versions when one is missing", () => {
     expect(() => get(base, { id: "recipe-report", version: "9.9.9" })).toThrow("Available: 1.0.0");
     expect(() => get(base, { id: "recipe-nope" })).toThrow("No item has this id");
@@ -47,6 +51,13 @@ describe("list and search", () => {
       cursor = page.nextCursor;
     } while (cursor);
     expect(seen).toEqual(latest(base).map((e) => e.id));
+  });
+  it("refuses a cursor from another query", () => {
+    const { nextCursor } = list(base, { limit: 5 });
+    expect(() => search(base, { kind: "pack", cursor: nextCursor })).toThrow("not valid");
+  });
+  it("offers a pack for byos even without a feeling", () => {
+    expect(recommend(base, { recipe: "report", style: "byos" }).combinations[0].pack?.id).toBeDefined();
   });
   it("refuses a cursor from another snapshot", () => {
     expect(() => list(base, { cursor: "000000000000.5" })).toThrow("not valid");

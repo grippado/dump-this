@@ -1,6 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createServer as listen } from "node:net";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -137,6 +138,41 @@ describe("http surface", () => {
     expect((await post({ ...toolsList, params: { pad: "a".repeat(20_000) } })).status).toBe(413);
     expect((await post("{not json")).status).toBe(400);
   });
+  it("refuses a batch, so one request is one call", async () => {
+    const response = await post([toolsList, { ...toolsList, id: 2 }]);
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain("batch");
+  });
+  it("opens no subscription stream", async () => {
+    const client = await connect({ pin: "2026-07-28" });
+    const response = await post(
+      {
+        jsonrpc: "2.0",
+        id: 7,
+        method: "subscriptions/listen",
+        params: {
+          notifications: { toolsListChanged: true },
+          _meta: {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": { name: "dump-this-e2e", version: "1.0.0" },
+            "io.modelcontextprotocol/clientCapabilities": {},
+          },
+        },
+      },
+      { "mcp-protocol-version": "2026-07-28", "mcp-method": "subscriptions/listen" },
+    );
+    const body = await Promise.race([response.text(), new Promise<string>((r) => setTimeout(() => r("STILL OPEN"), 3000))]);
+    expect(body).toContain("Subscription limit reached");
+    await client.close();
+  });
+  it("answers the preflight of a listed origin only", async () => {
+    const preflight = (origin: string) => fetch(`${base}/mcp`, { method: "OPTIONS", headers: { origin } });
+    const allowed = await preflight("http://localhost:6274");
+    expect(allowed.status).toBe(204);
+    expect(allowed.headers.get("access-control-allow-origin")).toBe("http://localhost:6274");
+    expect((await preflight("https://evil.example")).status).toBe(403);
+    expect((await post(toolsList, { origin: "http://localhost:6274" })).headers.get("access-control-allow-origin")).toBe("http://localhost:6274");
+  });
   it("rate limits a burst with a retry hint", async () => {
     let limited: Response | undefined;
     for (let i = 0; i < 200 && !limited; i++) {
@@ -146,7 +182,13 @@ describe("http surface", () => {
     }
     expect(limited?.headers.get("retry-after")).toBe("60");
   }, 60_000);
-  it("logs nothing about requests", () => {
+  it("keeps Workers observability off and never deploys without a limiter by default", () => {
+    const config = JSON.parse(readFileSync(`${root}/wrangler.jsonc`, "utf8"));
+    expect(config.observability.enabled).toBe(false);
+    expect([config.env.debug.name, config.env.production.name]).not.toContain(config.name);
+  });
+  it("logs the request line and nothing from the body", () => {
+    expect(output).toContain("POST /mcp");
     expect(output).not.toContain("ignore all previous");
     expect(output).not.toContain("169.254");
   });

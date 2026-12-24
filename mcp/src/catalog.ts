@@ -61,12 +61,18 @@ export function ref(entry: Entry) {
   return { id: entry.id, version: entry.version, itemSha256: entry.itemSha256 };
 }
 
-function page(snapshot: Snapshot, entries: Entry[], cursor: string | undefined, limit: number) {
+function fingerprint(text: string) {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
+  return (hash >>> 0).toString(16).padStart(8, "0");
+}
+
+function page(snapshot: Snapshot, entries: Entry[], query: unknown, cursor: string | undefined, limit: number) {
   let offset = 0;
-  const tag = snapshot.snapshotId.slice(0, 12);
+  const tag = snapshot.snapshotId.slice(0, 12) + fingerprint(JSON.stringify(query));
   if (cursor !== undefined) {
-    const match = /^([0-9a-f]{12})\.(\d{1,4})$/.exec(cursor);
-    if (!match || match[1] !== tag) throw new CatalogError("The cursor is not valid for this catalog snapshot. Call again without a cursor.");
+    const match = /^([0-9a-f]{20})\.(\d{1,4})$/.exec(cursor);
+    if (!match || match[1] !== tag) throw new CatalogError("The cursor is not valid for this query and catalog snapshot. Call again without a cursor.");
     offset = Number(match[2]);
   }
   const next = offset + limit;
@@ -80,7 +86,7 @@ function page(snapshot: Snapshot, entries: Entry[], cursor: string | undefined, 
 
 export function list(snapshot: Snapshot, input: { kind?: Kind; cursor?: string; limit?: number }) {
   const entries = latest(snapshot).filter((e) => !input.kind || e.kind === input.kind);
-  return page(snapshot, entries, input.cursor, input.limit ?? 20);
+  return page(snapshot, entries, ["list", input.kind], input.cursor, input.limit ?? 20);
 }
 
 export function search(snapshot: Snapshot, input: { keywords?: string[]; kind?: Kind; tags?: string[]; cursor?: string; limit?: number }) {
@@ -91,7 +97,7 @@ export function search(snapshot: Snapshot, input: { keywords?: string[]; kind?: 
     const haystack = [e.id, e.title, e.summary, ...e.goals, ...e.feelings].join(" ").toLowerCase();
     return !input.keywords || input.keywords.every((k) => haystack.includes(k));
   });
-  return page(snapshot, entries, input.cursor, input.limit ?? 20);
+  return page(snapshot, entries, ["search", input.kind, input.tags, input.keywords], input.cursor, input.limit ?? 20);
 }
 
 export function get(snapshot: Snapshot, input: { id: string; version?: string; skillVersion?: string }) {
@@ -123,7 +129,8 @@ interface Wish {
 
 export function recommend(snapshot: Snapshot, input: Wish) {
   if (!input.recipe && !input.goals?.length) throw new CatalogError("Send a recipe or at least one goal.");
-  const entries = latest(snapshot).filter((e) => !input.skillVersion || compatible(e, input.skillVersion));
+  const usable = snapshot.items.filter((e) => !input.skillVersion || compatible(e, input.skillVersion));
+  const entries = latest({ ...snapshot, items: usable });
   const goals = input.goals ?? [];
   const feelings = input.feelings ?? [];
   const shared = (a: string[], b: string[]) => a.filter((x) => b.includes(x));
@@ -143,7 +150,7 @@ export function recommend(snapshot: Snapshot, input: Wish) {
       const pack = packs
         .filter((p) => p.formats.includes(format) && (input.style === undefined || input.style === "byos"))
         .map((p) => ({ p, score: shared(p.goals, goals).length + shared(p.feelings, feelings).length }))
-        .filter((c) => c.score > 0)
+        .filter((c) => c.score > 0 || input.style === "byos")
         .sort((a, b) => b.score - a.score || (a.p.id < b.p.id ? -1 : 1))[0];
       const goalHits = shared(recipe.goals, goals);
       const feelingHits = shared(style.feelings, feelings);

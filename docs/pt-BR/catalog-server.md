@@ -21,11 +21,13 @@ arquivo. Um estilo explícito nunca é trocado por uma recomendação.
 ## Protocolo e limites
 
 Streamable HTTP em `POST /mcp`, com o SDK oficial em TypeScript. Atende a revisão 2026-07-28 e o handshake
-antigo `initialize`, sem sessões. O corpo de um pedido é limitado a 16 KiB. Um pedido com cabeçalho `Origin`
+antigo `initialize`, sem sessões. O corpo de um pedido é limitado a 16 KiB, um lote de mensagens é recusado e nenhum
+stream de assinatura é aberto, então um pedido é uma chamada. Sem o binding de limite de taxa o Worker responde
+503, e o ambiente sem nome tem outro nome de Worker. Um pedido com cabeçalho `Origin`
 fora da lista recebe 403. Fora de `/mcp` existe só o caminho do desafio de domínio da OpenAI, que responde 404
 enquanto não houver token configurado.
 
-O limite de taxa usa o binding de rate limiting da Cloudflare, por endereço do cliente: 120 pedidos por minuto
+O limite de taxa usa o binding de rate limiting da Cloudflare, por endereço do cliente (o prefixo /64 no IPv6): 120 pedidos por minuto
 em debug e 600 em produção. Ele é aproximado e contado por local da Cloudflare. Muitos usuários de um mesmo
 serviço de IA podem compartilhar um endereço, então o valor de produção precisa ser observado.
 
