@@ -19,6 +19,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 root = Path(sys.argv[1]); site = root / "site"
 blob = "https://github.com/grippado/dump-this/blob/main/"
+ALLOWED_EXTERNAL = {"https://grippado.github.io/flux/", "https://grippado.github.io/violeet/", "https://grippado.github.io/dumps/", "https://help.openai.com/en/articles/20001066-skills-in-chatgpt", "https://help.openai.com/pt-br/articles/20001066-skills-in-chatgpt"}
 bad = []
 pages = [site / "index.html", site / "pt-BR/index.html", site / "marketplace/index.html", site / "pt-BR/marketplace/index.html"]
 for page in pages:
@@ -32,6 +33,8 @@ for page in pages:
                 bad.append(f"{page.relative_to(root)} -> {ref}")
         elif ref.startswith("https://grippado.github.io/dump-this/") or ref == "https://github.com/grippado/dump-this":
             continue
+        elif ref in ALLOWED_EXTERNAL or ref.startswith("https://github.com/grippado/dump-this/releases/"):
+            continue
         elif ref.startswith("http"):
             bad.append(f"{page.relative_to(root)} external {ref}")
         else:
@@ -44,7 +47,27 @@ for b in bad:
     print("  " + b)
 sys.exit(1 if bad else 0)
 PY
-check "every link and asset resolves; no third-party URL" "$?"
+check "every link and asset resolves; the only external URLs are the three ecosystem sites, the OpenAI skills help article and this repo's release assets" "$?"
+
+for f in index.html pt-BR/index.html; do
+  page="$root/site/$f"
+  [ "$(grep -o 'href="https://grippado.github.io/\(flux\|violeet\|dumps\)/"' "$page" | sort -u | wc -l | tr -d ' ')" = 3 ]; check "$f: built-with section links Flux, Violeet and Dumps once each" "$?"
+  ! grep -Eiq 'violeet-lab|gripp\.link|localhost|cloudflare|token' "$page"; check "$f: no private page, host or credential is exposed" "$?"
+  grep -q '<a class="btn primary" href="#install">' "$page"; check "$f: hero primary call to action is unchanged" "$?"
+  python3 -I - "$page" <<'PY2'
+import sys
+t = open(sys.argv[1], encoding="utf-8").read()
+sys.exit(0 if t.index('id="built-with"') < t.index("<footer") and t.index('id="install"') < t.index('id="built-with"') else 1)
+PY2
+  check "$f: built-with section sits after install and before the footer" "$?"
+  for a in dump-this.zip SHA256SUMS dump-this-chatgpt.txt; do grep -q "releases/download/v1.4.1/$a\"" "$page"; check "$f: $a points to the v1.4.1 release asset" "$?"; done
+  grep -q '<a class="btn primary" href="https://github.com/grippado/dump-this/releases/download/v1.4.1/dump-this.zip">' "$page"; check "$f: one common skill ZIP button for claude.ai and ChatGPT" "$?"
+  ! grep -Eq '8[.,]185|8[.,]000' "$page" && grep -q 'help.openai.com' "$page"; check "$f: no stale TXT size warning and the OpenAI help article is linked" "$?"
+  ! grep -Eiq 'all plans|todos os planos|every account|toda conta|official catalog is available|catálogo oficial está disponível' "$page"; check "$f: no claim that every plan supports skills or that the official catalog is available" "$?"
+  ! grep -Eiq 'quando houver uma release|once a release exists' "$page"; check "$f: no pre-release placeholder text is left" "$?"
+done
+grep -q 'Alpha, internal use' "$root/site/index.html" && grep -q 'Alpha, uso interno' "$root/site/pt-BR/index.html"; check "Violeet is labeled alpha and internal in both languages" "$?"
+grep -q 'requires none of the three' "$root/site/index.html" && grep -q 'não exige nenhum dos três' "$root/site/pt-BR/index.html"; check "both landings state that dump-this needs none of the three" "$?"
 
 grep -q 'hreflang="pt-BR"' "$root/site/index.html" && grep -q 'hreflang="en"' "$root/site/pt-BR/index.html"; check "language switch present on both landings" "$?"
 grep -q 'aria-current="page"' "$root/site/marketplace/index.html"; check "Marketplace is in the main navigation and marked current" "$?"
@@ -75,7 +98,7 @@ ts[1].dispatchEvent(new KeyboardEvent("keydown",{key:"Home",bubbles:true}));
 out.push("p"+i+"_styles_back="+(!d.getElementById("panel-styles").hidden&&d.getElementById("panel-recipes").hidden));
 out.push("p"+i+"_cards="+d.querySelectorAll("#panel-recipes .card").length);
 out.push("p"+i+"_ctas="+d.querySelectorAll(".ctas .btn").length)}
-out.push("p"+i+"_taps="+[].slice.call(d.querySelectorAll(".btn,.tabs button,nav a")).filter(function(e){return e.getClientRects().length}).every(function(e){return e.getBoundingClientRect().height>=44}));
+out.push("p"+i+"_taps="+[].slice.call(d.querySelectorAll(".btn,.tabs button,nav a,.more,.links a")).filter(function(e){return e.getClientRects().length}).every(function(e){return e.getBoundingClientRect().height>=44}));
 if(++pending===4){var p=document.createElement("pre");p.id="result";p.textContent=out.join(";");document.body.appendChild(p)}};
 document.body.appendChild(f)})});
 </script>'

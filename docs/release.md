@@ -24,6 +24,8 @@ repository runs each step below.
 
 - In the `dumps` repository, a separate pull request moves the `dump-this@dumps` pin from `v1.3.0`
   to the new tag. Until then that marketplace keeps serving the old, identical tree.
+- After the release is published, set `RELEASE_TAG` in `scripts/build-site.py` and run it, so the
+  landing links the new release assets. Do it only after the assets exist.
 - Catalog submissions (Claude directory, OpenAI plugins) are separate steps, each approved on its own.
 - Compatibility with `dump-this@dumps` and the legacy URLs lasts at least 2 releases and 60 days,
   whichever is longer.

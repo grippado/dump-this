@@ -37,8 +37,12 @@ codex plugin add dump-this@dump-this
 
 Atualize com `codex plugin marketplace upgrade dump-this` e depois `codex plugin add dump-this@dump-this`.
 
-**claude.ai e ChatGPT.** O claude.ai recebe a skill como ZIP. O ChatGPT recebe as instruções compactas de
+**claude.ai e ChatGPT.** Os dois recebem o mesmo ZIP da skill, `dump-this.zip`, dos assets da release.
+claude.ai: Settings, Capabilities, Skills. ChatGPT: Plugins, aba Skills, Adicionar, Enviar do computador.
+Se o ChatGPT oferece envio de skill depende do seu plano e do seu workspace, e a OpenAI verifica cada
+envio antes de liberar. Só se o seu ChatGPT não tiver envio de skill, use o texto compacto de
 [`chatgpt/instructions.md`](chatgpt/instructions.md) como instruções de um GPT personalizado ou de um Projeto.
+Os detalhes e a diferença para o `dump-this-openai.zip` estão em [`docs/pt-BR/agent.md`](docs/pt-BR/agent.md).
 
 ## Para onde vai a página
 

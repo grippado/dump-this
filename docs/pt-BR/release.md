@@ -24,6 +24,8 @@ do repositório executa cada passo abaixo.
 
 - No repositório `dumps`, uma pull request separada move o pin do `dump-this@dumps` da `v1.3.0`
   para a tag nova. Até lá esse marketplace continua servindo a árvore antiga, idêntica.
+- Depois que a release estiver publicada, ajuste `RELEASE_TAG` em `scripts/build-site.py` e rode o
+  script, para a landing apontar os assets novos. Só faça isso depois que os assets existirem.
 - As submissões aos catálogos (diretório do Claude, plugins da OpenAI) são passos separados, cada
   um aprovado por conta própria.
 - A compatibilidade com `dump-this@dumps` e com as URLs legadas dura no mínimo 2 releases e 60 dias,

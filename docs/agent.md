@@ -50,15 +50,31 @@ codex plugin add dump-this@dump-this
 Codex keys its cache by the plugin version. To update, run `codex plugin marketplace upgrade dump-this`
 and then `codex plugin add dump-this@dump-this` again.
 
-### claude.ai (Skills)
+### claude.ai and ChatGPT (skill ZIP)
 
-Download the `dump-this.zip` attached to the release you want, open Settings, Capabilities, Skills in
-claude.ai and upload it. claude.ai does not refresh it by itself: upload the new ZIP to update.
+Both take the same file: the `dump-this.zip` attached to the release you want. It holds one `dump-this/`
+folder with `SKILL.md` and its recipes, publishers and style packs.
 
-### ChatGPT (custom GPT or Project)
+- **claude.ai:** Settings, Capabilities, Skills, then upload the ZIP. claude.ai does not refresh it by
+  itself: upload the new ZIP to update.
+- **ChatGPT:** Plugins in the sidebar, the Skills tab, Add, Upload from your computer. According to
+  [OpenAI's help article](https://help.openai.com/en/articles/20001066-skills-in-chatgpt), skills are
+  available to qualified Business, Enterprise, Healthcare and Edu users depending on workspace settings
+  and product availability, and each upload is checked before it is made available. That article does
+  not describe the file format, and it says nothing about updating. To update, upload the new ZIP and
+  remove the old version if both appear. This path was used by the maintainer with `dump-this.zip`; a
+  controlled test of a fresh ZIP on an isolated account is still pending.
 
-ChatGPT does not load skill folders. Paste [`chatgpt/instructions.md`](../chatgpt/instructions.md) as
-the instructions of a custom GPT or of a Project, so every chat in it uses them.
+### ChatGPT text fallback
+
+Only when your ChatGPT has no skill upload. Paste [`chatgpt/instructions.md`](../chatgpt/instructions.md)
+(or the `dump-this-chatgpt.txt` release asset) as the instructions of a custom GPT or of a Project.
+
+### The OpenAI plugin ZIP is not the skill ZIP
+
+`dump-this-openai.zip` is a plugin package (a `plugin.json`, assets and `skills/`) made for a
+third-party catalog submission. It is not the file to upload as a skill, and the official catalog is
+not available for dump-this today.
 
 ### Coming from `dump-this@dumps`
 
