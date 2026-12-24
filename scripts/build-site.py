@@ -12,6 +12,14 @@ SITE = ROOT / "site"
 REPO = "https://github.com/grippado/dump-this"
 BLOB = REPO + "/blob/main/"
 PAGES = "https://grippado.github.io/dump-this/"
+RELEASE_TAG = "v1.4.0"
+RELEASE_PAGE = REPO + "/releases/tag/" + RELEASE_TAG
+ASSET = REPO + "/releases/download/" + RELEASE_TAG + "/"
+ECOSYSTEM = (
+    ("flux", "https://grippado.github.io/flux/"),
+    ("violeet", "https://grippado.github.io/violeet/"),
+    ("dumps", "https://grippado.github.io/dumps/"),
+)
 
 RECIPES = {
     "report": ("An analysis, audit or postmortem with the answer first.", "Uma análise, auditoria ou postmortem com a resposta primeiro."),
@@ -53,7 +61,14 @@ T = {
         "sample_cta": "Open the sample",
         "i_h": "Install it where you work", "i_p": "One skill, one install per client. Nothing runs on a server and nothing needs an account beyond the harness you already use.",
         "i_cc": "Claude Code", "i_cx": "Codex",
-        "i_cai": "claude.ai", "i_cai_p": "Upload the skill ZIP from the release assets once a release exists.",
+        "i_cai": "claude.ai", "i_cai_p": "Download the skill ZIP from the v1.4.0 release and upload it in the Skills settings of claude.ai.",
+        "i_zip": "Download dump-this.zip", "i_sums": "SHA256SUMS", "i_txt": "Download dump-this-chatgpt.txt", "i_rel": "Release v1.4.0 notes",
+        "b_kicker": "The ecosystem", "b_h": "Built with, published with", "b_p": "dump-this came out of this toolchain. It stands on its own: it installs and works without any of the three.",
+        "b_tag_flux": "Built with", "b_tag_violeet": "Alpha, internal use", "b_tag_dumps": "Optional publisher",
+        "b_flux_h": "Flux", "b_flux_p": "The workflow used to develop Dumps and dump-this, from the idea to implementation and review.", "b_flux_cta": "Explore Flux",
+        "b_violeet_h": "Violeet", "b_violeet_p": "The environment used to follow and orchestrate the agents. Alpha, in internal use, with no open installable version yet.", "b_violeet_cta": "See Violeet",
+        "b_dumps_h": "Dumps", "b_dumps_p": "The self-hosted publisher that gave origin to this skill. Optional: dump-this publishes only where you choose.", "b_dumps_cta": "See Dumps",
+        "b_note": "dump-this is independent and requires none of the three.",
         "i_gpt": "ChatGPT", "i_gpt_p": "Paste the compact instructions as a custom GPT or Project instruction.",
         "i_note": "Already on dump-this@dumps? It keeps working and updates through that marketplace. Do not keep both enabled.",
         "p_h": "You choose where it goes", "p_p": "The skill always makes portable HTML and asks before it publishes. Deliver it as a Claude Artifact, ChatGPT Sites, or just the file. A self-hosted Dumps server is an optional publisher, never a requirement.",
@@ -91,7 +106,14 @@ T = {
         "sample_cta": "Abrir o exemplo",
         "i_h": "Instale onde você trabalha", "i_p": "Uma skill, uma instalação por cliente. Nada roda em servidor e nada exige conta além do cliente que você já usa.",
         "i_cc": "Claude Code", "i_cx": "Codex",
-        "i_cai": "claude.ai", "i_cai_p": "Envie o ZIP da skill dos assets da release quando houver uma release.",
+        "i_cai": "claude.ai", "i_cai_p": "Baixe o ZIP da skill da release v1.4.0 e envie nas configurações de Skills do claude.ai.",
+        "i_zip": "Baixar dump-this.zip", "i_sums": "SHA256SUMS", "i_txt": "Baixar dump-this-chatgpt.txt", "i_rel": "Notas da release v1.4.0",
+        "b_kicker": "O ecossistema", "b_h": "Feito com, publicado com", "b_p": "O dump-this nasceu dessa cadeia de ferramentas. Ele é independente: instala e funciona sem nenhuma das três.",
+        "b_tag_flux": "Feito com", "b_tag_violeet": "Alpha, uso interno", "b_tag_dumps": "Publicador opcional",
+        "b_flux_h": "Flux", "b_flux_p": "O fluxo de trabalho usado para desenvolver o Dumps e o dump-this, da ideia à implementação e à revisão.", "b_flux_cta": "Conhecer o Flux",
+        "b_violeet_h": "Violeet", "b_violeet_p": "O ambiente usado para acompanhar e orquestrar os agentes. Alpha, em uso interno, ainda sem versão aberta instalável.", "b_violeet_cta": "Ver o Violeet",
+        "b_dumps_h": "Dumps", "b_dumps_p": "O publicador self-hosted que deu origem à skill. Opcional: o dump-this só publica onde você escolher.", "b_dumps_cta": "Ver o Dumps",
+        "b_note": "O dump-this é independente e não exige nenhum dos três.",
         "i_gpt": "ChatGPT", "i_gpt_p": "Cole as instruções compactas como GPT personalizado ou instrução de Projeto.",
         "i_note": "Já usa dump-this@dumps? Continua funcionando e atualiza por aquele marketplace. Não deixe os dois habilitados.",
         "p_h": "Você escolhe para onde vai", "p_p": "A skill sempre gera HTML portátil e pergunta antes de publicar. Entregue como Claude Artifact, ChatGPT Sites ou só o arquivo. Um servidor Dumps próprio é um publicador opcional, nunca requisito.",
@@ -191,9 +213,13 @@ def landing(key):
     out += f'<section class="wrap" id="install"><h2>{esc(t["i_h"])}</h2><p class="sub">{esc(t["i_p"])}</p><div class="cols">'
     out += f'<div class="col"><h3>{esc(t["i_cc"])}</h3>{code("claude plugin marketplace add grippado/dump-this")}{code("claude plugin install dump-this@dump-this")}</div>'
     out += f'<div class="col"><h3>{esc(t["i_cx"])}</h3>{code("codex plugin marketplace add grippado/dump-this")}{code("codex plugin add dump-this@dump-this")}</div>'
-    out += f'<div class="col"><h3>{esc(t["i_cai"])}</h3><p>{esc(t["i_cai_p"])}</p><h3>{esc(t["i_gpt"])}</h3><p>{esc(t["i_gpt_p"])}</p></div></div>'
+    out += f'<div class="col"><h3>{esc(t["i_cai"])}</h3><p>{esc(t["i_cai_p"])}</p><ul class="links"><li><a href="{ASSET}dump-this.zip">{esc(t["i_zip"])}</a></li><li><a href="{ASSET}SHA256SUMS">{esc(t["i_sums"])}</a></li></ul><h3>{esc(t["i_gpt"])}</h3><p>{esc(t["i_gpt_p"])}</p><ul class="links"><li><a href="{ASSET}dump-this-chatgpt.txt">{esc(t["i_txt"])}</a></li><li><a href="{RELEASE_PAGE}">{esc(t["i_rel"])}</a></li></ul></div></div>'
     out += f'<p class="note">{esc(t["i_note"])}</p></section>\n'
-    out += f'<section class="wrap band"><div><h2>{esc(t["p_h"])}</h2><p>{esc(t["p_p"])}</p></div></section>\n</main>\n'
+    out += f'<section class="wrap band"><div><h2>{esc(t["p_h"])}</h2><p>{esc(t["p_p"])}</p></div></section>\n'
+    out += f'<section class="wrap built" id="built-with"><p class="kicker">{esc(t["b_kicker"])}</p><h2>{esc(t["b_h"])}</h2><p class="sub">{esc(t["b_p"])}</p><ul class="cards">'
+    for name, href in ECOSYSTEM:
+        out += tab_card(t[f"b_{name}_h"], t[f"b_{name}_p"], href, t[f"b_{name}_cta"], tag=t[f"b_tag_{name}"])
+    out += f'</ul><p class="note">{esc(t["b_note"])}</p></section>\n</main>\n'
     out += foot(t)
     return out
 
