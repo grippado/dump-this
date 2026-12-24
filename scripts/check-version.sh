@@ -17,6 +17,7 @@ grep -qF "<span class=\"mono\">v$v</span>" site/skill/index.html || miss "site/s
 
 [[ "$(jq -r '.version // empty' .claude-plugin/plugin.json)" == "$v" ]] || miss ".claude-plugin/plugin.json version difere de $v"
 [[ "$(jq -r '.plugins[0].version // empty' .claude-plugin/marketplace.json)" == "$v" ]] || miss ".claude-plugin/marketplace.json plugins[0].version difere de $v"
+[[ "$(jq -r '.version // empty' community/dump-this/.claude-plugin/plugin.json)" == "$v" ]] || miss "community/dump-this/.claude-plugin/plugin.json version difere de $v"
 [[ -z "$(jq -r '.plugins[0].version // empty' .agents/plugins/marketplace.json)" ]] || miss ".agents/plugins/marketplace.json não deve fixar version (o Codex lê plugin.json)"
 
 for m in .claude-plugin/marketplace.json .agents/plugins/marketplace.json; do
