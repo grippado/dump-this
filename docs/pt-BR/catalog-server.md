@@ -14,6 +14,14 @@ Um servidor [MCP](https://modelcontextprotocol.io) somente leitura para o [catá
 | `get_catalog_item` | id, versão, versão da skill | arquivos com SHA-256, autoria, licença, compatibilidade, proveniência |
 | `recommend_combinations` | receita ou objetivos, até 2 sensações, estilo, versão da skill | referências de receita, estilo e pack com os motivos |
 
+Os itens do catálogo são servidos exatamente como estão no snapshot. Quando `SOURCE_COMMIT` é um SHA de commit
+completo em minúsculas, toda resposta bem-sucedida traz também `deployment.commit` ao lado de `snapshotId`. Ele
+informa qual código foi publicado, não faz parte de nenhum item e nenhum checksum o cobre.
+
+Para conferir um item, pegue `item` de `get_catalog_item`, remova `itemSha256`, serialize o resto em JSON com as
+chaves ordenadas, sem espaços e mantendo os caracteres fora do ASCII, e calcule o SHA-256 dos bytes em UTF-8.
+`list_catalog` e `search_catalog` omitem `files`, então as entradas deles não podem ser conferidas sozinhas.
+
 As quatro declaram `readOnlyHint: true`, `destructiveHint: false` e `openWorldHint: false`. As entradas são
 fechadas: ids, etiquetas fixas e palavras-chave curtas em minúsculas. Não há campo de texto livre, URL ou
 arquivo. Um estilo explícito nunca é trocado por uma recomendação.
