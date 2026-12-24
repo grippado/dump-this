@@ -99,6 +99,30 @@ sed -i.bak 's/does not collect data/collects some data/' "$WORK/r/docs/privacy.m
 expect_fail "privacidade que perde a declaração falha" "perdeu a declaração" "${POLICY[@]}"
 
 fresh
+printf '\nThe author does not receive a copy.\n' >> "$WORK/r/docs/privacy.md"
+expect_fail "privacidade EN com afirmação absoluta de cópia falha" "afirmação absoluta" "${POLICY[@]}"
+
+fresh
+printf '\nO autor não recebe cópia.\n' >> "$WORK/r/docs/pt-BR/privacy.md"
+expect_fail "privacidade PT com afirmação absoluta de cópia falha" "afirmação absoluta" "${POLICY[@]}"
+
+fresh
+sed -i.bak 's/the maintainer/the author/g' "$WORK/r/docs/privacy.md" && rm "$WORK/r/docs/privacy.md.bak"
+expect_fail "privacidade EN sem o mantenedor como operador falha" "falta a precisão sobre destino e operador" "${POLICY[@]}"
+
+fresh
+sed -i.bak 's/o mantenedor/o autor/g; s/mantenedor/autor/g' "$WORK/r/docs/pt-BR/privacy.md" && rm "$WORK/r/docs/pt-BR/privacy.md.bak"
+expect_fail "privacidade PT sem o mantenedor como operador falha" "falta a precisão sobre destino e operador" "${POLICY[@]}"
+
+fresh
+sed -i.bak 's/sends nothing to any external service/may send pages to external services/' "$WORK/r/docs/privacy.md" && rm "$WORK/r/docs/privacy.md.bak"
+expect_fail "privacidade sem a declaração do Community falha" "sends nothing to any external service" "${POLICY[@]}"
+
+fresh
+sed -i.bak 's/when the host is Claude/always/' "$WORK/r/docs/privacy.md" && rm "$WORK/r/docs/privacy.md.bak"
+expect_fail "privacidade sem Artifact restrito ao host Claude falha" "when the host is Claude" "${POLICY[@]}"
+
+fresh
 printf 'import urllib.request\n' >> "$WORK/r/skills/dump-this/mixxed-feel/sample.py"
 expect_fail "helper Python que importa rede falha" "importa módulo de rede" "${POLICY[@]}"
 

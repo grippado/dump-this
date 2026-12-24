@@ -72,6 +72,27 @@ def main() -> int:
     privacy = ROOT / "docs" / "privacy.md"
     if privacy.is_file() and "does not collect data" not in privacy.read_text(encoding="utf-8"):
         errors.append("docs/privacy.md: perdeu a declaração de que o dump-this não coleta dados")
+    operator_rules = {
+        "docs/privacy.md": (
+            ("explicitly choose", "operator of that destination", "maintainer", "ambiguous request", "sends nothing to any external service", "when the host is Claude", "when the host is ChatGPT"),
+            ("does not receive a copy", "that you operate", "receives none of"),
+        ),
+        "docs/pt-BR/privacy.md": (
+            ("de forma explícita", "operador desse destino", "mantenedor", "pedido ambíguo", "não envia nada a nenhum serviço externo", "quando o host é o Claude", "quando o host é o ChatGPT"),
+            ("não recebe cópia", "que você opera", "não recebe seus"),
+        ),
+    }
+    for rel, (required, forbidden) in operator_rules.items():
+        page = ROOT / rel
+        if not page.is_file():
+            continue
+        text = page.read_text(encoding="utf-8")
+        for needle in required:
+            if needle not in text:
+                errors.append(f"{rel}: falta a precisão sobre destino e operador: {needle}")
+        for needle in forbidden:
+            if needle in text:
+                errors.append(f"{rel}: afirmação absoluta que não vale quando o operador do destino é o mantenedor: {needle}")
     for helper in sorted((ROOT / "skills" / "dump-this").rglob("*.py")):
         mods = set()
         for node in ast.walk(ast.parse(helper.read_text(encoding="utf-8"))):

@@ -12,14 +12,15 @@ Nothing yet.
 ### Added
 
 - `docs/privacy.md`, `docs/terms.md` and `docs/support.md`, each with a pt-BR pair. Privacy says what the skill
-  reads and writes, that it collects nothing and has no author server, analytics or telemetry, how the full
-  plugin and the Community build differ, and that publishing is optional and handled by the service you pick.
+  reads and writes, that by default it sends no copy to the author and has no analytics or telemetry, how the
+  full plugin and the Community build differ, and that publishing is optional: when you explicitly choose a
+  destination, its operator (you, a third party or the maintainer) receives and processes the page.
   Terms are the MIT License with no added restriction. Support is GitHub Issues, best effort, no personal email.
 - `catalog.json`, the single source for the documentation, support, privacy and terms links and the default
   prompts. The Community manifest gets `documentationUrl`, `supportUrl`, `privacyPolicyUrl` and
   `termsOfServiceUrl` from it. The OpenAI package gets `supportURL`, `privacyPolicyURL`, `termsOfServiceURL`
   and up to three `defaultPrompt` entries in `extensions["com.openai"].interface`.
-- `scripts/check-policies.py` and `tests/policy-gate.sh` (21 cases, 19 of them negative). They check that every
+- `scripts/check-policies.py` and `tests/policy-gate.sh` (27 cases, 25 of them negative). They check that every
   link is https under `blob/main` of this repository and resolves to a file with its pt-BR pair, the prompt
   limits, that the pages carry no email or machine path, that the terms add no restriction, and that the
   Python helpers import no network module. `dist-gate` and `check-community` compare the ZIP and the Community

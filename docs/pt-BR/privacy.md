@@ -6,7 +6,7 @@ Esta página descreve o que o dump-this faz com dados. Vale para a skill dump-th
 
 ## Resumo
 
-O dump-this não coleta dados. O autor não opera servidor, sistema de contas, analytics nem telemetria para ele, e não recebe seus pedidos, arquivos, páginas nem dados de uso por meio dele.
+O dump-this não coleta dados. Por padrão, a skill não envia ao autor cópia dos seus pedidos, arquivos ou páginas, e não tem sistema de contas, analytics nem telemetria. Uma página só sai do seu assistente quando você escolhe um destino de forma explícita. Aí o operador desse destino a recebe e a processa, e esse operador pode ser você, um terceiro ou o mantenedor deste projeto.
 
 ## O que é o dump-this
 
@@ -19,12 +19,12 @@ O dump-this é uma skill: instruções em Markdown e JSON que o seu assistente d
 
 ## Plugin completo e versão Community
 
-- **Plugin completo:** também pode usar um publicador self-hosted que você opera (a linha de comando ou o conector do `dumps`), uma etapa local de preparo de imagens e os helpers do Mixxed Feel acima. Uma página gerada pode carregar uma biblioteca de um CDN público, fixada numa versão exata, só quando a página precisar de uma. Quando alguém abre essa página, o navegador dessa pessoa faz uma requisição ao CDN. A receita prefere nenhuma biblioteca.
-- **Versão Community:** só Markdown e JSON, sem scripts. Ela instrui o assistente a não usar biblioteca externa e oferece o Claude Artifact, o ChatGPT Sites ou o arquivo HTML simples como destinos.
+- **Plugin completo:** também pode entregar a um publicador que você escolher, como um servidor Dumps pela linha de comando ou pelo conector do `dumps` (o servidor pode ser seu, de um terceiro ou um que o mantenedor opera), e tem uma etapa local de preparo de imagens e os helpers do Mixxed Feel acima. Uma página gerada pode carregar uma biblioteca de um CDN público, fixada numa versão exata, só quando a página precisar de uma. Quando alguém abre essa página, o navegador dessa pessoa faz uma requisição ao CDN. A receita prefere nenhuma biblioteca.
+- **Versão Community:** só Markdown e JSON, sem scripts. Ela instrui o assistente a não usar biblioteca externa. A própria skill Community não envia nada a nenhum serviço externo. Ela oferece apenas o arquivo HTML simples, o Claude Artifact quando o host é o Claude e o ChatGPT Sites quando o host é o ChatGPT ou o Codex. O Artifact e o Site são nativos desses hosts: o próprio host os cria na sua conta, pelos termos dele, e só se você escolher esse destino.
 
 ## Publicar é opcional
 
-A skill pergunta onde publicar e não publica diante de um pedido ambíguo. O arquivo HTML é sempre uma opção. Se você escolher um destino, a página vai para esse serviço e é guardada e tratada pelos termos e pela política de privacidade dele. O autor não recebe cópia.
+A skill pergunta onde publicar e não publica diante de um pedido ambíguo, inclusive um que só diga para compartilhar. O arquivo HTML é sempre uma opção. Quando você escolhe um destino de forma explícita, a página vai para esse destino, e quem o opera recebe e processa o HTML pelos termos, pela política de privacidade e pelos controles de acesso daquele serviço. Se você escolher uma instância que o mantenedor opera, o mantenedor recebe a página como operador desse destino, não por meio do dump-this. O dump-this não acrescenta cópia extra, rastreador nem segundo destino.
 
 ## Seu assistente e outros serviços
 
