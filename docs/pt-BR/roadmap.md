@@ -83,7 +83,7 @@ A âncora aprovada da landing para este trabalho, exibida só como roadmap: "O e
 
 ### Status
 
-Não iniciado. Separado da migração e da v1.4.0.
+Na skill, em `main`, ainda não lançado. Dezessete especialistas (8 de receita, 6 de estilo, e Director, Composer e Critic) saem de uma fonte, `tools/specialists.json`, em dois formatos: `skills/dump-this/specialists/` dentro da skill, então os dois ZIPs os levam, e `agents/` como subagentes do Claude Code só com leitura, chamados `dump-this:<id>`. `recipes/specialists.md` define três rotas: por padrão a skill lê os guias de receita e de estilo inline, sem subagente; a rota de especialistas os roda como subagentes quando a pessoa pede especialistas pelo nome; a rota criativa (Mixxed Feel, overlay, sensações nomeadas, direção criativa) acrescenta o sampler, o Director, o Composer e o Critic, com fallback inline onde o harness não tem subagentes. O validador e o schema do ArtDirection v1 vão na skill. Não feito: agentes personalizados nativos do Codex (o Codex recebe os arquivos portáteis e inicia um subagente a partir deles), uma demo renderizada com três prompts, e um teste do laço do Critic num cliente real.
 
 ## Bring Your Own Style / DS
 

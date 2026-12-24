@@ -22,7 +22,7 @@ doubt between two levels, pick the bolder one.
 
 Beyond the four levels, the user can ask for Mixxed Feel: a page shaped by the feelings they name
 instead of a level, or a variation of the texture, effects, motion and rhythm of a style they already
-chose. Read `mixxed-feel.md` only then. A named level or style is never varied without that request.
+chose. Read `mixxed-feel.md` and `specialists.md` then. A named level or style on its own is never varied.
 
 ## Optional style packs
 
