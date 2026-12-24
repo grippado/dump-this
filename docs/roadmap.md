@@ -53,7 +53,7 @@ Let the user ask for a feeling instead of a style level, and let the agent turn 
 
 ### Status
 
-Not started.
+In the skill on `main`, not released yet. `recipes/mixxed-feel.md` takes one or two feelings, the content type, an intensity and an automatic or expressed choice, and runs the seeded sampler beside the skill (`mixxed-feel/sample.py` with `mixxed-feel/library.json`). The same seed and inputs give the same choices. An explicit style is never varied unless the user asks for an overlay, and an overlay only varies texture, effects, motion and rhythm. It is not in the ChatGPT instructions text, which has no room under its 8,000 character limit. The Director, Composer and Critic agents, the 8 recipe and 6 style specialists and the comparison gallery are still prototypes outside the skill (`prototypes/mixxed-feel`). The ArtDirection v1 contract (`spec/art-direction/v1`) and the sampler are covered by tests. Bring Your Own Style / DS is not started.
 
 ## Creative direction specialists
 
@@ -83,7 +83,7 @@ The approved landing anchor for this work, shown only as roadmap: "Remix the fee
 
 ### Status
 
-Not started. Separate from the migration and from v1.4.0.
+In the skill on `main`, not released yet. Seventeen specialists (8 recipe, 6 style, and the Director, Composer and Critic) come from one source, `tools/specialists.json`, in two formats: `skills/dump-this/specialists/` inside the skill, so both ZIPs carry them, and `agents/` as read-only Claude Code subagents named `dump-this:<id>`. `recipes/specialists.md` sets three routes: by default the skill reads the recipe and style guides inline with no subagent; the specialists route runs them as subagents when the user asks for specialists by name; the creative route (Mixxed Feel, overlay, named feelings, creative direction) adds the sampler, Director, Composer and Critic, with an inline fallback where the harness has no subagents. The ArtDirection v1 validator and schema ship in the skill. A static demo with the same fictional content in three interpretations (Classic and two Mixxed Feel directions, with their prompts) is in `prototypes/mixxed-feel/demo/`. Not done: native Codex custom agents (Codex gets the portable files and starts a subagent from them), a Critic loop test against a real client.
 
 ## Bring Your Own Style / DS
 

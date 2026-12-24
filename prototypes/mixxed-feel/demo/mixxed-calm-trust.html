@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lanterna changelog</title>
+<meta name="description" content="What changed in each version of the Lanterna app, from the first public beta to v2.3.">
+<style>
+:root{--bg:#fff;--ink:#14233f;--muted:#46546f;--teal:#0b6e6b;--line:#d9dee8;--glow:#0f8f89}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1626;--ink:#e8edf7;--muted:#b3bfd5;--teal:#5fd0c8;--line:#2a3650;--glow:#5fd0c8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:break-word}
+.page{max-width:62rem;margin:0 auto;padding:3rem 1.25rem}
+h1,h2,h3{font-family:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif;font-weight:300;line-height:1.2;margin:0}
+h1{font-size:2.75rem;margin-bottom:.75rem}
+header p{margin:0 0 3rem;color:var(--muted)}
+h2{font-size:2rem}
+h3{font-size:1.3rem;color:var(--muted)}
+section{position:relative;display:grid;grid-template-columns:12rem minmax(0,1fr);column-gap:4rem;padding:0 0 4rem 4rem;scroll-margin-top:1rem}
+section::before{content:"";position:absolute;left:1.25rem;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--teal)}
+section:last-of-type::before{bottom:auto;height:1.2rem}
+.lamp{position:absolute;left:0;top:0;width:2.5rem;height:2.5rem}
+.lamp circle{fill:var(--glow)}
+.gutter a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--teal);text-underline-offset:.3em;text-decoration-thickness:1px}
+a:focus-visible{outline:3px solid var(--teal);outline-offset:4px}
+.kinds{margin:.25rem 0 0;color:var(--muted);font-size:1rem}
+.body{max-width:65ch;padding-top:.5rem}
+.body>p{margin:0 0 1.5rem}
+.group{margin-bottom:1.5rem}
+.group:last-child{margin-bottom:0}
+ul{margin:.35rem 0 0;padding:0;list-style:none}
+li{padding:.4rem 0;border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);padding-top:1.5rem;color:var(--muted);font-size:1rem}
+@media (max-width:44rem){section{grid-template-columns:minmax(0,1fr);padding-left:3.25rem}.body{padding-top:1rem}}
+@media print{:root{--bg:#fff;--ink:#000;--muted:#333;--teal:#075451;--line:#bbb;--glow:#075451}.page{padding:0}.group,h2,h3{break-inside:avoid;break-after:avoid}.lamp,section::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="page">
+<header><h1>Lanterna changelog</h1><p>Newest release first.</p></header>
+<main>
+<section id="v2-3" aria-labelledby="h-23">
+<svg class="lamp" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="20" opacity=".18"/><circle cx="20" cy="20" r="14" opacity=".35"/><circle cx="20" cy="20" r="8"/></svg>
+<div class="gutter">
+<h2 id="h-23"><a href="#v2-3">v2.3</a></h2>
+<p class="kinds">Added, Fixed</p>
+</div>
+<div class="body">
+<p>This version adds dark mode for the reader and fixes a crash with empty notebooks.</p>
+<div class="group"><h3>Added</h3><ul><li>Dark mode for the reader.</li></ul></div>
+<div class="group"><h3>Fixed</h3><ul><li>Fixed a crash when opening empty notebooks.</li></ul></div>
+</div>
+</section>
+<section id="v2-2" aria-labelledby="h-22">
+<svg class="lamp" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="15" opacity=".18"/><circle cx="20" cy="20" r="10" opacity=".25"/><circle cx="20" cy="20" r="6" opacity=".8"/></svg>
+<div class="gutter">
+<h2 id="h-22"><a href="#v2-2">v2.2</a></h2>
+<p class="kinds">Added, Changed</p>
+</div>
+<div class="body">
+<div class="group"><h3>Added</h3><ul><li>Offline search.</li></ul></div>
+<div class="group"><h3>Changed</h3><ul><li>Faster sync on slow networks.</li></ul></div>
+</div>
+</section>
+<section id="v2-1" aria-labelledby="h-21">
+<svg class="lamp" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="9" opacity=".18"/><circle cx="20" cy="20" r="5" opacity=".55"/></svg>
+<div class="gutter">
+<h2 id="h-21"><a href="#v2-1">v2.1</a></h2>
+<p class="kinds">Added</p>
+</div>
+<div class="body">
+<div class="group"><h3>Added</h3><ul><li>First public beta.</li></ul></div>
+</div>
+</section>
+</main>
+<footer>Mixxed Feel: calm and trust, intensity 2, seed trig-3, concept a lantern turned up one notch per release. System serif and sans.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "seed-library-bold-playful",
+  "seed": "bd-1177",
+  "input": {
+    "intent": "Show the spring seed inventory so a gardener can find a packet fast",
+    "audience": "Home gardeners planning the spring sowing",
+    "emotions": {
+      "primary": "playful",
+      "secondary": "energy"
+    },
+    "intensity": 4,
+    "recipe": "dashboard",
+    "style": "bold"
+  },
+  "invariants": {
+    "content": [
+      "Keep all 8 packets and their counts",
+      "Keep the family filter and the search"
+    ],
+    "brand": [
+      "No logo or brand claim is invented"
+    ],
+    "legibility": [
+      "Body text stays at 16px or larger",
+      "Line length stays under 75 characters"
+    ],
+    "accessibility": [
+      "Visible focus on every control",
+      "Filter state is announced to assistive technology"
+    ]
+  },
+  "freedom": [
+    {
+      "axis": "font-pairing",
+      "range": [
+        "grotesque and mono",
+        "condensed and sans"
+      ]
+    },
+    {
+      "axis": "color-roles",
+      "range": [
+        "orange on black",
+        "magenta on ink",
+        "lime on charcoal"
+      ]
+    },
+    {
+      "axis": "effects",
+      "range": [
+        "hard shadow",
+        "none"
+      ]
+    }
+  ],
+  "concept": {
+    "statement": "A seed catalogue shouted like a market stall: big numbers, loud families, quick scanning.",
+    "signatureElement": "Each family is a huge stacked word that doubles as its filter button",
+    "derivedFrom": "content"
+  },
+  "sections": [
+    {
+      "id": "hero",
+      "direction": "A stacked headline that spells the season, tilted by 2 degrees at most."
+    },
+    {
+      "id": "filters",
+      "direction": "The family words themselves are the filters, filling the row."
+    },
+    {
+      "id": "list",
+      "direction": "Dense two-line rows, seed counts in oversized figures."
+    }
+  ],
+  "roles": {
+    "color": "Hot orange on near-black with a cream text color; the accent flips per family.",
+    "type": "A heavy grotesque for headings, a mono for counts.",
+    "rhythm": "Tight and rhythmic, alternating row weights.",
+    "grid": "Two columns above 720px, one below, hard edges.",
+    "interaction": "Family words are buttons with a visible 3px outline on focus.",
+    "motion": "A short slide-in for rows, disabled under reduced motion."
+  },
+  "constraints": {
+    "minContrastRatio": 4.5,
+    "reducedMotion": "respect",
+    "keyboard": "required",
+    "minViewportPx": 360,
+    "minTouchPx": 44,
+    "criticBudget": 2
+  }
+}

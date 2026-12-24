@@ -5,8 +5,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-Nothing yet. The ArtDirection contract and the seeded Mixxed Feel sampler are prototypes outside the
-skill, in an open draft pull request, and are not part of 1.4.1.
+### Added
+
+- Mixxed Feel in the skill: `recipes/mixxed-feel.md`, a seeded sampler (`mixxed-feel/sample.py`) and its
+  library. Desired feelings, content type, intensity and an automatic or expressed choice give a reproducible
+  set of design choices within fixed limits for contrast, keyboard, 360px and reduced motion. An explicit
+  style is never varied unless the user asks for an overlay.
+- Not in the ChatGPT instructions text, which has no room under its 8,000 character limit.
+
+- Specialists shipped with the skill: 8 recipe, 6 style, and a Director, Composer and Critic for Mixxed Feel.
+  Portable files in `skills/dump-this/specialists/` (both ZIPs carry them) and read-only Claude Code agents in
+  `agents/`, from one source. `recipes/specialists.md` sets three routes: by default the skill reads the recipe and style guides inline
+  with no subagent; the specialists route runs them as subagents when asked for by name; the creative route
+  (Mixxed Feel, overlay, named feelings, creative direction) adds the sampler, Director, Composer and Critic,
+  with an inline fallback where the harness has no subagents. The ArtDirection v1 validator and schema ship in the
+  skill. Specialists cannot start agents, run commands, fetch the web or publish.
 
 ## [1.4.1] - 2026-12-24
 
