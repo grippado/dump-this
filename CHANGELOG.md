@@ -5,7 +5,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-Targets 1.4.0. No release date is set.
+### Added
+
+- Mixxed Feel in the skill: `recipes/mixxed-feel.md`, a seeded sampler (`mixxed-feel/sample.py`) and its
+  library. Desired feelings, content type, intensity and an automatic or expressed choice give a reproducible
+  set of design choices within fixed limits for contrast, keyboard, 360px and reduced motion. An explicit
+  style is never varied unless the user asks for an overlay.
+- Not in the ChatGPT instructions text, which has no room under its 8,000 character limit.
+
+The ArtDirection contract, the Director, Composer and Critic agents and the specialists stay prototypes
+outside the skill.
+
+## [1.4.0] - 2026-12-24
+
+First release of the standalone repository. The skill tree is the one of 1.3.0 plus the neutral
+publisher adapters; the baseline `v1.3.0` is identical to the one in `grippado/dumps`.
 
 ### Added
 
@@ -19,6 +33,8 @@ Targets 1.4.0. No release date is set.
 - ChatGPT instructions in `chatgpt/instructions.md`.
 - Landing page and GitHub Pages site, in English and pt-BR.
 - Contributor guides for style packs and recipes, and the post-release roadmap.
+- Marketplace page with the current styles and recipes, and a fictional sample page.
+- `scripts/release-check.sh` and a manual release guide in `docs/release.md`.
 
 ### Compatibility
 
@@ -26,3 +42,8 @@ Targets 1.4.0. No release date is set.
 - Legacy URLs and distribution routes are kept.
 - Compatibility is kept for at least 2 releases and 60 days, whichever is longer.
 - New installs should use `dump-this@dump-this`. Do not keep both enabled.
+
+### Not included
+
+- Mixxed Feel, Bring Your Own Style and the creative direction specialists are roadmap items.
+- Image preservation (LAB-523) is a later improvement, ported separately after this release.
