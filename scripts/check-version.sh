@@ -15,7 +15,9 @@ grep -qxF "  version: \"$v\"" skills/dump-this/SKILL.md || miss "SKILL.md metada
 grep -qF "<span>Version $v</span>" site/skill/index.html || miss "site/skill/index.html sem '<span>Version $v</span>'"
 grep -qF "<span class=\"mono\">v$v</span>" site/skill/index.html || miss "site/skill/index.html sem 'v$v' no bloco claude.ai"
 
-[[ -z "$(jq -r '.version // empty' .claude-plugin/plugin.json)" ]] || miss ".claude-plugin/plugin.json não deve fixar version (a versão do Claude Code é o commit)"
+[[ "$(jq -r '.version // empty' .claude-plugin/plugin.json)" == "$v" ]] || miss ".claude-plugin/plugin.json version difere de $v"
+[[ "$(jq -r '.plugins[0].version // empty' .claude-plugin/marketplace.json)" == "$v" ]] || miss ".claude-plugin/marketplace.json plugins[0].version difere de $v"
+[[ -z "$(jq -r '.plugins[0].version // empty' .agents/plugins/marketplace.json)" ]] || miss ".agents/plugins/marketplace.json não deve fixar version (o Codex lê plugin.json)"
 
 for m in .claude-plugin/marketplace.json .agents/plugins/marketplace.json; do
   n="$(jq -r '.plugins[].name' "$m" | sort -u | tr '\n' ' ')"

@@ -57,6 +57,7 @@ pin_field() {
   fi
 }
 file_hash_at() { git -C "$REPO" show "$1:$2" | shasum -a 256 | cut -d' ' -f1; }
+manifest_version_at() { git -C "$REPO" show "$1:.claude-plugin/plugin.json" | jq -r '.version // empty'; }
 file_hash() { shasum -a 256 "$1" | cut -d' ' -f1; }
 
 snapshot_real() {
@@ -123,13 +124,14 @@ run_claude() {
   check "installPath existe" test -n "$path" -a -d "$path"
   check "commit instalado == $FROM" test "$(jq -r --arg id "$id" '.plugins[$id][0].gitCommitSha // empty' "$inst")" = "$(sha_of "$FROM")"
   check "SKILL.md == $FROM" test "$(file_hash "$path/skills/dump-this/SKILL.md")" = "$(file_hash_at "$FROM" skills/dump-this/SKILL.md)"
-  check "/dump-this: manifest sem version fixa" test -z "$(jq -r '.version // empty' "$path/.claude-plugin/plugin.json")"
+  check "manifest instalado: version == manifest de $FROM" test "$(jq -r '.version // empty' "$path/.claude-plugin/plugin.json")" = "$(manifest_version_at "$FROM")"
   repin "$mk" claude "$TO" "$MARKET"
   check "marketplace update" "${c[@]}" plugin marketplace update "$MARKET" >/dev/null 2>&1
   check "plugin update" "${c[@]}" plugin update "$id" --scope user >/dev/null 2>&1
   path="$(jq -r --arg id "$id" '.plugins[$id][0].installPath' "$inst")"
   check "commit instalado == $TO" test "$(jq -r --arg id "$id" '.plugins[$id][0].gitCommitSha' "$inst")" = "$(sha_of "$TO")"
   check "SKILL.md == $TO" test "$(file_hash "$path/skills/dump-this/SKILL.md")" = "$(file_hash_at "$TO" skills/dump-this/SKILL.md)"
+  check "manifest instalado: version == manifest de $TO" test "$(jq -r '.version // empty' "$path/.claude-plugin/plugin.json")" = "$(manifest_version_at "$TO")"
   repin "$mk" claude "$FROM" "$MARKET"
   check "rollback marketplace update" "${c[@]}" plugin marketplace update "$MARKET" >/dev/null 2>&1
   check "rollback plugin update" "${c[@]}" plugin update "$id" --scope user >/dev/null 2>&1

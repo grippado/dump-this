@@ -5,7 +5,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-Nothing yet.
+### Fixed
+
+- The Claude manifests now carry the SemVer. `.claude-plugin/plugin.json` and `plugins[0].version` in
+  `.claude-plugin/marketplace.json` both say the same version as `plugin.json` and the skill, so claude.ai shows
+  the real version instead of `v1`. `scripts/check-version.sh` requires all five places to agree, and
+  `tests/version-gate.sh` fails on a divergent or missing version in either Claude manifest, and on a version
+  pinned in the Codex marketplace.
+
+### Compatibility
+
+- No change to the plugin id, the marketplaces or the legacy URLs. Tags up to `v1.5.0` are unchanged.
+- Claude Code now updates this plugin by version instead of by commit, so a change that reaches users needs a bump.
 
 ## [1.5.0] - 2026-12-24
 
