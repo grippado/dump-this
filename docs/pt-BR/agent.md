@@ -50,15 +50,31 @@ codex plugin add dump-this@dump-this
 O Codex guarda o cache pela versão do plugin. Para atualizar, rode `codex plugin marketplace upgrade dump-this`
 e depois `codex plugin add dump-this@dump-this` de novo.
 
-### claude.ai (Skills)
+### claude.ai e ChatGPT (ZIP da skill)
 
-Baixe o `dump-this.zip` anexado ao release que você quer, abra Settings, Capabilities, Skills no claude.ai
-e envie o arquivo. O claude.ai não se atualiza sozinho: envie o ZIP novo para atualizar.
+Os dois recebem o mesmo arquivo: o `dump-this.zip` anexado ao release que você quer. Ele traz uma pasta
+`dump-this/` com `SKILL.md` e suas receitas, publicadores e style packs.
 
-### ChatGPT (GPT personalizado ou Projeto)
+- **claude.ai:** Settings, Capabilities, Skills e envie o ZIP. O claude.ai não se atualiza sozinho: envie
+  o ZIP novo para atualizar.
+- **ChatGPT:** Plugins na barra lateral, aba Skills, Adicionar, Enviar do computador. Segundo o
+  [artigo de ajuda da OpenAI](https://help.openai.com/pt-br/articles/20001066-skills-in-chatgpt), as
+  skills estão disponíveis para usuários qualificados dos planos Business, Enterprise, Healthcare e Edu,
+  conforme as configurações do workspace e a disponibilidade do produto, e cada envio é verificado antes
+  de ser liberado. O artigo não descreve o formato do arquivo nem fala de atualização. Para atualizar,
+  envie o ZIP novo e remova a versão antiga se as duas aparecerem. O mantenedor usou esse caminho com o
+  `dump-this.zip`; um teste controlado de um ZIP novo numa conta isolada continua pendente.
 
-O ChatGPT não carrega pastas de skill. Cole [`chatgpt/instructions.md`](../../chatgpt/instructions.md) como
-instruções de um GPT personalizado ou de um Projeto, para que todo chat dentro dele as use.
+### Texto do ChatGPT como alternativa
+
+Só quando o seu ChatGPT não tem envio de skill. Cole [`chatgpt/instructions.md`](../../chatgpt/instructions.md)
+(ou o asset `dump-this-chatgpt.txt` do release) como instruções de um GPT personalizado ou de um Projeto.
+
+### O ZIP de plugin da OpenAI não é o ZIP da skill
+
+O `dump-this-openai.zip` é um pacote de plugin (um `plugin.json`, assets e `skills/`) feito para envio a um
+catálogo de terceiros. Não é o arquivo para enviar como skill, e o catálogo oficial não está disponível
+para o dump-this hoje.
 
 ### Vindo de `dump-this@dumps`
 
