@@ -10,6 +10,8 @@ All notable changes to this project are documented here. The format follows
 - Creative Marketplace catalog under `marketplace/`: a versioned manifest of the shipped recipes, style
   directions and style packs, two new maintainer packs (`ledger` and `signal`), and a generated snapshot with
   SHA-256 per file. Published versions are immutable. It is not part of any ZIP or plugin build.
+- A read-only MCP server for the catalog in `mcp/`, for Cloudflare Workers: `list_catalog`, `search_catalog`,
+  `get_catalog_item` and `recommend_combinations`. Source and tests only; nothing is deployed.
 
 ## [1.6.1] - 2026-12-24
 

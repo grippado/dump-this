@@ -1,11 +1,12 @@
 # Security
 
-`dump-this` generates HTML and instructions for an AI agent. It runs no server and sends nothing by
-itself. It has no analytics and asks for no credentials.
+`dump-this` generates HTML and instructions for an AI agent. The skill runs no server and sends nothing by
+itself. It has no analytics and asks for no credentials. The repository also holds the source of an optional,
+read-only catalog server in `mcp/`, which is not deployed. See [`docs/catalog-server.md`](docs/catalog-server.md).
 
 Report a vulnerability privately through GitHub's "Report a vulnerability" in the Security tab of this
 repository, with the files involved and how to reproduce it. Do not open a public issue for it.
 
 In scope: instructions in the skill that could make an agent leak private content, publish to an
-unintended destination, or follow text hidden in a style pack; the style pack validator; the install
-manifests.
+unintended destination, or follow text hidden in a style pack; the style pack validator; the catalog builder, its snapshot and the
+catalog server; the install manifests.
