@@ -158,7 +158,8 @@ export function recommend(snapshot: Snapshot, input: Wish) {
         input.recipe ? `recipe ${input.recipe} was requested` : `recipe serves ${goalHits.join(", ")}`,
         input.style ? `style ${input.style} was requested and stays as chosen` : feelingHits.length ? `style carries ${feelingHits.join(", ")}` : "bold is the skill default when no style or feeling is named",
       ];
-      if (pack) reasons.push(`pack supports ${format} and matches the request`);
+      if (pack) reasons.push(pack.score > 0 ? `pack supports ${format} and matches the request` : `pack supports ${format}`);
+      else if (input.style === "byos") reasons.push(`no catalog pack supports ${format}`);
       if (input.style && input.style !== "mixxed-feel" && feelings.length) {
         reasons.push("feelings on top of a chosen style only vary texture, effects, motion and rhythm, and only when the user asks for an overlay");
       }

@@ -57,7 +57,10 @@ describe("list and search", () => {
     expect(() => search(base, { kind: "pack", cursor: nextCursor })).toThrow("not valid");
   });
   it("offers a pack for byos even without a feeling", () => {
-    expect(recommend(base, { recipe: "report", style: "byos" }).combinations[0].pack?.id).toBeDefined();
+    const [first] = recommend(base, { recipe: "report", style: "byos" }).combinations;
+    expect(first.pack?.id).toBeDefined();
+    expect(first.reasons).toContain("pack supports report");
+    expect(recommend(base, { recipe: "story", style: "byos" }).combinations[0].reasons).toContain("no catalog pack supports story");
   });
   it("refuses a cursor from another snapshot", () => {
     expect(() => list(base, { cursor: "000000000000.5" })).toThrow("not valid");

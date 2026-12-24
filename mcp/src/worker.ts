@@ -48,7 +48,12 @@ async function readBody(request: Request): Promise<string | null> {
 
 async function serve(request: Request, env: Env): Promise<Response> {
   if (request.method === "POST") {
-    const body = await readBody(request);
+    let body: string | null;
+    try {
+      body = await readBody(request);
+    } catch {
+      return plain(400, "request body could not be read");
+    }
     if (body === null) return plain(413, "request body too large");
     if (body.trimStart().startsWith("[")) return plain(400, "batch requests are not supported");
     request = new Request(request.url, { method: "POST", headers: request.headers, body });
