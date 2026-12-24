@@ -73,6 +73,8 @@ jobs:
         run: bash tests/community-gate.sh
       - name: policy gate tests
         run: bash tests/policy-gate.sh
+      - name: OpenAI edition gate tests
+        run: bash tests/openai-edition-gate.sh
       - uses: pnpm/action-setup@v4
         with:
           package_json_file: mcp/package.json

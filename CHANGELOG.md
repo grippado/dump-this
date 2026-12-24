@@ -12,6 +12,8 @@ All notable changes to this project are documented here. The format follows
   SHA-256 per file. Published versions are immutable. It is not part of any ZIP or plugin build.
 - A read-only MCP server for the catalog in `mcp/`, for Cloudflare Workers: `list_catalog`, `search_catalog`,
   `get_catalog_item` and `recommend_combinations`. Source and tests only; nothing is deployed.
+- `scripts/build-openai-edition.py`: a separate OpenAI build of the plugin with the optional catalog connection,
+  a fallback to the bundled files and review test cases. The other packages are unchanged.
 
 ## [1.6.1] - 2026-12-24
 

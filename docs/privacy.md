@@ -2,11 +2,12 @@
 
 [Português](pt-BR/privacy.md) | Last updated: 2026-12-24
 
-This page describes what dump-this does with data. It covers the dump-this skill and its two builds, the full plugin and the Community build. It does not cover the AI assistant or the services you use around it.
+This page describes what dump-this does with data. It covers the dump-this skill, its two builds (the full plugin and the Community build) and the optional catalog server of the OpenAI edition. It does not cover the AI assistant or the services you use around it.
 
 ## Summary
 
-dump-this does not collect data. By default the skill sends no copy of your requests, files or pages to the author, and it has no account system, analytics or telemetry. A page leaves your assistant only when you explicitly choose a destination. Then the operator of that destination receives and processes it, and that operator can be you, a third party or the maintainer of this project.
+dump-this does not collect data. The only calls it can make on your behalf, in the OpenAI edition, are described under
+[Optional catalog server](#optional-catalog-server-openai-edition). By default the skill sends no copy of your requests, files or pages to the author, and it has no account system, analytics or telemetry. A page leaves your assistant only when you explicitly choose a destination. Then the operator of that destination receives and processes it, and that operator can be you, a third party or the maintainer of this project.
 
 ## What dump-this is
 
@@ -25,6 +26,18 @@ dump-this is a skill: Markdown and JSON instructions that your AI assistant read
 ## Publishing is optional
 
 The skill asks where to publish and does not publish on an ambiguous request, including one that only says to share. The HTML file is always an option. When you explicitly choose a destination, the page goes to that destination, and whoever operates it receives and processes the HTML under that service's own terms, privacy policy and access controls. If you choose an instance the maintainer operates, the maintainer receives the page as the operator of that destination, not through dump-this. dump-this adds no extra copy, tracker or second destination.
+
+## Optional catalog server (OpenAI edition)
+
+The OpenAI edition of the plugin can add a read-only catalog server of recipes and styles. It is not deployed yet and no published build includes it. This section describes the server in [`mcp/`](catalog-server.md) as written.
+
+- **What is sent:** the assistant calls the server when you ask to browse or search the catalog, choose an item from it, ask which combination fits, name
+  feelings for a page or ask for Mixxed Feel or a creative direction. A request with only a named style does not
+  call it. The call carries item ids, versions, the skill version, fixed tags, goals and feelings, and short design keywords. The skill instructs it never to send your conversation, files, content or anything about you. The server rejects other fields, but it cannot control what your assistant chooses to put in a keyword.
+- **Purpose:** to return the public items you asked for and to limit abuse.
+- **What the server keeps:** its code writes no request log, keeps no database, has no accounts or cookies and calls no other service.
+- **Who else processes data:** the server would run on Cloudflare, which processes network metadata such as the client address, keeps security and aggregate usage records under its own terms, and counts requests by address for one minute to limit them. Retention of Cloudflare records follows Cloudflare's policy, not this project. When the call comes from a hosted assistant, the address is usually that service's, not yours.
+- **Your control:** the catalog is optional. Turn the connection off or use the plain ZIP and the skill works with the files it carries.
 
 ## Your assistant and other services
 
