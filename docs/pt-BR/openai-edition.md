@@ -58,7 +58,9 @@ Cada um exige aprovação explícita.
 4. Acrescentar a rota de produção, publicar `dump-this-mcp.gripp.link` com `SOURCE_COMMIT` no commit publicado
    e mergear a atualização das páginas de privacidade, segurança e servidor, que hoje dizem que nada foi publicado.
 5. Verificar o publicador e o domínio no portal. O token do domínio vai na variável `OPENAI_CHALLENGE_TOKEN`.
-6. Subir a versão, lançar, gerar com `--submission` e submeter.
+6. Subir a versão, lançar e gerar com `--submission`, que exige o endereço de produção e o link da demo.
+7. Instalar exatamente esse pacote e confirmar que as quatro ferramentas aparecem. Se não aparecerem, parar e não submeter.
+8. Submeter.
 
 ## Risco em aberto no portal
 
@@ -69,8 +71,9 @@ rascunho só com skills com este nome. Se tiver, a versão com MCP pode precisar
 
 O guia de submissão coloca `auth` dentro de cada entrada de servidor, em `extensions["com.openai"]`. O schema
 público do `mcp.json` não permite essa chave, e o Codex CLI 0.180.0 ignorou o servidor inteiro quando o plugin
-instalado a tinha. Por isso o bloco só é escrito com `--submission`. No gate 3, instale o pacote de submissão e
-confirme que as quatro ferramentas aparecem; se não aparecerem, pergunte no portal se o bloco pode ficar fora.
+instalado a tinha. Por isso o bloco só é escrito com `--submission`. O gate 3 testa o pacote sem o bloco e por
+isso não prova nada sobre ele; o gate 7 prova. Se as ferramentas não aparecerem ali, pergunte no portal se o bloco
+pode ficar fora.
 
 ## Roteiro da demo
 
@@ -85,6 +88,7 @@ confirme que as quatro ferramentas aparecem; se não aparecerem, pergunte no por
 
 - [ ] O servidor responde por HTTPS com certificado válido no hostname de produção.
 - [ ] `tools/list` mostra quatro ferramentas, cada uma com `readOnlyHint`, `destructiveHint` false e `openWorldHint` false.
+- [ ] O pacote gerado com `--submission`, instalado, lista as quatro ferramentas.
 - [ ] Os cinco casos positivos e os três negativos passam no ChatGPT e no Codex.
 - [ ] A gravação da demo abre para um revisor sem conta nossa.
 - [ ] Os links de privacidade, termos e suporte abrem e batem com o que o servidor faz.

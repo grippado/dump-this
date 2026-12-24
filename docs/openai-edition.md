@@ -58,7 +58,9 @@ Each needs an explicit approval.
 4. Add the production route, deploy `dump-this-mcp.gripp.link` with `SOURCE_COMMIT` set to the deployed commit
    and merge the update of the privacy, security and server pages, which today say nothing is deployed.
 5. Verify the publisher and the domain in the portal. The domain token goes in the `OPENAI_CHALLENGE_TOKEN` variable.
-6. Bump the version, release, build with `--submission` and submit.
+6. Bump the version, release and build with `--submission`, which needs the production address and the demo link.
+7. Install that exact package and confirm the four tools are listed. If they are not, stop and do not submit.
+8. Submit.
 
 ## Open risk in the portal
 
@@ -69,8 +71,8 @@ skills-only draft with this name. If it does, the MCP version may need a new plu
 
 The submission guide puts `auth` inside each server entry under `extensions["com.openai"]`. The public schema of
 `mcp.json` does not allow that key, and Codex CLI 0.180.0 ignored the whole server when the installed plugin had
-it. So the block is written only with `--submission`. At gate 3, install the submission package and confirm the
-four tools are listed; if they are not, ask the portal whether the block can be left out.
+it. So the block is written only with `--submission`. Gate 3 tests the package without it, so it proves nothing
+about that block; gate 7 does. If the tools are not listed there, ask the portal whether the block can be left out.
 
 ## Demo script
 
@@ -86,6 +88,7 @@ four tools are listed; if they are not, ask the portal whether the block can be 
 - [ ] Server answers over HTTPS with a valid certificate on the production hostname.
 - [ ] `tools/list` shows four tools, each with `readOnlyHint`, `destructiveHint` false and `openWorldHint` false.
 - [ ] Five positive and three negative cases pass in ChatGPT and Codex.
+- [ ] The package built with `--submission`, installed, lists the four tools.
 - [ ] Demo recording is reachable by a reviewer without an account of ours.
 - [ ] Privacy, terms and support links open and match what the server does.
 - [ ] Listing text claims no community, numbers or popularity that do not exist.
