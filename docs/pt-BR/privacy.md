@@ -2,7 +2,7 @@
 
 [English](../privacy.md) | Última atualização: 2026-12-24
 
-Esta página descreve o que o dump-this faz com dados. Vale para a skill dump-this e suas duas versões, o plugin completo e a versão Community. Não vale para o assistente de IA nem para os serviços que você usa ao redor dele.
+Esta página descreve o que o dump-this faz com dados. Vale para a skill dump-this, suas duas versões (o plugin completo e a versão Community) e o servidor de catálogo opcional da edição OpenAI. Não vale para o assistente de IA nem para os serviços que você usa ao redor dele.
 
 ## Resumo
 
@@ -25,6 +25,16 @@ O dump-this é uma skill: instruções em Markdown e JSON que o seu assistente d
 ## Publicar é opcional
 
 A skill pergunta onde publicar e não publica diante de um pedido ambíguo, inclusive um que só diga para compartilhar. O arquivo HTML é sempre uma opção. Quando você escolhe um destino de forma explícita, a página vai para esse destino, e quem o opera recebe e processa o HTML pelos termos, pela política de privacidade e pelos controles de acesso daquele serviço. Se você escolher uma instância que o mantenedor opera, o mantenedor recebe a página como operador desse destino, não por meio do dump-this. O dump-this não acrescenta cópia extra, rastreador nem segundo destino.
+
+## Servidor de catálogo opcional (edição OpenAI)
+
+A edição OpenAI do plugin pode acrescentar um servidor de catálogo de receitas e estilos, somente leitura. Ele ainda não foi publicado e nenhuma versão distribuída o inclui. Esta seção descreve o servidor em [`mcp/`](catalog-server.md) como está escrito.
+
+- **O que é enviado:** só quando você pede para navegar, buscar ou escolher no catálogo, o assistente chama o servidor com ids de itens, versões, a versão da skill, etiquetas, objetivos e sensações fixos e palavras-chave curtas de design. A skill instrui a nunca enviar a sua conversa, arquivos, conteúdo ou qualquer coisa sobre você. O servidor recusa outros campos, mas não controla o que o assistente decide colocar numa palavra-chave.
+- **Finalidade:** devolver os itens públicos que você pediu e limitar abuso.
+- **O que o servidor guarda:** o código não grava log de pedidos, não tem banco, não tem contas nem cookies e não chama outro serviço.
+- **Quem mais processa dados:** o servidor rodaria na Cloudflare, que processa metadados de rede como o endereço do cliente, mantém registros de segurança e de uso agregado pelos termos dela e conta pedidos por endereço durante um minuto para limitá-los. A retenção dos registros da Cloudflare segue a política dela, não a deste projeto. Quando a chamada vem de um assistente hospedado, o endereço costuma ser o daquele serviço, não o seu.
+- **Seu controle:** o catálogo é opcional. Desligue a conexão ou use o ZIP comum e a skill funciona com os arquivos que carrega.
 
 ## Seu assistente e outros serviços
 

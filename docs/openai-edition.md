@@ -1,0 +1,80 @@
+# OpenAI edition
+
+[Português](pt-BR/openai-edition.md)
+
+A separate build of the plugin: the same skill plus an optional connection to the [catalog server](catalog-server.md).
+The plain ZIPs, the Claude plugin and the Community build do not change. Nothing here is deployed or submitted.
+
+## What the edition adds
+
+- `mcp.json` with one Streamable HTTP server and no authentication.
+- `skills/dump-this/recipes/catalog.md`, and one short section in `SKILL.md` that points to it.
+- Review test cases and release notes in `plugin.json`, from `openai/review.json`.
+
+## Build
+
+For local testing, against `pnpm dev` in `mcp/`:
+
+```bash
+python3 -I scripts/build-openai-edition.py --mcp-url http://127.0.0.1:8787/mcp --local
+```
+
+```bash
+bash tests/openai-edition-gate.sh
+```
+
+For submission, only after the production server exists and the demo is recorded. `DEMO_URL` is a placeholder:
+
+```bash
+python3 -I scripts/build-openai-edition.py --mcp-url https://dump-this-mcp.gripp.link/mcp --demo-url DEMO_URL --submission
+```
+
+The result is `dist-openai/dump-this-openai-catalog.zip`. `--submission` refuses local and example addresses.
+
+## Checked locally
+
+With Codex CLI and a local server, using a throwaway project and ignoring the user configuration:
+
+| Case | Result |
+|---|---|
+| page with the catalog | called `recommend_combinations` and then `get_catalog_item` for the recipe, the style and the pack; the colophon names ids, versions, author, license and snapshot |
+| server not running | said the live catalog was not available, used the bundled files, wrote that in the colophon and named no catalog id |
+
+Not checked: ChatGPT, a remote server, the OpenAI portal, and the other review cases in a client.
+
+## Gates, in order
+
+Each needs an explicit approval.
+
+1. Review and merge the catalog, then the server, then this edition.
+2. Create the DNS record and deploy the debug Worker at `dump-this-mcp-debug.gripp.link`, with its route added to `mcp/wrangler.jsonc`.
+3. Test from ChatGPT and Codex against the debug server and record the demo.
+4. Deploy production at `dump-this-mcp.gripp.link` with `SOURCE_COMMIT` set to the deployed commit.
+5. Verify the publisher and the domain in the portal. The domain token goes in the `OPENAI_CHALLENGE_TOKEN` variable.
+6. Bump the version, release, build with `--submission` and submit.
+
+## Open risk in the portal
+
+The portal currently refuses skills-only submissions. OpenAI's documentation also says that adding an MCP server
+to an existing skills-only plugin is not supported. Before gate 5, check whether the account already has a
+skills-only draft with this name. If it does, the MCP version may need a new plugin entry.
+
+## Demo script
+
+1. Show the plugin installed and the connection listed with four tools.
+2. Run the first positive case: list the style packs. No page is created.
+3. Run the recommendation case and read the reasons.
+4. Run the page case and show the colophon with ids, versions and license.
+5. Run the second negative case and show that the remote address is not followed.
+6. Turn the server off, ask for a page again and show the fallback notice.
+
+## Review checklist
+
+- [ ] Server answers over HTTPS with a valid certificate on the production hostname.
+- [ ] `tools/list` shows four tools, each with `readOnlyHint`, `destructiveHint` false and `openWorldHint` false.
+- [ ] Five positive and three negative cases pass in ChatGPT and Codex.
+- [ ] Demo recording is reachable by a reviewer without an account of ours.
+- [ ] Privacy, terms and support links open and match what the server does.
+- [ ] Listing text claims no community, numbers or popularity that do not exist.
+- [ ] Domain challenge returns the token as plain text.
+- [ ] Dashboard attestations and country targeting reviewed by the publisher.

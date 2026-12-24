@@ -1,0 +1,80 @@
+# Edição OpenAI
+
+[English](../openai-edition.md)
+
+Uma versão separada do plugin: a mesma skill mais uma conexão opcional com o [servidor do catálogo](catalog-server.md).
+Os ZIPs comuns, o plugin do Claude e a versão Community não mudam. Nada aqui foi publicado nem submetido.
+
+## O que a edição acrescenta
+
+- `mcp.json` com um servidor Streamable HTTP e sem autenticação.
+- `skills/dump-this/recipes/catalog.md` e uma seção curta no `SKILL.md` que aponta para ele.
+- Casos de teste de revisão e notas da versão no `plugin.json`, vindos de `openai/review.json`.
+
+## Gerar
+
+Para teste local, contra o `pnpm dev` em `mcp/`:
+
+```bash
+python3 -I scripts/build-openai-edition.py --mcp-url http://127.0.0.1:8787/mcp --local
+```
+
+```bash
+bash tests/openai-edition-gate.sh
+```
+
+Para submissão, só depois que o servidor de produção existir e a demo estiver gravada. `DEMO_URL` é um marcador:
+
+```bash
+python3 -I scripts/build-openai-edition.py --mcp-url https://dump-this-mcp.gripp.link/mcp --demo-url DEMO_URL --submission
+```
+
+O resultado é `dist-openai/dump-this-openai-catalog.zip`. `--submission` recusa endereços locais e de exemplo.
+
+## Conferido localmente
+
+Com o Codex CLI e um servidor local, num projeto descartável e ignorando a configuração do usuário:
+
+| Caso | Resultado |
+|---|---|
+| página com o catálogo | chamou `recommend_combinations` e depois `get_catalog_item` para a receita, o estilo e o pack; o colofão traz ids, versões, autoria, licença e snapshot |
+| servidor desligado | disse que o catálogo ao vivo não estava disponível, usou os arquivos da skill, registrou isso no colofão e não citou id de catálogo |
+
+Não conferido: ChatGPT, servidor remoto, o portal da OpenAI e os demais casos de revisão num cliente.
+
+## Gates, em ordem
+
+Cada um exige aprovação explícita.
+
+1. Revisar e mergear o catálogo, depois o servidor, depois esta edição.
+2. Criar o registro DNS e publicar o Worker de debug em `dump-this-mcp-debug.gripp.link`, com a rota acrescentada em `mcp/wrangler.jsonc`.
+3. Testar no ChatGPT e no Codex contra o servidor de debug e gravar a demo.
+4. Publicar a produção em `dump-this-mcp.gripp.link` com `SOURCE_COMMIT` no commit publicado.
+5. Verificar o publicador e o domínio no portal. O token do domínio vai na variável `OPENAI_CHALLENGE_TOKEN`.
+6. Subir a versão, lançar, gerar com `--submission` e submeter.
+
+## Risco em aberto no portal
+
+O portal hoje recusa submissões só com skills. A documentação da OpenAI também diz que acrescentar um servidor
+MCP a um plugin só com skills já existente não é suportado. Antes do gate 5, confira se a conta já tem um
+rascunho só com skills com este nome. Se tiver, a versão com MCP pode precisar de uma entrada nova.
+
+## Roteiro da demo
+
+1. Mostrar o plugin instalado e a conexão listada com quatro ferramentas.
+2. Rodar o primeiro caso positivo: listar os style packs. Nenhuma página é criada.
+3. Rodar o caso de recomendação e ler os motivos.
+4. Rodar o caso da página e mostrar o colofão com ids, versões e licença.
+5. Rodar o segundo caso negativo e mostrar que o endereço remoto não é seguido.
+6. Desligar o servidor, pedir uma página de novo e mostrar o aviso de fallback.
+
+## Checklist de revisão
+
+- [ ] O servidor responde por HTTPS com certificado válido no hostname de produção.
+- [ ] `tools/list` mostra quatro ferramentas, cada uma com `readOnlyHint`, `destructiveHint` false e `openWorldHint` false.
+- [ ] Os cinco casos positivos e os três negativos passam no ChatGPT e no Codex.
+- [ ] A gravação da demo abre para um revisor sem conta nossa.
+- [ ] Os links de privacidade, termos e suporte abrem e batem com o que o servidor faz.
+- [ ] O texto da listagem não afirma comunidade, números ou popularidade que não existem.
+- [ ] O desafio de domínio devolve o token como texto puro.
+- [ ] Atestações do painel e países revisados por quem publica.
