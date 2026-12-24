@@ -14,6 +14,14 @@ source code with tests. It is not deployed, and no public address exists yet.
 | `get_catalog_item` | id, version, skill version | files with SHA-256, author, license, compatibility, provenance |
 | `recommend_combinations` | recipe or goals, up to 2 feelings, style, skill version | recipe, style and pack references with reasons |
 
+Catalog items are served exactly as stored in the snapshot. When `SOURCE_COMMIT` is a full lowercase commit SHA,
+every successful answer also carries `deployment.commit` beside `snapshotId`. It says which source was deployed,
+it is not part of any item and no checksum covers it.
+
+To check an item, take `item` from `get_catalog_item`, remove `itemSha256`, serialize the rest as JSON with sorted
+keys, no spaces and non-ASCII characters left as they are, and take the SHA-256 of the UTF-8 bytes. `list_catalog`
+and `search_catalog` leave `files` out, so their entries cannot be checked alone.
+
 All four declare `readOnlyHint: true`, `destructiveHint: false` and `openWorldHint: false`. Inputs are closed:
 ids, fixed tags and short lowercase keywords. There is no free text, URL or file field. An explicit style is
 never replaced by a recommendation.

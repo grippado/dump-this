@@ -12,6 +12,8 @@ const id = z.string().max(63).regex(/^(recipe|style|pack)-[a-z0-9]+(-[a-z0-9]+)*
 const cursor = z.string().max(32).describe("nextCursor from the previous page");
 const limit = z.number().int().min(1).max(20);
 const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
+const COMMIT = /^[0-9a-f]{40}$/;
+const deployment = z.object({ commit: z.string().regex(COMMIT) }).optional();
 
 const summary = z.object({
   id: z.string(),
@@ -25,26 +27,28 @@ const summary = z.object({
   goals: z.array(z.string()),
   feelings: z.array(z.string()),
   formats: z.array(z.string()),
-  provenance: z.object({ repository: z.string(), curation: z.string(), commit: z.string().optional() }),
+  provenance: z.object({ repository: z.string(), curation: z.string() }),
   itemSha256: sha256,
 });
-const pageShape = z.object({ snapshotId: sha256, total: z.number().int(), items: z.array(summary), nextCursor: z.string().optional() });
+const pageShape = z.object({ snapshotId: sha256, total: z.number().int(), items: z.array(summary), nextCursor: z.string().optional(), deployment });
 const itemShape = z.object({
   snapshotId: sha256,
+  deployment,
   availableVersions: z.array(z.string()),
   item: summary.extend({ files: z.array(z.object({ path: z.string(), mediaType: z.string(), sha256, text: z.string() })) }),
 });
 const reference = z.object({ id: z.string(), version: z.string(), itemSha256: sha256 });
 const combinationsShape = z.object({
   snapshotId: sha256,
+  deployment,
   combinations: z.array(z.object({ recipe: reference, style: reference, pack: reference.optional(), score: z.number(), reasons: z.array(z.string()) })),
 });
 
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
-function answer<T extends object>(run: () => T) {
+function answer<T extends object>(run: () => T, commit: string) {
   try {
-    const structuredContent = run() as Record<string, unknown>;
+    const structuredContent: Record<string, unknown> = { ...run(), ...(COMMIT.test(commit) ? { deployment: { commit } } : {}) };
     return { content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }], structuredContent };
   } catch (error) {
     if (!(error instanceof CatalogError)) throw error;
@@ -53,9 +57,6 @@ function answer<T extends object>(run: () => T) {
 }
 
 export function createServer(snapshot: Snapshot, commit = ""): McpServer {
-  const data: Snapshot = /^[0-9a-f]{40}$/.test(commit)
-    ? { ...snapshot, items: snapshot.items.map((e) => ({ ...e, provenance: { ...e.provenance, commit } })) }
-    : snapshot;
   const server = new McpServer({ name: "dump-this", version: SERVER_VERSION }, { instructions: INSTRUCTIONS });
 
   server.registerTool(
@@ -67,7 +68,7 @@ export function createServer(snapshot: Snapshot, commit = ""): McpServer {
       outputSchema: pageShape,
       annotations,
     },
-    async (input) => answer(() => list(data, input)),
+    async (input) => answer(() => list(snapshot, input), commit),
   );
 
   server.registerTool(
@@ -85,7 +86,7 @@ export function createServer(snapshot: Snapshot, commit = ""): McpServer {
       outputSchema: pageShape,
       annotations,
     },
-    async (input) => answer(() => search(data, input)),
+    async (input) => answer(() => search(snapshot, input), commit),
   );
 
   server.registerTool(
@@ -97,7 +98,7 @@ export function createServer(snapshot: Snapshot, commit = ""): McpServer {
       outputSchema: itemShape,
       annotations,
     },
-    async (input) => answer(() => get(data, input)),
+    async (input) => answer(() => get(snapshot, input), commit),
   );
 
   server.registerTool(
@@ -116,7 +117,7 @@ export function createServer(snapshot: Snapshot, commit = ""): McpServer {
       outputSchema: combinationsShape,
       annotations,
     },
-    async (input) => answer(() => recommend(data, input)),
+    async (input) => answer(() => recommend(snapshot, input), commit),
   );
 
   return server;

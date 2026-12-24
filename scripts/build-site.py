@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import hashlib
 import html
 import json
 import posixpath
@@ -12,9 +13,11 @@ SITE = ROOT / "site"
 REPO = "https://github.com/grippado/dump-this"
 BLOB = REPO + "/blob/main/"
 PAGES = "https://grippado.github.io/dump-this/"
-RELEASE_TAG = "v1.6.0"
+RELEASE_TAG = "v1.6.1"
+LISTING = "https://claude.ai/customize/plugins/id/f0a64b73-5445-4731-afc2-24e4c5cdb0f8%40anthropic-plugin-directory?via=directory"
 RELEASE_PAGE = REPO + "/releases/tag/" + RELEASE_TAG
 ASSET = REPO + "/releases/download/" + RELEASE_TAG + "/"
+SHARE = ("https://support.claude.com/en/articles/9547008-discover-publish-customize-and-share-artifacts", "https://help.openai.com/en/articles/20001338-managing-chatgpt-sites-for-your-workspace")
 HELP = {"en": "https://help.openai.com/en/articles/20001066-skills-in-chatgpt", "pt": "https://help.openai.com/pt-br/articles/20001066-skills-in-chatgpt"}
 DEMO_CONTENT = ("Content (fictional, invented): changelog of an app called Lanterna. v2.3: dark mode for the reader, fixed a crash when opening empty notebooks. "
                 "v2.2: offline search, faster sync on slow networks. v2.1: first public beta.")
@@ -49,8 +52,8 @@ DIAL = [
 
 GALLERY = [
     ("landing", ("Landing, bold", "Landing, ousado"), ("A product page with a point of view.", "Uma página de produto com ponto de vista.")),
-    ("comparison", ("Comparison, refined", "Comparação, refinado"), ("The verdict first, the evidence after.", "O veredito primeiro, a evidência depois.")),
-    ("doc", ("Doc, classic", "Doc, clássico"), ("Reference material that reads calmly.", "Material de referência que se lê com calma.")),
+    ("comparison", ("Comparison, bold", "Comparação, ousado"), ("The verdict first, the evidence after.", "O veredito primeiro, a evidência depois.")),
+    ("doc", ("Doc, refined", "Doc, refinado"), ("Reference material that reads calmly.", "Material de referência que se lê com calma.")),
     ("changelog", ("Changelog, refined", "Changelog, refinado"), ("Release notes you would actually read.", "Notas de versão que alguém realmente leria.")),
 ]
 
@@ -64,16 +67,16 @@ T = {
         "h1": "Pages people screenshot and forward.",
         "lede": "dump-this turns a request, a file or a conversation into one self-contained HTML page, made the way a specialist would make it: an analyst's report, an editor's story, a coach's slides. Not the same pasteurized UI every generator hands you.",
         "cta1": "Install it", "cta2": "Browse the marketplace",
-        "g_h": "Same skill, contrasting directions", "g_p": "Fictional pages, one per specialist and style level. Each opens offline.",
+        "g_h": "Same skill, contrasting directions", "g_p": "Pages made by the skill, each by a different specialist, with its style level on the card.",
         "sample_h": "A portable, interactive export", "sample_p": "This page has a live filter, keyboard support and no dependency on any server. Open it from disk, on a phone, offline.",
         "sample_cta": "Open the sample",
         "i_h": "Install it where you work", "i_p": "One skill, one install per client. Nothing runs on a server and nothing needs an account beyond the harness you already use.",
         "i_cc": "Claude Code", "i_cx": "Codex",
-        "i_cai": "claude.ai", "i_cai_p": "One ZIP, the same for both. It is the v1.6.0 release asset.",
+        "i_cai": "claude.ai", "i_cai_p": "One ZIP, the same for both. It is the v1.6.1 release asset.",
         "i_zbtn": "Download skill ZIP", "i_zip2": "claude.ai: Settings, Capabilities, Skills, then upload the ZIP.",
         "i_gpt_steps": "ChatGPT: Plugins, the Skills tab, Add, Upload from your computer. Skills depend on your plan and workspace, and OpenAI checks each upload before it is available.", "i_help": "OpenAI help article",
         "i_fb_h": "Only if your ChatGPT has no skill upload", "i_fb_p": "Paste the instructions text as a custom GPT or Project instruction.",
-        "i_sums": "SHA256SUMS", "i_txt": "Download dump-this-chatgpt.txt", "i_rel": "Release v1.6.0 notes",
+        "i_sums": "SHA256SUMS", "i_txt": "Download dump-this-chatgpt.txt", "i_rel": "Release v1.6.1 notes",
         "b_kicker": "The ecosystem", "b_h": "Built with, published with", "b_p": "dump-this came out of this toolchain. It stands on its own: it installs and works without any of the three.",
         "b_tag_flux": "Built with", "b_tag_violeet": "Alpha, internal use", "b_tag_dumps": "Optional publisher",
         "b_flux_h": "Flux", "b_flux_p": "The workflow used to develop Dumps and dump-this, from the idea to implementation and review.", "b_flux_cta": "Explore Flux",
@@ -81,7 +84,7 @@ T = {
         "b_dumps_h": "Dumps", "b_dumps_p": "The self-hosted publisher that gave origin to this skill. Optional: dump-this publishes only where you choose.", "b_dumps_cta": "See Dumps",
         "b_note": "dump-this is independent and requires none of the three.",
         "i_gpt": "ChatGPT",
-        "i_comm": "A smaller build with only Markdown and JSON, made for the Claude plugin directory, is in the repository under community/dump-this. It is not listed in the directory yet and it does not replace this install: Mixxed Feel there has no seeded sampler, and images you provide are not embedded.", "i_comm_a": "About the Community build",
+        "i_comm": "The plugin listed in the Anthropic directory is the Community build from community/dump-this: 1 skill and 17 agents, only Markdown, JSON and PNG. It has no seeded Mixxed Feel sampler, does not embed images you provide and does not publish to a server of yours. For those, install the full plugin above. Keep only one of the two.", "i_comm_a": "About the Community build",
         "i_note": "Already on dump-this@dumps? It keeps working and updates through that marketplace. Do not keep both enabled.",
         "p_h": "You choose where it goes", "p_p": "The skill always makes portable HTML and asks before it publishes. Deliver it as a Claude Artifact, ChatGPT Sites, or just the file. A self-hosted Dumps server is an optional publisher, never a requirement.",
         "f_license": "MIT licensed. No analytics.", "f_src": "Source",
@@ -116,6 +119,27 @@ T = {
         "dm2_h": "Mixxed Feel: calm and trust", "dm2_tag": "Creative route, seed trig-3, intensity 2", "dm2_p": "Sampler, Director, Composer and one Critic round. A timeline with a glowing spine and a serif and sans pairing.",
         "dm3_h": "Mixxed Feel: drama and urgency", "dm3_tag": "Creative route, seed trig-7, intensity 4", "dm3_p": "Same route and content, other feelings and a higher intensity: a stage-lit hero release, condensed uppercase type and an amber accent.",
         "i_spec": "Claude Code gets the 17 specialist agents with the plugin, named dump-this:<id>. The ZIPs carry the same specialists as portable files.",
+        "i_cli_h": "Command line",
+        "i_web_h": "claude.ai and ChatGPT",
+        "i_ask": "Then ask for a page in plain words, for example: Make a dashboard of this week's deploys from deploys.csv.",
+        "i_cc_after": "Invoke /dump-this:dump-this or just ask. Update with claude plugin update dump-this@dump-this.",
+        "i_cx_after": "Ask for a page in plain words. Update with codex plugin marketplace upgrade dump-this, then codex plugin add dump-this@dump-this.",
+        "copy": "Copy",
+        "copied": "Copied",
+        "copy_fail": "Selected, copy it by hand",
+        "listed_alt": "Anthropic skill listed: open dump-this in the plugin directory", "listed_note": "Listed in Anthropic Community",
+        "p_set": "Set DUMP_THIS_PUBLISHER in your profile to steer the recommendation and non-interactive runs:",
+        "p_native": "The publisher of the signed-in harness. Never a self-hosted one.",
+        "p_file": "The HTML stays in your local workspace.",
+        "p_auto": "A native publisher, then a verified self-hosted one, then the file.",
+        "p_adapter": "An adapter name, such as dumps: that self-hosted publisher, after its destination is verified.",
+        "p_safe": "The skill never changes accounts, never asks for credentials in chat and never silently moves from a native route to a personal host. Sharing follows the account or workspace that holds the page.",
+        "p_rules": "Publishing rules",
+        "p_claude": "Claude Artifact sharing",
+        "p_sites": "ChatGPT Sites access",
+        "p_dumps": "Host your own with Dumps",
+        "dial_words": "Set it in plain words, such as \"conservative, for the board\" or \"go wild\". No default artifact look: no centered gradient hero, no three identical cards, no emoji as icons.",
+        "g6": "Meet the specialists",
     },
     "pt": {
         "lang": "pt-BR", "home": "Início", "market": "Marketplace", "install": "Instalar", "gallery": "Galeria", "github": "GitHub",
@@ -126,16 +150,16 @@ T = {
         "h1": "Páginas que dão vontade de tirar print e encaminhar.",
         "lede": "O dump-this transforma um pedido, um arquivo ou uma conversa em uma única página HTML autocontida, feita como um especialista faria: o relatório de um analista, a reportagem de um editor, os slides de um coach. Sem a mesma interface pasteurizada que todo gerador entrega.",
         "cta1": "Instalar", "cta2": "Ver o marketplace",
-        "g_h": "A mesma skill, direções contrastantes", "g_p": "Páginas fictícias, uma por especialista e nível de estilo. Cada uma abre offline.",
+        "g_h": "A mesma skill, direções contrastantes", "g_p": "Páginas feitas pela skill, cada uma por um especialista, com o nível de estilo no cartão.",
         "sample_h": "Uma exportação portátil e interativa", "sample_p": "Esta página tem filtro ao vivo, suporte a teclado e nenhuma dependência de servidor. Abra do disco, no celular, offline.",
         "sample_cta": "Abrir o exemplo",
         "i_h": "Instale onde você trabalha", "i_p": "Uma skill, uma instalação por cliente. Nada roda em servidor e nada exige conta além do cliente que você já usa.",
         "i_cc": "Claude Code", "i_cx": "Codex",
-        "i_cai": "claude.ai", "i_cai_p": "Um ZIP, o mesmo para os dois. É o asset da release v1.6.0.",
+        "i_cai": "claude.ai", "i_cai_p": "Um ZIP, o mesmo para os dois. É o asset da release v1.6.1.",
         "i_zbtn": "Baixar skill ZIP", "i_zip2": "claude.ai: Settings, Capabilities, Skills e envie o ZIP.",
         "i_gpt_steps": "ChatGPT: Plugins, aba Skills, Adicionar, Enviar do computador. Skills dependem do seu plano e do seu workspace, e a OpenAI verifica cada envio antes de liberar.", "i_help": "Artigo de ajuda da OpenAI",
         "i_fb_h": "Só se o seu ChatGPT não tiver envio de skill", "i_fb_p": "Cole o texto de instruções como instrução de um GPT personalizado ou de um Projeto.",
-        "i_sums": "SHA256SUMS", "i_txt": "Baixar dump-this-chatgpt.txt", "i_rel": "Notas da release v1.6.0",
+        "i_sums": "SHA256SUMS", "i_txt": "Baixar dump-this-chatgpt.txt", "i_rel": "Notas da release v1.6.1",
         "b_kicker": "O ecossistema", "b_h": "Feito com, publicado com", "b_p": "O dump-this nasceu dessa cadeia de ferramentas. Ele é independente: instala e funciona sem nenhuma das três.",
         "b_tag_flux": "Feito com", "b_tag_violeet": "Alpha, uso interno", "b_tag_dumps": "Publicador opcional",
         "b_flux_h": "Flux", "b_flux_p": "O fluxo de trabalho usado para desenvolver o Dumps e o dump-this, da ideia à implementação e à revisão.", "b_flux_cta": "Conhecer o Flux",
@@ -143,7 +167,7 @@ T = {
         "b_dumps_h": "Dumps", "b_dumps_p": "O publicador self-hosted que deu origem à skill. Opcional: o dump-this só publica onde você escolher.", "b_dumps_cta": "Ver o Dumps",
         "b_note": "O dump-this é independente e não exige nenhum dos três.",
         "i_gpt": "ChatGPT",
-        "i_comm": "Uma versão menor, só com Markdown e JSON, feita para o diretório de plugins do Claude, fica no repositório em community/dump-this. Ela ainda não está listada no diretório e não substitui esta instalação: o Mixxed Feel nela não tem sampler com seed, e as imagens que você fornece não são embutidas.", "i_comm_a": "Sobre a versão Community",
+        "i_comm": "O plugin listado no diretório da Anthropic é a versão Community, de community/dump-this: 1 skill e 17 agentes, só Markdown, JSON e PNG. Não tem o sorteador com seed do Mixxed Feel, não embute imagens que você envia e não publica num servidor seu. Para isso, instale o plugin completo acima. Mantenha só um dos dois.", "i_comm_a": "Sobre a versão Community",
         "i_note": "Já usa dump-this@dumps? Continua funcionando e atualiza por aquele marketplace. Não deixe os dois habilitados.",
         "p_h": "Você escolhe para onde vai", "p_p": "A skill sempre gera HTML portátil e pergunta antes de publicar. Entregue como Claude Artifact, ChatGPT Sites ou só o arquivo. Um servidor Dumps próprio é um publicador opcional, nunca requisito.",
         "f_license": "Licença MIT. Sem analytics.", "f_src": "Código",
@@ -178,6 +202,27 @@ T = {
         "dm2_h": "Mixxed Feel: calma e confiança", "dm2_tag": "Rota criativa, seed trig-3, intensidade 2", "dm2_p": "Sampler, Director, Composer e uma rodada do Critic. Uma linha do tempo com eixo luminoso e par de fontes serifada e sem serifa.",
         "dm3_h": "Mixxed Feel: drama e urgência", "dm3_tag": "Rota criativa, seed trig-7, intensidade 4", "dm3_p": "Mesma rota e mesmo conteúdo, outras sensações e intensidade maior: uma versão em destaque iluminado, tipografia condensada em caixa alta e acento âmbar.",
         "i_spec": "O Claude Code recebe os 17 agentes especialistas com o plugin, chamados dump-this:<id>. Os ZIPs levam os mesmos especialistas como arquivos portáteis.",
+        "i_cli_h": "Linha de comando",
+        "i_web_h": "claude.ai e ChatGPT",
+        "i_ask": "Depois peça uma página em palavras, por exemplo: Faça um dashboard dos deploys desta semana a partir de deploys.csv.",
+        "i_cc_after": "Invoque /dump-this:dump-this ou simplesmente peça. Atualize com claude plugin update dump-this@dump-this.",
+        "i_cx_after": "Peça uma página em palavras. Atualize com codex plugin marketplace upgrade dump-this e depois codex plugin add dump-this@dump-this.",
+        "copy": "Copiar",
+        "copied": "Copiado",
+        "copy_fail": "Selecionado, copie manualmente",
+        "listed_alt": "Skill listada na Anthropic: abrir o dump-this no diretório de plugins", "listed_note": "Listado na Anthropic Community",
+        "p_set": "Defina DUMP_THIS_PUBLISHER no perfil para orientar a recomendação e as execuções não interativas:",
+        "p_native": "O publicador do harness autenticado. Nunca um self-hosted.",
+        "p_file": "O HTML fica no seu workspace local.",
+        "p_auto": "Um publicador nativo, depois um self-hosted verificado, depois o arquivo.",
+        "p_adapter": "O nome de um adapter, como dumps: aquele publicador self-hosted, depois de verificado o destino.",
+        "p_safe": "A skill nunca troca de conta, nunca pede credencial no chat e nunca sai em silêncio de uma rota nativa para um host pessoal. O compartilhamento segue a conta ou o workspace que guarda a página.",
+        "p_rules": "Regras de publicação",
+        "p_claude": "Compartilhamento de Artifacts no Claude",
+        "p_sites": "Acesso ao ChatGPT Sites",
+        "p_dumps": "Hospede o seu com o Dumps",
+        "dial_words": "Escolha em palavras, como \"sóbrio, para a diretoria\" ou \"go wild\". Sem o visual padrão de artefato: nada de abertura centralizada com gradiente, três cards iguais ou emoji como ícone.",
+        "g6": "Conheça os especialistas",
     },
 }
 
@@ -187,19 +232,26 @@ def rl(page_dir, target):
     return "./" if r == "." else (r + "/" if target.endswith("/") or not posixpath.splitext(target)[1] else r)
 
 
+def asset(page_dir, name):
+    digest = hashlib.sha256((SITE / "assets" / name).read_bytes()).hexdigest()[:8]
+    return rl(page_dir, "assets/" + name) + "?v=" + digest
+
+
 def esc(s):
     return html.escape(s, quote=True)
 
 
 def head(t, title, desc, pd, path):
-    other = "pt" if t["lang"] == "en" else "en"
+    url = PAGES + ("" if t["lang"] == "en" else "pt-BR/") + path[0]
     return (
         f'<!doctype html>\n<html lang="{t["lang"]}">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
         f'<title>{esc(title)}</title>\n<meta name="description" content="{esc(desc)}">\n'
+        f'<link rel="canonical" href="{url}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="{url}">\n'
+        f'<meta property="og:image" content="{PAGES}examples/thumbs/landing.jpg">\n<meta name="twitter:card" content="summary_large_image">\n'
         f'<meta property="og:title" content="{esc(title)}">\n<meta property="og:description" content="{esc(desc)}">\n'
         f'<link rel="alternate" hreflang="en" href="{PAGES}{path[0]}">\n<link rel="alternate" hreflang="pt-BR" href="{PAGES}pt-BR/{path[0]}">\n'
-        f'<link rel="stylesheet" href="{rl(pd, "assets/site.css")}">\n</head>\n'
+        f'<link rel="stylesheet" href="{asset(pd, "site.css")}">\n</head>\n'
     )
 
 
@@ -227,8 +279,43 @@ def foot(t):
     return f'<footer class="wrap foot"><p>{esc(t["f_license"])} <a href="{REPO}">{esc(t["f_src"])}</a></p></footer>\n</body>\n</html>\n'
 
 
-def code(cmd):
-    return f'<pre><code>{esc(cmd)}</code></pre>'
+def code(t, cmd):
+    return (f'<div class="cmd"><pre tabindex="0"><code>{esc(cmd)}</code></pre>'
+            f'<button type="button" class="copy" hidden aria-label="{esc(t["copy"])}: {esc(cmd)}" data-done="{esc(t["copied"])}" data-fail="{esc(t["copy_fail"])}">{esc(t["copy"])}</button></div>')
+
+
+def install(t, key):
+    def cli(name, client, after):
+        cmds = "".join(code(t, c) for c in client)
+        return f'<article class="client"><h4>{esc(name)}</h4>{cmds}<p>{esc(after)}</p></article>'
+    cc = ("claude plugin marketplace add grippado/dump-this", "claude plugin install dump-this@dump-this")
+    cx = ("codex plugin marketplace add grippado/dump-this", "codex plugin add dump-this@dump-this")
+    out = f'<section class="wrap" id="install"><h2>{esc(t["i_h"])}</h2><p class="sub">{esc(t["i_p"])}</p><p class="sub">{esc(t["i_ask"])}</p>'
+    out += f'<h3 class="grp">{esc(t["i_cli_h"])}</h3><div class="pair">'
+    out += cli(t["i_cc"], cc, t["i_cc_after"] + " " + t["i_spec"]) + cli(t["i_cx"], cx, t["i_cx_after"])
+    out += '</div>'
+    out += f'<h3 class="grp">{esc(t["i_web_h"])}</h3><div class="web">'
+    out += (f'<div class="zip"><p>{esc(t["i_cai_p"])}</p>'
+            f'<p><a class="btn primary" href="{ASSET}dump-this.zip">{esc(t["i_zbtn"])}</a></p>'
+            f'<ul class="links"><li><a href="{ASSET}SHA256SUMS">{esc(t["i_sums"])}</a></li><li><a href="{RELEASE_PAGE}">{esc(t["i_rel"])}</a></li></ul></div>')
+    out += (f'<div class="pair"><article class="client"><h4>{esc(t["i_cai"])}</h4><p>{esc(t["i_zip2"].split(": ", 1)[1])}</p></article>'
+            f'<article class="client"><h4>{esc(t["i_gpt"])}</h4><p>{esc(t["i_gpt_steps"].split(": ", 1)[1])} <a href="{HELP[key]}">{esc(t["i_help"])}</a></p></article></div>')
+    out += (f'<div class="fallback"><h4>{esc(t["i_fb_h"])}</h4><p>{esc(t["i_fb_p"])}</p>'
+            f'<ul class="links"><li><a href="{ASSET}dump-this-chatgpt.txt">{esc(t["i_txt"])}</a></li></ul></div></div>')
+    out += '<p class="sr-only" id="copy-live" role="status" aria-live="polite"></p>'
+    out += f'<p class="note">{esc(t["i_note"])}</p>'
+    out += f'<p class="note">{esc(t["i_comm"])} <a href="{BLOB}docs/{"pt-BR/" if key == "pt" else ""}community.md">{esc(t["i_comm_a"])}</a></p></section>\n'
+    return out
+
+
+def publish(t):
+    rows = (("native", "p_native"), ("file", "p_file"), ("auto", "p_auto"), ("dumps", "p_adapter"))
+    out = f'<section class="wrap" id="publish"><h2>{esc(t["p_h"])}</h2><p class="sub">{esc(t["p_p"])}</p><p class="sub">{esc(t["p_set"])}</p><dl class="values">'
+    out += "".join(f'<dt><code>{name}</code></dt><dd>{esc(t[k])}</dd>' for name, k in rows)
+    out += f'</dl><p class="sub">{esc(t["p_safe"])}</p><ul class="links">'
+    for label, href in (("p_rules", BLOB + "skills/dump-this/recipes/publishing.md"), ("p_claude", SHARE[0]), ("p_sites", SHARE[1]), ("p_dumps", ECOSYSTEM[2][1])):
+        out += f'<li><a href="{href}">{esc(t[label])}</a></li>'
+    return out + '</ul></section>\n'
 
 
 def landing(key):
@@ -241,7 +328,8 @@ def landing(key):
     out += '<body>\n<a class="skip" href="#main">' + t["skip"] + '</a>\n' + nav(t, pd, "home", other_href)
     out += '<main id="main">\n<section class="hero wrap">'
     out += f'<p class="kicker">{esc(t["kicker"])}</p><h1>{esc(t["h1"])}</h1><p class="lede">{esc(t["lede"])}</p>'
-    out += f'<p class="ctas"><a class="btn primary" href="#install">{esc(t["cta1"])}</a><a class="btn" href="{mk}">{esc(t["cta2"])}</a></p></section>\n'
+    out += f'<p class="ctas"><a class="btn primary" href="#install">{esc(t["cta1"])}</a><a class="btn" href="{mk}">{esc(t["cta2"])}</a></p>'
+    out += f'<div class="listing"><a href="{LISTING}"><img src="{rl(pd, "assets/anthropic-listed.svg")}" alt="{esc(t["listed_alt"])}" width="148" height="23"></a><small>{esc(t["listed_note"])}</small></div></section>\n'
     out += f'<section class="wrap" id="gallery"><h2>{esc(t["g_h"])}</h2><p class="sub">{esc(t["g_p"])}</p><ul class="cards gal">'
     idx = 0 if key == "en" else 1
     for slug, name, blurb in GALLERY:
@@ -255,23 +343,13 @@ def landing(key):
             f'<p><a class="btn" href="{dm}">{esc(t["d_cta"])}</a></p></div></section>\n')
     out += (f'<section class="wrap roadband"><p class="kicker">{esc(t["rb_kicker"])}</p><h2>{esc(t["rb_h"])}</h2><p class="sub">{esc(t["rb_p"])}</p>'
             f'<p><a class="btn" href="{BLOB}docs/{"pt-BR/" if key == "pt" else ""}roadmap.md">{esc(t["rb_cta"])}</a></p></section>\n')
-    out += f'<section class="wrap" id="install"><h2>{esc(t["i_h"])}</h2><p class="sub">{esc(t["i_p"])}</p><div class="cols">'
-    out += f'<div class="col"><h3>{esc(t["i_cc"])}</h3>{code("claude plugin marketplace add grippado/dump-this")}{code("claude plugin install dump-this@dump-this")}</div>'
-    out += f'<div class="col"><h3>{esc(t["i_cx"])}</h3>{code("codex plugin marketplace add grippado/dump-this")}{code("codex plugin add dump-this@dump-this")}</div>'
-    out += (f'<div class="col"><h3>{esc(t["i_cai"])}, {esc(t["i_gpt"])}</h3><p>{esc(t["i_cai_p"])}</p>'
-            f'<p><a class="btn primary" href="{ASSET}dump-this.zip">{esc(t["i_zbtn"])}</a></p>'
-            f'<p>{esc(t["i_zip2"])}</p><p>{esc(t["i_gpt_steps"])} <a href="{HELP[key]}">{esc(t["i_help"])}</a></p>'
-            f'<ul class="links"><li><a href="{ASSET}SHA256SUMS">{esc(t["i_sums"])}</a></li><li><a href="{RELEASE_PAGE}">{esc(t["i_rel"])}</a></li></ul>'
-            f'<p>{esc(t["i_spec"])}</p>'
-            f'<h3>{esc(t["i_fb_h"])}</h3><p>{esc(t["i_fb_p"])}</p><ul class="links"><li><a href="{ASSET}dump-this-chatgpt.txt">{esc(t["i_txt"])}</a></li></ul></div></div>')
-    out += f'<p class="note">{esc(t["i_note"])}</p>'
-    out += f'<p class="note">{esc(t["i_comm"])} <a href="{BLOB}docs/{"pt-BR/" if key == "pt" else ""}community.md">{esc(t["i_comm_a"])}</a></p></section>\n'
-    out += f'<section class="wrap band"><div><h2>{esc(t["p_h"])}</h2><p>{esc(t["p_p"])}</p></div></section>\n'
+    out += install(t, key)
+    out += publish(t)
     out += f'<section class="wrap built" id="built-with"><p class="kicker">{esc(t["b_kicker"])}</p><h2>{esc(t["b_h"])}</h2><p class="sub">{esc(t["b_p"])}</p><ul class="cards">'
     for name, href in ECOSYSTEM:
         out += tab_card(t[f"b_{name}_h"], t[f"b_{name}_p"], href, t[f"b_{name}_cta"], tag=t[f"b_tag_{name}"])
     out += f'</ul><p class="note">{esc(t["b_note"])}</p></section>\n</main>\n'
-    out += foot(t)
+    out += foot(t).replace("</body>", f"<script src=\"{asset(pd, 'copy.js')}\"></script>\n</body>")
     return out
 
 
@@ -296,7 +374,7 @@ def marketplace(key):
     packs = json.loads((ROOT / "skills/dump-this/style-packs/field-notes.json").read_text(encoding="utf-8"))
     pm = packs["metadata"]
     lang_key = "en" if key == "en" else "pt-BR"
-    out += f'<section role="tabpanel" id="panel-styles" aria-labelledby="tab-styles"><h2>{esc(t["s_h"])}</h2><p class="sub">{esc(t["s_p"])}</p>'
+    out += f'<section role="tabpanel" id="panel-styles" aria-labelledby="tab-styles"><h2>{esc(t["s_h"])}</h2><p class="sub">{esc(t["s_p"])} {esc(t["dial_words"])}</p>'
     out += f'<h3 class="grp">{esc(t["dial"])}</h3><ul class="cards">'
     for name, lvl, blurb in DIAL:
         out += tab_card(name, blurb[idx], BLOB + "skills/dump-this/recipes/style.md", t["view"], tag=f'{t["level"]} {lvl}')
@@ -329,6 +407,7 @@ def marketplace(key):
         (t["g2"], BLOB + f"CONTRIBUTING{'.pt-BR' if key == 'pt' else ''}.md"),
         (t["g3"], BLOB + f"README{'.pt-BR' if key == 'pt' else ''}.md"),
         (t["g4"], rl(pd, "examples/")),
+        (t["g6"], rl(pd, "skill/")),
         (t["g5"], BLOB + f"docs/{pt}roadmap.md"),
     ):
         out += f'<li><a href="{href}">{esc(label)}</a></li>'
@@ -337,7 +416,7 @@ def marketplace(key):
     for n in ("rm1", "rm3"):
         out += tab_card(t[n + "_h"], t[n + "_p"], None, "", tag=t["soon"], soon=True)
     out += '</ul></section>\n</main>\n'
-    out += foot(t).replace("</body>", f"<script src=\"{rl(pd, 'assets/tabs.js')}\"></script>\n</body>")
+    out += foot(t).replace("</body>", f"<script src=\"{asset(pd, 'tabs.js')}\"></script>\n</body>")
     return out
 
 
@@ -360,7 +439,7 @@ def demo(key):
             f'<span id="copy-status" role="status" aria-live="polite"></span></p>'
             f'<p class="note">{esc(t["try_note"])}</p></section>\n')
     out += f'<section><h2>{esc(t["dm_how"])}</h2><p class="sub">{esc(t["dm_how_p"])}</p></section>\n</main>\n'
-    out += foot(t).replace("</body>", f"<script src=\"{rl(pd, 'assets/copy.js')}\"></script>\n</body>")
+    out += foot(t).replace("</body>", f"<script src=\"{asset(pd, 'copy.js')}\"></script>\n</body>")
     return out
 
 
@@ -377,6 +456,9 @@ def build():
         files[SITE / "examples" / "interpretations" / f"{slug}.html"] = (ROOT / "prototypes/mixxed-feel/demo" / f"{slug}.html").read_text(encoding="utf-8")
     sample = ROOT / "tests/fixtures/sample-page.html"
     files[SITE / "examples" / "sample" / "index.html"] = sample.read_text(encoding="utf-8")
+    packs = ROOT / "skills/dump-this/style-packs"
+    files[SITE / "style-packs" / "pack.json"] = (packs / "field-notes.json").read_text(encoding="utf-8")
+    files[SITE / "style-packs" / "schema" / "v1.json"] = (packs / "schema.json").read_text(encoding="utf-8")
     return files
 
 
