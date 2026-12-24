@@ -60,9 +60,9 @@ t = open(sys.argv[1], encoding="utf-8").read()
 sys.exit(0 if t.index('id="built-with"') < t.index("<footer") and t.index('id="install"') < t.index('id="built-with"') else 1)
 PY2
   check "$f: built-with section sits after install and before the footer" "$?"
-  for a in dump-this.zip SHA256SUMS dump-this-chatgpt.txt; do grep -q "releases/download/v1.4.0/$a\"" "$page"; check "$f: $a points to the v1.4.0 release asset" "$?"; done
-  grep -q '<a class="btn primary" href="https://github.com/grippado/dump-this/releases/download/v1.4.0/dump-this.zip">' "$page"; check "$f: one common skill ZIP button for claude.ai and ChatGPT" "$?"
-  grep -q '8[.,]185' "$page" && grep -q 'help.openai.com' "$page"; check "$f: the TXT size limit is flagged and the OpenAI help article is linked" "$?"
+  for a in dump-this.zip SHA256SUMS dump-this-chatgpt.txt; do grep -q "releases/download/v1.4.1/$a\"" "$page"; check "$f: $a points to the v1.4.1 release asset" "$?"; done
+  grep -q '<a class="btn primary" href="https://github.com/grippado/dump-this/releases/download/v1.4.1/dump-this.zip">' "$page"; check "$f: one common skill ZIP button for claude.ai and ChatGPT" "$?"
+  ! grep -Eq '8[.,]185|8[.,]000' "$page" && grep -q 'help.openai.com' "$page"; check "$f: no stale TXT size warning and the OpenAI help article is linked" "$?"
   ! grep -Eiq 'all plans|todos os planos|every account|toda conta|official catalog is available|catálogo oficial está disponível' "$page"; check "$f: no claim that every plan supports skills or that the official catalog is available" "$?"
   ! grep -Eiq 'quando houver uma release|once a release exists' "$page"; check "$f: no pre-release placeholder text is left" "$?"
 done

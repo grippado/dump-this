@@ -69,8 +69,6 @@ Os dois recebem o mesmo arquivo: o `dump-this.zip` anexado ao release que você 
 
 Só quando o seu ChatGPT não tem envio de skill. Cole [`chatgpt/instructions.md`](../../chatgpt/instructions.md)
 (ou o asset `dump-this-chatgpt.txt` do release) como instruções de um GPT personalizado ou de um Projeto.
-O texto da v1.4.0 tem 8.185 caracteres, acima do limite de 8.000 reportado para instruções de GPT
-personalizado, então pode não caber. Um texto menor está planejado para a próxima release.
 
 ### O ZIP de plugin da OpenAI não é o ZIP da skill
 

@@ -69,8 +69,6 @@ folder with `SKILL.md` and its recipes, publishers and style packs.
 
 Only when your ChatGPT has no skill upload. Paste [`chatgpt/instructions.md`](../chatgpt/instructions.md)
 (or the `dump-this-chatgpt.txt` release asset) as the instructions of a custom GPT or of a Project.
-The text in v1.4.0 has 8,185 characters, above the 8,000 limit reported for custom GPT instructions, so
-it may not fit. A shorter text is planned for the next release.
 
 ### The OpenAI plugin ZIP is not the skill ZIP
 
