@@ -26,3 +26,26 @@ describe("worker guards", () => {
     expect((await send(counting().env, "203.0.113.7", broken)).status).toBe(400);
   });
 });
+
+describe("expiry", () => {
+  const paths = ["/mcp", "/", "/.well-known/openai-apps-challenge"];
+  const closed = ["", "2020-01-01T00:00:00Z", "tomorrow", "2999-01-01", "2999-13-45T99:99:99Z"];
+
+  it("answers 410 on every path once closed, before the rate limit", async () => {
+    const { keys, env } = counting();
+    for (const EXPIRES_AT of closed) {
+      for (const path of paths) {
+        const response = await worker.fetch(new Request(`http://local${path}`), { ...env, EXPIRES_AT, OPENAI_CHALLENGE_TOKEN: "t" });
+        expect([EXPIRES_AT, path, response.status]).toEqual([EXPIRES_AT, path, 410]);
+      }
+    }
+    expect(keys).toEqual([]);
+  });
+  it("serves while the date is ahead and when there is no expiry", async () => {
+    for (const extra of [{ EXPIRES_AT: "2999-01-01T00:00:00Z" }, {}]) {
+      const { keys, env } = counting();
+      expect((await send({ ...env, ...extra })).status).not.toBe(410);
+      expect(keys).toHaveLength(1);
+    }
+  });
+});

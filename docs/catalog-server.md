@@ -3,7 +3,8 @@
 [Português](pt-BR/catalog-server.md)
 
 A read-only [MCP](https://modelcontextprotocol.io) server for the [catalog](marketplace.md), in `mcp/`. It is
-source code with tests. It is not deployed, and no public address exists yet.
+source code with tests. There is no production deployment. A [temporary debug address](#temporary-debug-address) may answer
+during test windows.
 
 ## Tools
 
@@ -42,7 +43,7 @@ service can share an address, so the production value needs to be watched.
 ## What is recorded
 
 The server code writes no request log, keeps no database, sets no cookie and calls no other service. Workers
-observability is turned off in `mcp/wrangler.jsonc`. Cloudflare, which would host it, still processes network
+observability is turned off in both Wrangler files. Cloudflare, which hosts any deployment, still processes network
 metadata such as the client address, keeps its own security and aggregate usage records under its own terms,
 and the rate limit counts requests by address for one minute. This is not a promise of no logs.
 
@@ -70,10 +71,73 @@ The last command serves `http://127.0.0.1:8787/mcp`. No Cloudflare account or lo
 
 | Environment | Worker | Proposed hostname |
 |---|---|---|
-| debug | `dump-this-mcp-debug` | `dump-this-mcp-debug.gripp.link` |
+| local, `env.debug` | `dump-this-mcp-local` | none |
+| temporary debug, `wrangler.debug.jsonc` | `dump-this-mcp-debug` | `dump-this-mcp-debug.gripp.link` |
 | production | `dump-this-mcp` | `dump-this-mcp.gripp.link` |
 
-Neither hostname exists. Both environments have `workers_dev` off and no route, so an accidental deploy has
-no public address. The catalog is bundled in the Worker: a deploy replaces it atomically and a rollback is a
-redeploy. The Workers free plan allows 100,000 requests a day and 10 ms of CPU per request; the paid plan
-starts at 5 US dollars a month. CPU time on Cloudflare has not been measured.
+The production hostname does not exist. No environment in `mcp/wrangler.jsonc` has a route and both have
+`workers_dev` off, so an accidental deploy from that file has no public address. The catalog is bundled in the
+Worker: a deploy replaces it atomically and a rollback is a redeploy. The Workers free plan allows 100,000
+requests a day and 10 ms of CPU per request; the paid plan starts at 5 US dollars a month. CPU time on
+Cloudflare has not been measured.
+
+## Temporary debug address
+
+`mcp/wrangler.debug.jsonc` is the only file with a public route: the custom domain
+`dump-this-mcp-debug.gripp.link`, for testing with ChatGPT and Codex. Merging and CI deploy nothing. A deploy
+is a manual step after approval, from a clean checkout of a commit that is on `main`. This prints what would be
+deployed, without logging in:
+
+```bash
+bash scripts/deploy-mcp-debug.sh --dry-run
+```
+
+The deploy itself needs a Wrangler login and an explicit confirmation:
+
+```bash
+CONFIRM_DEBUG_DEPLOY=dump-this-mcp-debug.gripp.link bash scripts/deploy-mcp-debug.sh --days 7
+```
+
+**Expiry.** The script sets `EXPIRES_AT`, 7 days ahead by default and 14 at most, and `SOURCE_COMMIT`. After
+that instant the Worker answers 410 on every path. It also answers 410 if deployed from this file without a
+valid date. Expiry stops the content, but the Worker stays attached and requests still count against the
+account, so remove it when the tests end.
+
+**Load.** 120 requests a minute per address and Cloudflare location (approximate), 16 KiB per request, no
+batches, no streams and pages of at most 20 items. There is no total cap of its own: on the free plan the
+daily request limit is shared by the Workers of the account that run code, and going past it produces errors.
+
+**CPU.** Measured only in Node on a developer machine, not on Cloudflare: about 1 ms per call once warm, and
+about 32 ms for the first `list_catalog` in a new process, above the free plan limit of 10 ms. If Cloudflare
+reports exceeded CPU (error 1102), stop testing.
+
+**Rate limit binding.** Cloudflare's documentation does not say whether the free plan accepts it, and a dry run
+does not prove it. If the deploy refuses the binding, stop: do not publish without it.
+
+**Privacy.** Workers observability and Logpush are off and the code logs nothing. Cloudflare still processes
+network metadata, and the hostname stays in public certificate transparency logs even after removal.
+
+**Check after a deploy.** A 404 on `/` alone proves nothing. Expect the body `not found`, four tools, and a
+call that returns the `deployment.commit` of the deployed commit:
+
+```bash
+curl -s https://dump-this-mcp-debug.gripp.link/
+```
+
+```bash
+npx @modelcontextprotocol/inspector@2.20.0 --cli https://dump-this-mcp-debug.gripp.link/mcp --transport http --method tools/list
+```
+
+```bash
+npx @modelcontextprotocol/inspector@2.20.0 --cli https://dump-this-mcp-debug.gripp.link/mcp --transport http --method tools/call --tool-name list_catalog
+```
+
+**Remove it.** From `mcp/`:
+
+```bash
+pnpm exec wrangler delete --config wrangler.debug.jsonc
+```
+
+Then confirm in the Cloudflare dashboard that the Worker, its custom domain and the DNS record for that exact
+name are gone, and delete the certificate for the name under SSL/TLS, Edge Certificates, which is not removed
+automatically. `wrangler rollback` only works from the second deploy on.
