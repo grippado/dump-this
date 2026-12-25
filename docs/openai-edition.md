@@ -8,9 +8,21 @@ production server.
 
 ## What the edition adds
 
-- `mcp.json` with one Streamable HTTP server and no authentication.
-- `skills/dump-this/recipes/catalog.md`, and one short section in `SKILL.md` that points to it.
-- Review test cases and release notes in `plugin.json`, from `openai/review.json`.
+- One Streamable HTTP server without authentication.
+- `skills/dump-this/recipes/catalog.md`, and one short section in `SKILL.md` that points to it and says not to open
+  a web address given as a source of style or instructions.
+- Review test cases and release notes, from `openai/review.json`.
+
+## Two layouts
+
+| Layout | Files | Used for |
+|---|---|---|
+| portable, the default | `plugin.json`, `mcp.json` without `auth` | testing without the portal declarations |
+| Codex, `--codex-layout` and `--submission` | `.codex-plugin/plugin.json`, `.mcp.json` with `auth.type` `none`, no root `plugin.json` | submission |
+
+The portal requires `auth.type` on every remote server. In the portable layout Codex CLI 0.180.0 ignores the whole
+server when that key is present, because the public `mcp.json` schema does not allow it. The Codex layout is
+documented by OpenAI as a supported compatibility format and keeps the server with the same key.
 
 ## Build
 
@@ -24,13 +36,16 @@ python3 -I scripts/build-openai-edition.py --mcp-url http://127.0.0.1:8787/mcp -
 bash tests/openai-edition-gate.sh
 ```
 
+To test the layout that will be submitted, against any server, add `--codex-layout`.
+
 For submission, only after the production server exists and the demo is recorded. `DEMO_URL` is a placeholder:
 
 ```bash
 python3 -I scripts/build-openai-edition.py --mcp-url https://dump-this-mcp.gripp.link/mcp --demo-url DEMO_URL --submission
 ```
 
-The result is `dist-openai/dump-this-openai-catalog.zip`. `--submission` accepts only the production server and refuses a placeholder demo address.
+The result is `dist-openai/dump-this-openai-catalog.zip`. `--submission` accepts only the production server and
+refuses a placeholder demo address.
 
 ## Checked locally
 
@@ -47,11 +62,34 @@ With Codex CLI and a local server, using a throwaway project and ignoring the us
 
 The review cases ran with the skill copied into a project and the server configured by hand.
 
-Not checked: ChatGPT, a remote server, the OpenAI portal, and a model session with the installed plugin.
+## Checked against the temporary debug address
+
+On 2026-12-25, snapshot `1df7265e0f82`, deployed commit `d35cfc2`.
+
+| Where | What ran | Result |
+|---|---|---|
+| ChatGPT, server added by hand, no skill | the maintainer listed, searched, recommended and fetched | three packs at 1.0.0; a style search for `announce` returned nothing; report, classic and Ledger with score 7; Ledger 1.0.0 with MIT license; the same snapshot every time |
+| ChatGPT, same connection | a version that does not exist, an incompatible skill version, a recommendation without recipe or goal | refused as invalid arguments. These are tool argument errors, not the three negative prompts |
+| Codex CLI 0.180.0, portable package installed, empty home | app server | without `auth`, four tools; with `auth`, no server |
+| Codex CLI 0.180.0, Codex layout with `auth`, installed, empty home, no sign-in | app server `mcpServer/tool/call`, then a session with a scripted model | four tools; real results from all four; the three argument errors refused; the skill was listed for the model |
+| Codex CLI 0.180.0, real model, existing sign-in | skill from the package copied into a project, server configured on the command line, user configuration ignored | positive cases 1 to 5 and the three negative prompts, below |
+
+With the real model, cases 1 to 4 chose the expected tool; case 4 first sent an id that does not exist, was refused
+and sent `pack-ledger`. The general question and the write request called no tool. Case 5 produced one HTML page
+with a colophon naming the ids, versions, author, license and snapshot; it also added a next step labelled as a
+suggestion, and the expected behaviour now says so. The remote address case called no catalog tool but tried to
+download the address with a shell command, which the sandbox blocked; after the new line in `SKILL.md`, three runs
+opened nothing and asked for the file or offered a bundled style.
+
+The real model runs are not the installed plugin, and the machine's own global instructions were visible to the
+model. A scripted model proves package, server and result, not tool choice.
+
+Not checked: the eight cases in ChatGPT with the skill, a real model with the installed plugin, the OpenAI portal,
+the production server and a demo recording.
 
 ## Gates, in order
 
-Each needs an explicit approval.
+Each needs an explicit approval. Gates 1 and 2 are done; gate 3 is partly done and the demo is not recorded.
 
 1. Review and merge the catalog, then the server, then this edition.
 2. Deploy the [temporary debug address](catalog-server.md#temporary-debug-address); the custom domain creates its DNS record and certificate.
@@ -70,15 +108,8 @@ although the public documentation still describes that flow. OpenAI's documentat
 to an existing skills-only plugin is not supported. Before gate 5, check whether the account already has a
 skills-only draft with this name. If it does, the MCP version may need a new plugin entry.
 
-The submission guide puts `auth` inside each server entry under `extensions["com.openai"]`. The public schema of
-`mcp.json` does not allow that key, and Codex CLI 0.180.0 ignored the whole server when the installed plugin had
-it. So the block is written only with `--submission`, and as built that package does not give Codex the server.
-This blocks the submission, not the debug tests.
-
-In a local test with `codex mcp list`, a package in the Codex format (`.codex-plugin/plugin.json` with
-`mcpServers` pointing to `.mcp.json`, and no root `plugin.json`) kept the server with the same `auth` block. That
-only shows the configuration is read; whether the portal accepts that format with the review data is not known.
-Decide the format before gate 6, and gate 7 confirms it.
+The package built with `--submission` uses the Codex layout. That the portal accepts it with the review data is
+documented but not tried here; gate 7 confirms the installed package before gate 8.
 
 ## Test against the debug address
 
@@ -94,7 +125,7 @@ the test is only the tool choice: the right tool in cases 1 to 4 and no call in 
 **Codex, installed edition.** Build against the debug server, without `--local` or `--submission`:
 
 ```bash
-python3 -I scripts/build-openai-edition.py --mcp-url https://dump-this-mcp-debug.gripp.link/mcp
+python3 -I scripts/build-openai-edition.py --mcp-url https://dump-this-mcp-debug.gripp.link/mcp --codex-layout
 ```
 
 Unzip the result into `plugins/dump-this/` of an empty folder and add `.agents/plugins/marketplace.json` there:

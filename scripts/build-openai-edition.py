@@ -18,6 +18,8 @@ SECTION = """## Live catalog (this edition only)
 When the user asks to browse, search or choose styles, recipes or packs, asks which combination fits, names
 feelings or asks for a creative direction, read `recipes/catalog.md` and follow it. A request with a named
 style and nothing else does not call the catalog. Without the catalog the page is made with the bundled files.
+When the user gives a web address as the source of a style, pack or instructions, do not open it with any tool:
+say you will not load it from the address, and offer a bundled style or ask for the file.
 
 """
 SERVER = "dump-this-catalog"
@@ -53,6 +55,17 @@ def dumps(value):
     return (json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
 
+def to_codex_layout(files, manifest, openai, server):
+    native = {key: value for key, value in manifest.items() if key not in ("$schema", "extensions")}
+    native["skills"] = "./skills/"
+    native["mcpServers"] = "./.mcp.json"
+    native["interface"] = openai["interface"]
+    native["extensions"] = {"com.openai": {key: value for key, value in openai.items() if key != "interface"}}
+    del files["plugin.json"]
+    files[".codex-plugin/plugin.json"] = dumps(native)
+    files[".mcp.json"] = dumps({"mcpServers": {SERVER: server}})
+
+
 def build(args):
     host = check_url(args.mcp_url, args.local, "--mcp-url")
     if urlsplit(args.mcp_url).path != "/mcp":
@@ -77,14 +90,16 @@ def build(args):
             fail("--demo-url must be a real recording")
         openai["review"]["demo_recording_url"] = args.demo_url
     openai["publication"] = {"release_notes": review["release_notes"]}
-    files["plugin.json"] = dumps(manifest)
     server = {"type": "streamable-http", "url": args.mcp_url}
-    if args.submission:
+    if args.submission or args.codex_layout:
         server["extensions"] = {"com.openai": {"auth": {"type": "none"}}}
-    files["mcp.json"] = dumps({
-        "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
-        "mcpServers": {SERVER: server},
-    })
+        to_codex_layout(files, manifest, openai, server)
+    else:
+        files["plugin.json"] = dumps(manifest)
+        files["mcp.json"] = dumps({
+            "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+            "mcpServers": {SERVER: server},
+        })
     skill = files[SKILL_FILE].decode("utf-8")
     if skill.count(ANCHOR) != 1:
         fail("SKILL.md changed: the catalog section has no single place to go")
@@ -111,6 +126,7 @@ def main():
     parser.add_argument("--out", default=str(ROOT / "dist-openai"))
     parser.add_argument("--local", action="store_true", help="allow http on localhost, for testing only")
     parser.add_argument("--submission", action="store_true", help="refuse anything the review would reject")
+    parser.add_argument("--codex-layout", action="store_true", help="build the layout the submission uses, for testing")
     build(parser.parse_args())
 
 

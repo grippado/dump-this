@@ -97,7 +97,49 @@ expect_fail "porta fora do padrão recusada" "real public server" "${BUILD[@]}" 
 expect_fail "demo fictícia recusada" "real recording" "${BUILD[@]}" --mcp-url "$PROD" --submission --demo-url https://example.com/demo --out "$WORK/x"
 expect_pass "submissão com produção e demo" "${BUILD[@]}" --mcp-url "$PROD" --submission --demo-url https://video.gripp.link/a --out "$WORK/x"
 
-expect_pass "só a submissão declara auth" python3 -I -c 'import json,sys,zipfile;s=json.loads(zipfile.ZipFile(sys.argv[1]).read("mcp.json"))["mcpServers"]["dump-this-catalog"];sys.exit(s["extensions"]["com.openai"]["auth"]!={"type":"none"})' "$WORK/x/dump-this-openai-catalog.zip"
+cat >"$WORK/layout.py" <<'PY'
+import json
+import sys
+import zipfile
+
+portable, native, submission = (zipfile.ZipFile(p) for p in sys.argv[1:4])
+for package in (native, submission):
+    names = set(package.namelist())
+    assert "plugin.json" not in names and "mcp.json" not in names, "root portable manifest present"
+    manifest = json.loads(package.read(".codex-plugin/plugin.json"))
+    assert "$schema" not in manifest
+    assert manifest["skills"] == "./skills/" and manifest["mcpServers"] == "./.mcp.json"
+    for key in ("composerIcon", "logo"):
+        assert manifest["interface"][key].removeprefix("./") in names, manifest["interface"][key]
+    assert "interface" not in manifest["extensions"]["com.openai"]
+    server = json.loads(package.read(".mcp.json"))["mcpServers"]["dump-this-catalog"]
+    assert server["extensions"]["com.openai"]["auth"] == {"type": "none"}
+
+source = json.loads(portable.read("plugin.json"))
+manifest = json.loads(native.read(".codex-plugin/plugin.json"))
+assert manifest["interface"] == source["extensions"]["com.openai"]["interface"]
+assert manifest["extensions"]["com.openai"]["review"] == source["extensions"]["com.openai"]["review"]
+assert "extensions" not in json.loads(portable.read("mcp.json"))["mcpServers"]["dump-this-catalog"]
+
+assert set(native.namelist()) == set(submission.namelist())
+differ = {n for n in native.namelist() if native.read(n) != submission.read(n)}
+assert differ == {".mcp.json", ".codex-plugin/plugin.json"}, differ
+
+
+def neutral(package):
+    manifest = json.loads(package.read(".codex-plugin/plugin.json"))
+    manifest["extensions"]["com.openai"]["review"].pop("demo_recording_url", None)
+    mcp = json.loads(package.read(".mcp.json"))
+    mcp["mcpServers"]["dump-this-catalog"].pop("url")
+    return manifest, mcp
+
+
+assert neutral(native) == neutral(submission)
+PY
+expect_pass "layout nativo para teste" "${BUILD[@]}" --mcp-url "$URL" --codex-layout --out "$WORK/n"
+expect_pass "portátil sem auth e nativo igual à submissão" python3 -I "$WORK/layout.py" "$WORK/a/dump-this-openai-catalog.zip" "$WORK/n/dump-this-openai-catalog.zip" "$WORK/x/dump-this-openai-catalog.zip"
+bash "$REPO/scripts/build-dist.sh" "$WORK/last" >/dev/null
+expect_pass "o layout nativo não altera os pacotes atuais" diff "$WORK/before/SHA256SUMS" "$WORK/last/SHA256SUMS"
 
 echo "openai edition gate: $pass ok, $fail falhas"
 [[ "$fail" -eq 0 ]]
