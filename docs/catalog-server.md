@@ -40,12 +40,37 @@ The rate limit uses the Cloudflare rate limiting binding keyed by client address
 debug and 600 in production. It is approximate and counted per Cloudflare location. Many users of one AI
 service can share an address, so the production value needs to be watched.
 
+The binding lets short bursts through: in the debug pilot 160 requests in 3 seconds all passed. So the Worker also
+refuses more than 100 requests in 10 seconds from one address, counted in the memory of each isolate, with 429 and
+`retry-after: 10`. This is best effort and not a global cap, and a refused request still counts as a Worker request.
+It has not run on Cloudflare. A shared address such as the one of an AI service can hit it in a short peak while
+far from the limit per minute.
+
+## Before production
+
+Stop the rollout and decide again if any of these happens during the first production window:
+
+| Signal | Stop when |
+|---|---|
+| CPU exceeded, error 1102 | any |
+| CPU time P99 | above 10 ms |
+| Daily requests of the account | above 50,000, half of the free plan |
+| Daily request limit, error 1027 | any |
+| 429 seen by users of an AI service | any confirmed report |
+
+The pilot saw no 1102 in 563 requests, a P99 of 8.7 ms and a P999 of 25.5 ms, many of those requests being cheap
+refusals. That does not show behaviour under load. The free plan limit of 100,000 requests a day is shared by the
+whole account. A zone rate limiting rule on the free plan counts by path and address for 10 seconds and cannot
+match a hostname, so a rule for `/mcp` would also affect any other service on that path in the zone; none is
+proposed. The paid plan, from 5 US dollars a month, is the way out if a CPU or request limit is reached.
+
 ## What is recorded
 
 The server code writes no request log, keeps no database, sets no cookie and calls no other service. Workers
 observability is turned off in both Wrangler files. Cloudflare, which hosts any deployment, still processes network
 metadata such as the client address, keeps its own security and aggregate usage records under its own terms,
-and the rate limit counts requests by address for one minute. This is not a promise of no logs.
+the rate limit counts requests by address for one minute, and each isolate counts requests by address in 10 second windows. The address can stay in that memory until other
+addresses push it out or the isolate ends, at most 1,000 addresses. This is not a promise of no logs.
 
 ## Run it locally
 
@@ -78,8 +103,8 @@ The last command serves `http://127.0.0.1:8787/mcp`. No Cloudflare account or lo
 The production hostname does not exist. No environment in `mcp/wrangler.jsonc` has a route and both have
 `workers_dev` off, so an accidental deploy from that file has no public address. The catalog is bundled in the
 Worker: a deploy replaces it atomically and a rollback is a redeploy. The Workers free plan allows 100,000
-requests a day and 10 ms of CPU per request; the paid plan starts at 5 US dollars a month. CPU time on
-Cloudflare has not been measured.
+requests a day and 10 ms of CPU per request; the paid plan starts at 5 US dollars a month. The only CPU figures from
+Cloudflare are those of the debug pilot, above.
 
 ## Temporary debug address
 
@@ -107,12 +132,12 @@ account, so remove it when the tests end.
 batches, no streams and pages of at most 20 items. There is no total cap of its own: on the free plan the
 daily request limit is shared by the Workers of the account that run code, and going past it produces errors.
 
-**CPU.** Measured only in Node on a developer machine, not on Cloudflare: about 1 ms per call once warm, and
-about 32 ms for the first `list_catalog` in a new process, above the free plan limit of 10 ms. If Cloudflare
-reports exceeded CPU (error 1102), stop testing.
+**CPU.** In Node on a developer machine a call takes about 1 ms once warm and the first one in a new process takes
+tens of milliseconds. The pilot numbers on Cloudflare are above. If Cloudflare reports exceeded CPU (error 1102),
+stop testing.
 
-**Rate limit binding.** Cloudflare's documentation does not say whether the free plan accepts it, and a dry run
-does not prove it. If the deploy refuses the binding, stop: do not publish without it.
+**Rate limit binding.** The pilot deploy accepted it on the free plan. If a deploy ever refuses it, stop: do not
+publish without it.
 
 **Privacy.** Workers observability and Logpush are off and the code logs nothing. Cloudflare still processes
 network metadata, and the hostname stays in public certificate transparency logs even after removal.

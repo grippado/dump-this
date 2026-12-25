@@ -19,7 +19,8 @@ keyword from the user's content.
 ## Choose and fetch
 
 1. To browse, call `list_catalog`. When the user gives a purpose or a feature, call `search_catalog`, with tags
-   before keywords. Show what came back and make no page unless asked.
+   before keywords. Show what came back and make no page unless asked. Styles carry feeling tags and no purpose tags,
+   so search by purpose without `kind`. When a result is empty and carries a `hint`, follow it once.
 2. To compose, call `recommend_combinations` with the recipe or goals, up to two feelings, and the style only
    when the user named one. To answer a question, show the combination and its reasons and stop. When making a
    page from named feelings or a creative direction with no style or pack chosen by the user, send the style

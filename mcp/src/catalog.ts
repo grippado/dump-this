@@ -90,14 +90,17 @@ export function list(snapshot: Snapshot, input: { kind?: Kind; cursor?: string; 
 }
 
 export function search(snapshot: Snapshot, input: { keywords?: string[]; kind?: Kind; tags?: string[]; cursor?: string; limit?: number }) {
-  const entries = latest(snapshot).filter((e) => {
-    if (input.kind && e.kind !== input.kind) return false;
+  const matches = latest(snapshot).filter((e) => {
     const tags = [...e.goals, ...e.feelings, ...e.formats];
     if (input.tags && !input.tags.every((t) => tags.includes(t))) return false;
     const haystack = [e.id, e.title, e.summary, ...e.goals, ...e.feelings].join(" ").toLowerCase();
     return !input.keywords || input.keywords.every((k) => haystack.includes(k));
   });
-  return page(snapshot, entries, ["search", input.kind, input.tags, input.keywords], input.cursor, input.limit ?? 20);
+  const entries = matches.filter((e) => !input.kind || e.kind === input.kind);
+  const result = page(snapshot, entries, ["search", input.kind, input.tags, input.keywords], input.cursor, input.limit ?? 20);
+  if (entries.length > 0 || matches.length === 0) return result;
+  const others = matches.slice(0, 5).map((e) => e.id);
+  return { ...result, hint: `No ${input.kind} matches these filters. Other kinds do (${others.join(", ")}): search again without kind.` };
 }
 
 export function get(snapshot: Snapshot, input: { id: string; version?: string; skillVersion?: string }) {

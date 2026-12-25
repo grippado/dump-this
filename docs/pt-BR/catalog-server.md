@@ -40,12 +40,38 @@ O limite de taxa usa o binding de rate limiting da Cloudflare, por endereço do 
 em debug e 600 em produção. Ele é aproximado e contado por local da Cloudflare. Muitos usuários de um mesmo
 serviço de IA podem compartilhar um endereço, então o valor de produção precisa ser observado.
 
+O binding deixa passar rajadas curtas: no piloto de debug, 160 pedidos em 3 segundos passaram todos. Por isso o
+Worker também recusa mais de 100 pedidos em 10 segundos do mesmo endereço, contados na memória de cada isolate, com
+429 e `retry-after: 10`. É melhor esforço, não um teto global, e um pedido recusado continua contando como pedido do
+Worker. Isso não rodou na Cloudflare. Um endereço compartilhado, como o de um serviço de IA, pode bater nele num pico curto
+mesmo longe do limite por minuto.
+
+## Antes da produção
+
+Pare a publicação e decida de novo se algum destes aparecer na primeira janela de produção:
+
+| Sinal | Parar quando |
+|---|---|
+| CPU excedida, erro 1102 | qualquer ocorrência |
+| Tempo de CPU P99 | acima de 10 ms |
+| Pedidos diários da conta | acima de 50.000, metade do plano gratuito |
+| Limite diário de pedidos, erro 1027 | qualquer ocorrência |
+| 429 visto por usuários de um serviço de IA | qualquer relato confirmado |
+
+O piloto não viu 1102 em 563 pedidos, com P99 de 8,7 ms e P999 de 25,5 ms, muitos deles recusas baratas. Isso não
+mostra o comportamento sob carga. O limite de 100.000 pedidos por dia do plano gratuito é dividido pela conta
+inteira. Uma regra de limite de taxa da zona no plano gratuito conta por caminho e endereço durante 10 segundos e
+não filtra por hostname, então uma regra para `/mcp` atingiria também outros serviços da zona com esse caminho;
+nenhuma é proposta. O plano pago, a partir de 5 dólares por mês, é a saída se um limite de CPU ou de pedidos for
+atingido.
+
 ## O que fica registrado
 
 O código do servidor não grava log de pedidos, não tem banco, não usa cookie e não chama outro serviço. A
 observabilidade do Workers está desligada nos dois arquivos do Wrangler. A Cloudflare, que hospeda qualquer publicação, continua
 processando metadados de rede como o endereço do cliente, mantém registros próprios de segurança e uso
-agregado nos termos dela, e o limite de taxa conta pedidos por endereço durante um minuto. Isto não é uma
+agregado nos termos dela, o limite de taxa conta pedidos por endereço durante um minuto, e cada isolate conta pedidos por endereço em janelas de 10 segundos. O endereço pode ficar nessa memória até
+outros endereços o empurrarem para fora ou o isolate terminar, no máximo 1.000 endereços. Isto não é uma
 promessa de que não há logs.
 
 ## Rodar localmente
@@ -80,7 +106,8 @@ O hostname de produção não existe. Nenhum ambiente de `mcp/wrangler.jsonc` te
 `workers_dev` desligado, então um deploy acidental a partir desse arquivo não ganha endereço público. O
 catálogo vai dentro do Worker: um deploy troca tudo de uma vez e um rollback é um novo deploy. O plano
 gratuito do Workers permite 100.000 pedidos por dia e 10 ms de CPU por pedido; o pago começa em 5 dólares por
-mês. O tempo de CPU na Cloudflare não foi medido.
+mês. Os únicos números de CPU na
+Cloudflare são os do piloto de debug, acima.
 
 ## Endereço temporário de debug
 
@@ -108,12 +135,12 @@ os pedidos continuam contando na conta, então remova quando os testes acabarem.
 lotes, sem streams e páginas de no máximo 20 itens. Não há um teto total próprio: no plano gratuito o limite
 diário de pedidos é dividido pelos Workers da conta que executam código, e passar dele gera erros.
 
-**CPU.** Medida só no Node numa máquina de desenvolvimento, não na Cloudflare: cerca de 1 ms por chamada depois
-de aquecido e cerca de 32 ms na primeira `list_catalog` de um processo novo, acima do limite de 10 ms do plano
-gratuito. Se a Cloudflare acusar CPU excedida (erro 1102), pare os testes.
+**CPU.** No Node, numa máquina de desenvolvimento, uma chamada leva cerca de 1 ms depois de aquecido e a primeira
+de um processo novo leva dezenas de milissegundos. Os números do piloto na Cloudflare estão acima. Se a Cloudflare
+acusar CPU excedida (erro 1102), pare os testes.
 
-**Binding de limite de taxa.** A documentação da Cloudflare não diz se o plano gratuito o aceita, e um dry run
-não prova isso. Se o deploy recusar o binding, pare: não publique sem ele.
+**Binding de limite de taxa.** O deploy do piloto o aceitou no plano gratuito. Se algum deploy o recusar, pare:
+não publique sem ele.
 
 **Privacidade.** A observabilidade do Workers e o Logpush estão desligados e o código não grava log. A
 Cloudflare continua processando metadados de rede, e o hostname fica nos logs públicos de transparência de

@@ -26,7 +26,7 @@ beforeAll(async () => {
   base = `http://127.0.0.1:${port}`;
   worker = spawn(
     "node_modules/.bin/wrangler",
-    ["dev", "--env", "debug", "--ip", "127.0.0.1", "--port", String(port), "--inspector-port", "0", "--var", `OPENAI_CHALLENGE_TOKEN:${TOKEN}`, "--show-interactive-dev-session=false"],
+    ["dev", "--env", "debug", "--ip", "127.0.0.1", "--port", String(port), "--inspector-port", "0", "--var", `OPENAI_CHALLENGE_TOKEN:${TOKEN}`, "--var", "BURST_LIMIT:10000", "--show-interactive-dev-session=false"],
     { cwd: root, env: { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "true" }, detached: true },
   );
   worker.stdout!.on("data", (chunk) => (output += chunk));
@@ -86,6 +86,8 @@ describe.each([
     expect((listed.structuredContent as any).items).toHaveLength(3);
     const nothing = await client.callTool({ name: "search_catalog", arguments: { keywords: ["zzzz"] } });
     expect((nothing.structuredContent as any).total).toBe(0);
+    const elsewhere = await client.callTool({ name: "search_catalog", arguments: { kind: "style", tags: ["announce"] } });
+    expect((elsewhere.structuredContent as any).hint).toContain("pack-signal");
     await client.close();
   });
 

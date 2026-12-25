@@ -31,6 +31,7 @@ const summary = z.object({
   itemSha256: sha256,
 });
 const pageShape = z.object({ snapshotId: sha256, total: z.number().int(), items: z.array(summary), nextCursor: z.string().optional(), deployment });
+const searchShape = pageShape.extend({ hint: z.string().optional() });
 const itemShape = z.object({
   snapshotId: sha256,
   deployment,
@@ -75,7 +76,8 @@ export function createServer(snapshot: Snapshot, commit = ""): McpServer {
     "search_catalog",
     {
       title: "Search the dump-this catalog",
-      description: "Filter catalog items by kind, tags and short lowercase keywords. All filters must match.",
+      description:
+        "Filter catalog items by kind, tags and short lowercase keywords. All filters must match. Purpose tags such as announce or decide are on recipes and packs, feeling tags on styles and packs, and format tags such as report on every kind, so omit kind to search by purpose across the catalog.",
       inputSchema: z.strictObject({
         keywords: z.array(z.string().regex(/^[a-z0-9-]{2,24}$/)).max(5).optional(),
         kind: z.enum(KINDS).optional(),
@@ -83,7 +85,7 @@ export function createServer(snapshot: Snapshot, commit = ""): McpServer {
         cursor: cursor.optional(),
         limit: limit.optional(),
       }),
-      outputSchema: pageShape,
+      outputSchema: searchShape,
       annotations,
     },
     async (input) => answer(() => search(snapshot, input), commit),

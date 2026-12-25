@@ -6,11 +6,28 @@ export interface Env {
   ALLOWED_ORIGINS?: string;
   SOURCE_COMMIT?: string;
   EXPIRES_AT?: string;
+  BURST_LIMIT?: string;
   OPENAI_CHALLENGE_TOKEN?: string;
   LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
 const MAX_BODY_BYTES = 16 * 1024;
+const DEFAULT_BURST_LIMIT = 100;
+const BURST_WINDOW_MS = 10_000;
+const BURST_KEYS = 1_000;
+
+const bursts = new Map<string, { since: number; count: number }>();
+
+function bursting(key: string, configured: string | undefined) {
+  const limit = Math.max(DEFAULT_BURST_LIMIT, Number(configured) || 0);
+  const now = Date.now();
+  const current = bursts.get(key);
+  if (current && now - current.since < BURST_WINDOW_MS) return ++current.count > limit;
+  bursts.delete(key);
+  if (bursts.size >= BURST_KEYS) bursts.delete(bursts.keys().next().value!);
+  bursts.set(key, { since: now, count: 1 });
+  return false;
+}
 
 const CORS_HEADERS = "content-type, accept, mcp-protocol-version, mcp-method, mcp-name";
 
@@ -91,7 +108,9 @@ export default {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "POST", "access-control-allow-headers": CORS_HEADERS } });
     }
-    const { success } = await env.LIMITER.limit({ key: clientKey(request.headers.get("cf-connecting-ip") ?? "unknown") });
+    const key = clientKey(request.headers.get("cf-connecting-ip") ?? "unknown");
+    if (bursting(key, env.BURST_LIMIT)) return plain(429, "too many requests", { ...cors, "retry-after": "10" });
+    const { success } = await env.LIMITER.limit({ key });
     if (!success) return plain(429, "too many requests", { ...cors, "retry-after": "60" });
     const response = await serve(request, env);
     if (origin === null) return response;

@@ -36,7 +36,7 @@ function withoutFiles({ files: _, ...rest }: Item) {
 }
 
 async function connect(mode: "legacy" | { pin: string }, commit: string | undefined) {
-  const env: Env = { SOURCE_COMMIT: commit, LIMITER: { limit: async () => ({ success: true }) } };
+  const env: Env = { SOURCE_COMMIT: commit, BURST_LIMIT: "10000", LIMITER: { limit: async () => ({ success: true }) } };
   const client = new Client({ name: "integrity", version: "1.0.0" }, { versionNegotiation: { mode } });
   await client.connect(
     new StreamableHTTPClientTransport(new URL("http://local/mcp"), {
