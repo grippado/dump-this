@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import worker, { type Env } from "../src/worker";
 
 function send(env: Env, address = "203.0.113.7", body: BodyInit = "{}") {
@@ -24,6 +24,24 @@ describe("worker guards", () => {
   it("answers 400 when the upload breaks", async () => {
     const broken = new ReadableStream({ pull: (c) => c.error(new Error("gone")) });
     expect((await send(counting().env, "203.0.113.7", broken)).status).toBe(400);
+  });
+});
+
+describe("burst guard", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("refuses the 101st request of one client in ten seconds, before the binding, and recovers", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2030-01-01T00:00:00Z"));
+    const { keys, env } = counting();
+    const statuses = [];
+    for (let i = 0; i < 101; i++) statuses.push((await send(env, "198.51.100.1")).status);
+    expect(statuses.slice(0, 100)).not.toContain(429);
+    expect(statuses[100]).toBe(429);
+    expect(keys).toHaveLength(100);
+    expect((await send(env, "198.51.100.2")).status).not.toBe(429);
+    vi.setSystemTime(new Date("2030-01-01T00:00:10Z"));
+    expect((await send(env, "198.51.100.1")).status).not.toBe(429);
   });
 });
 

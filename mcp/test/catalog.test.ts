@@ -41,6 +41,17 @@ describe("files", () => {
 });
 
 describe("list and search", () => {
+  it("points to the other kinds when a kind filter empties a search", () => {
+    const empty = search(base, { kind: "style", tags: ["announce"] });
+    expect(empty.total).toBe(0);
+    expect(empty).toHaveProperty("hint", expect.stringContaining("pack-signal"));
+    expect(search(base, { tags: ["announce"] }).items.map((e) => e.id)).toContain("pack-signal");
+  });
+  it("adds no hint to a result with items or to a search nothing matches", () => {
+    expect(search(base, { kind: "pack", tags: ["announce"] })).not.toHaveProperty("hint");
+    expect(search(base, { kind: "style", keywords: ["zzzz"] })).not.toHaveProperty("hint");
+    expect(search(base, { keywords: ["zzzz"] })).not.toHaveProperty("hint");
+  });
   it("paginates every item once and never returns file text", () => {
     const seen: string[] = [];
     let cursor: string | undefined;

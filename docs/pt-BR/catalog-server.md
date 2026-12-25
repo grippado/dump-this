@@ -40,12 +40,36 @@ O limite de taxa usa o binding de rate limiting da Cloudflare, por endereço do 
 em debug e 600 em produção. Ele é aproximado e contado por local da Cloudflare. Muitos usuários de um mesmo
 serviço de IA podem compartilhar um endereço, então o valor de produção precisa ser observado.
 
+O binding deixa passar rajadas curtas: no piloto de debug, 160 pedidos em 3 segundos passaram todos. Por isso o
+Worker também recusa mais de 100 pedidos em 10 segundos do mesmo endereço, contados na memória de cada isolate, com
+429 e `retry-after: 10`. É melhor esforço, não um teto global, e um pedido recusado continua contando como pedido do
+Worker. Isso não rodou na Cloudflare.
+
+## Antes da produção
+
+Pare a publicação e decida de novo se algum destes aparecer na primeira janela de produção:
+
+| Sinal | Parar quando |
+|---|---|
+| CPU excedida, erro 1102 | qualquer ocorrência |
+| Tempo de CPU P99 | acima de 10 ms |
+| Pedidos diários da conta | acima de 50.000, metade do plano gratuito |
+| Limite diário de pedidos, erro 1027 | qualquer ocorrência |
+
+O piloto não viu 1102 em 563 pedidos, com P99 de 8,7 ms e P999 de 25,5 ms, muitos deles recusas baratas. Isso não
+mostra o comportamento sob carga. O limite de 100.000 pedidos por dia do plano gratuito é dividido pela conta
+inteira. Uma regra de limite de taxa da zona no plano gratuito conta por caminho e endereço durante 10 segundos e
+não filtra por hostname, então uma regra para `/mcp` atingiria também outros serviços da zona com esse caminho;
+nenhuma é proposta. O plano pago, a partir de 5 dólares por mês, é a saída se um limite de CPU ou de pedidos for
+atingido.
+
 ## O que fica registrado
 
 O código do servidor não grava log de pedidos, não tem banco, não usa cookie e não chama outro serviço. A
 observabilidade do Workers está desligada nos dois arquivos do Wrangler. A Cloudflare, que hospeda qualquer publicação, continua
 processando metadados de rede como o endereço do cliente, mantém registros próprios de segurança e uso
-agregado nos termos dela, e o limite de taxa conta pedidos por endereço durante um minuto. Isto não é uma
+agregado nos termos dela, o limite de taxa conta pedidos por endereço durante um minuto, e cada isolate guarda na
+memória o endereço e um contador pela janela de rajada de 10 segundos, até 1.000 endereços. Isto não é uma
 promessa de que não há logs.
 
 ## Rodar localmente

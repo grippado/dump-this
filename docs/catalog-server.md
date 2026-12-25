@@ -40,12 +40,35 @@ The rate limit uses the Cloudflare rate limiting binding keyed by client address
 debug and 600 in production. It is approximate and counted per Cloudflare location. Many users of one AI
 service can share an address, so the production value needs to be watched.
 
+The binding lets short bursts through: in the debug pilot 160 requests in 3 seconds all passed. So the Worker also
+refuses more than 100 requests in 10 seconds from one address, counted in the memory of each isolate, with 429 and
+`retry-after: 10`. This is best effort and not a global cap, and a refused request still counts as a Worker request.
+It has not run on Cloudflare.
+
+## Before production
+
+Stop the rollout and decide again if any of these happens during the first production window:
+
+| Signal | Stop when |
+|---|---|
+| CPU exceeded, error 1102 | any |
+| CPU time P99 | above 10 ms |
+| Daily requests of the account | above 50,000, half of the free plan |
+| Daily request limit, error 1027 | any |
+
+The pilot saw no 1102 in 563 requests, a P99 of 8.7 ms and a P999 of 25.5 ms, many of those requests being cheap
+refusals. That does not show behaviour under load. The free plan limit of 100,000 requests a day is shared by the
+whole account. A zone rate limiting rule on the free plan counts by path and address for 10 seconds and cannot
+match a hostname, so a rule for `/mcp` would also affect any other service on that path in the zone; none is
+proposed. The paid plan, from 5 US dollars a month, is the way out if a CPU or request limit is reached.
+
 ## What is recorded
 
 The server code writes no request log, keeps no database, sets no cookie and calls no other service. Workers
 observability is turned off in both Wrangler files. Cloudflare, which hosts any deployment, still processes network
 metadata such as the client address, keeps its own security and aggregate usage records under its own terms,
-and the rate limit counts requests by address for one minute. This is not a promise of no logs.
+the rate limit counts requests by address for one minute, and each isolate keeps the address and a counter in
+memory for the 10 second burst window, up to 1,000 addresses. This is not a promise of no logs.
 
 ## Run it locally
 
