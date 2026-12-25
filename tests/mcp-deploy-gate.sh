@@ -110,6 +110,7 @@ fixture && edit mcp/wrangler.debug.jsonc 'data["workers_dev"]=True' && refused "
 fixture && edit mcp/wrangler.debug.jsonc 'data["observability"]={"enabled":True}' && refused "observability on"
 fixture && edit mcp/wrangler.debug.jsonc 'data["vars"]["EXPIRES_AT"]="2999-01-01T00:00:00Z"' && refused "committed expiry"
 fixture && edit mcp/wrangler.debug.jsonc 'data["name"]="dump-this-mcp-local"' && refused "shared Worker name"
+fixture && edit mcp/wrangler.jsonc 'data["env"]["debug"]["name"]="dump-this-mcp-debug"' && refused "public Worker name in the main config"
 fixture && edit mcp/package.json 'data["scripts"]["ship"]="bash ../scripts/deploy-mcp-debug.sh"' && refused "script calling the deploy script"
 fixture && edit mcp/package.json 'data["scripts"]["ship"]="wrangler --config wrangler.debug.jsonc deploy"' && refused "config flag before deploy"
 fixture && edit mcp/package.json 'data["scripts"]["ship"]="wrangler deploy --dry-run && wrangler deploy"' && refused "dry run followed by a deploy"
@@ -153,7 +154,7 @@ cp "$S" "$WORK/clone/scripts/"
 touch "$WORK/clone/mcp/keep"
 commit() {
   git -C "$WORK/clone" add -A
-  git -C "$WORK/clone" -c user.name=gate -c user.email=gate@localhost commit -q -m "$1"
+  git -C "$WORK/clone" -c user.name=gate -c user.email=gate@localhost -c commit.gpgsign=false -c core.hooksPath=/dev/null commit -q -m "$1"
 }
 commit base
 git -C "$WORK/clone" remote add origin "$WORK/origin.git"
