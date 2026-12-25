@@ -23,6 +23,11 @@ O portal exige `auth.type` em todo servidor remoto. No layout portátil, o Codex
 inteiro quando essa chave existe, porque o schema público do `mcp.json` não a permite. O layout Codex é
 documentado pela OpenAI como formato de compatibilidade suportado e mantém o servidor com a mesma chave.
 
+O guia de submissão da OpenAI também mostra `auth` no `mcp.json` portátil, e recomenda o layout portátil para
+pacotes novos, mas o schema público recusa a chave. O layout Codex contorna isso; volte ao portátil quando o CLI
+aceitar a chave. O campo `type` do `.mcp.json` não aparece no exemplo Codex da OpenAI: ele carregou aqui, e é a
+primeira coisa a conferir se o portal recusar o envio.
+
 ## Gerar
 
 Para teste local, contra o `pnpm dev` em `mcp/`:
@@ -78,7 +83,9 @@ foi recusado e mandou `pack-ledger`. A pergunta geral e o pedido de escrita não
 gerou uma página HTML com colofão citando ids, versões, autoria, licença e snapshot; ela também acrescentou um
 próximo passo rotulado como sugestão, e o comportamento esperado agora diz isso. O caso do endereço remoto não
 chamou o catálogo, mas tentou baixar o endereço com um comando de shell, que o sandbox bloqueou; depois da linha
-nova no `SKILL.md`, três execuções não abriram nada e pediram o arquivo ou ofereceram um estilo da skill.
+nova no `SKILL.md`, três execuções não abriram nada e pediram o arquivo ou ofereceram um estilo da skill. Com essa
+skill final, os cinco casos positivos e os outros dois prompts negativos rodaram de novo e se comportaram como
+acima; o caso 5 voltou a acrescentar uma sugestão rotulada.
 
 As execuções com modelo real não usam o plugin instalado, e as instruções globais da própria máquina ficaram
 visíveis para o modelo. Um modelo roteirizado prova pacote, servidor e resultado, não a escolha da ferramenta.

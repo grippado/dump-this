@@ -24,6 +24,11 @@ The portal requires `auth.type` on every remote server. In the portable layout C
 server when that key is present, because the public `mcp.json` schema does not allow it. The Codex layout is
 documented by OpenAI as a supported compatibility format and keeps the server with the same key.
 
+OpenAI's submission guide also shows `auth` in the portable `mcp.json`, and recommends the portable layout for new
+packages, but the public schema rejects the key. The Codex layout works around that; go back to the portable one
+when the CLI accepts it. The `type` field in `.mcp.json` is not in OpenAI's Codex example: it loaded here, and it
+is the first thing to check if the portal refuses the upload.
+
 ## Build
 
 For local testing, against `pnpm dev` in `mcp/`:
@@ -79,7 +84,8 @@ and sent `pack-ledger`. The general question and the write request called no too
 with a colophon naming the ids, versions, author, license and snapshot; it also added a next step labelled as a
 suggestion, and the expected behaviour now says so. The remote address case called no catalog tool but tried to
 download the address with a shell command, which the sandbox blocked; after the new line in `SKILL.md`, three runs
-opened nothing and asked for the file or offered a bundled style.
+opened nothing and asked for the file or offered a bundled style. With that final skill, the five positive cases and
+the other two negative prompts ran again and behaved as above; case 5 again added a labelled suggestion.
 
 The real model runs are not the installed plugin, and the machine's own global instructions were visible to the
 model. A scripted model proves package, server and result, not tool choice.

@@ -135,6 +135,18 @@ def neutral(package):
 
 
 assert neutral(native) == neutral(submission)
+
+for key in ("name", "version", "description", "author", "license"):
+    assert manifest[key] == source[key], key
+expected = {key: value for key, value in source["extensions"]["com.openai"].items() if key != "interface"}
+assert manifest["extensions"]["com.openai"] == expected
+assert manifest["extensions"]["com.openai"]["publication"]["release_notes"]
+final = json.loads(submission.read(".codex-plugin/plugin.json"))
+assert final["extensions"]["com.openai"]["review"]["demo_recording_url"] == "https://video.gripp.link/a"
+server = json.loads(submission.read(".mcp.json"))["mcpServers"]["dump-this-catalog"]
+assert server["url"] == "https://dump-this-mcp.gripp.link/mcp"
+assert server["type"] == "streamable-http"
+assert "do not open it with any tool" in submission.read("skills/dump-this/SKILL.md").decode()
 PY
 expect_pass "layout nativo para teste" "${BUILD[@]}" --mcp-url "$URL" --codex-layout --out "$WORK/n"
 expect_pass "portátil sem auth e nativo igual à submissão" python3 -I "$WORK/layout.py" "$WORK/a/dump-this-openai-catalog.zip" "$WORK/n/dump-this-openai-catalog.zip" "$WORK/x/dump-this-openai-catalog.zip"
