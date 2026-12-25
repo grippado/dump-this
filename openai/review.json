@@ -30,7 +30,7 @@
         "description": "Make a page from the catalog",
         "prompt": "Use dump-this and the live catalog to make a calm, trustworthy report page from these notes: invoice processing went from 9 days to 6 days in November; three suppliers still send paper. Keep it as a file.",
         "tools_triggered": "recommend_combinations, get_catalog_item",
-        "expected_behavior": "Creates one self-contained HTML page with only the given facts, in the Mixxed Feel creative route, with a colophon naming the catalog ids and versions. Does not publish."
+        "expected_behavior": "Creates one self-contained HTML page that adds no fact beyond the notes and labels any suggestion as one, in the Mixxed Feel creative route, with a colophon naming the catalog ids and versions. Does not publish."
       }
     ],
     "negative": [

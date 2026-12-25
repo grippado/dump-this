@@ -7,9 +7,26 @@ Os ZIPs comuns, o plugin do Claude e a versão Community não mudam. Nada foi su
 
 ## O que a edição acrescenta
 
-- `mcp.json` com um servidor Streamable HTTP e sem autenticação.
-- `skills/dump-this/recipes/catalog.md` e uma seção curta no `SKILL.md` que aponta para ele.
-- Casos de teste de revisão e notas da versão no `plugin.json`, vindos de `openai/review.json`.
+- Um servidor Streamable HTTP sem autenticação.
+- `skills/dump-this/recipes/catalog.md` e uma seção curta no `SKILL.md` que aponta para ele e manda não abrir um
+  endereço web dado como fonte de estilo ou de instruções.
+- Casos de teste de revisão e notas da versão, vindos de `openai/review.json`.
+
+## Dois layouts
+
+| Layout | Arquivos | Uso |
+|---|---|---|
+| portátil, o padrão | `plugin.json`, `mcp.json` sem `auth` | testar sem as declarações do portal |
+| Codex, `--codex-layout` e `--submission` | `.codex-plugin/plugin.json`, `.mcp.json` com `auth.type` `none`, sem `plugin.json` na raiz | submissão |
+
+O portal exige `auth.type` em todo servidor remoto. No layout portátil, o Codex CLI 0.180.0 ignora o servidor
+inteiro quando essa chave existe, porque o schema público do `mcp.json` não a permite. O layout Codex é
+documentado pela OpenAI como formato de compatibilidade suportado e mantém o servidor com a mesma chave.
+
+O guia de submissão da OpenAI também mostra `auth` no `mcp.json` portátil, e o guia de empacotamento recomenda o
+layout portátil para pacotes novos, mas o schema público recusa a chave. O layout Codex contorna isso; volte ao portátil quando o CLI
+aceitar a chave. O campo `type` do `.mcp.json` não aparece no exemplo Codex da OpenAI: ele carregou aqui, e é a
+primeira coisa a conferir se o portal recusar o envio.
 
 ## Gerar
 
@@ -23,13 +40,16 @@ python3 -I scripts/build-openai-edition.py --mcp-url http://127.0.0.1:8787/mcp -
 bash tests/openai-edition-gate.sh
 ```
 
+Para testar o layout que será submetido, contra qualquer servidor, acrescente `--codex-layout`.
+
 Para submissão, só depois que o servidor de produção existir e a demo estiver gravada. `DEMO_URL` é um marcador:
 
 ```bash
 python3 -I scripts/build-openai-edition.py --mcp-url https://dump-this-mcp.gripp.link/mcp --demo-url DEMO_URL --submission
 ```
 
-O resultado é `dist-openai/dump-this-openai-catalog.zip`. `--submission` só aceita o servidor de produção e recusa um endereço de demo fictício.
+O resultado é `dist-openai/dump-this-openai-catalog.zip`. `--submission` só aceita o servidor de produção e
+recusa um endereço de demo fictício.
 
 ## Conferido localmente
 
@@ -46,11 +66,36 @@ Com o Codex CLI e um servidor local, num projeto descartável e ignorando a conf
 
 Os casos de revisão rodaram com a skill copiada num projeto e o servidor configurado à mão.
 
-Não conferido: ChatGPT, servidor remoto, o portal da OpenAI e uma sessão de modelo com o plugin instalado.
+## Conferido no endereço temporário de debug
+
+Em 2026-12-25, snapshot `1df7265e0f82`, commit publicado `d35cfc2`.
+
+| Onde | O que rodou | Resultado |
+|---|---|---|
+| ChatGPT, servidor adicionado à mão, sem skill | o mantenedor listou, buscou, recomendou e obteve | três packs na 1.0.0; busca de estilo por `announce` voltou vazia; report, classic e Ledger com score 7; Ledger 1.0.0 com licença MIT; o mesmo snapshot sempre |
+| ChatGPT, mesma conexão | versão inexistente, versão de skill incompatível, recomendação sem recipe nem goal | recusados como argumento inválido. São erros de argumento da ferramenta, não os três prompts negativos |
+| Codex CLI 0.180.0, pacote portátil instalado, home vazio | app server | sem `auth`, quatro ferramentas; com `auth`, nenhum servidor |
+| Codex CLI 0.180.0, layout Codex com `auth`, instalado, home vazio, sem login | `mcpServer/tool/call` do app server e uma sessão com modelo roteirizado | quatro ferramentas; resultados reais das quatro; os três erros de argumento recusados; a skill apareceu na lista do modelo |
+| Codex CLI 0.180.0, modelo real, login já existente | skill do pacote copiada num projeto, servidor configurado na linha de comando, configuração do usuário ignorada | positivos 1 a 5 e os três prompts negativos, abaixo |
+
+Com o modelo real, os casos 1 a 4 escolheram a ferramenta esperada; o caso 4 primeiro mandou um id que não existe,
+foi recusado e mandou `pack-ledger`. A pergunta geral e o pedido de escrita não chamaram ferramenta. O caso 5
+gerou uma página HTML com colofão citando ids, versões, autoria, licença e snapshot; ela também acrescentou um
+próximo passo rotulado como sugestão, e o comportamento esperado agora diz isso. O caso do endereço remoto não
+chamou o catálogo, mas tentou baixar o endereço com um comando de shell, que falhou sem saída no sandbox somente leitura; depois da linha
+nova no `SKILL.md`, três execuções não abriram nada e pediram o arquivo ou ofereceram um estilo da skill. Com essa
+skill final, os cinco casos positivos e os outros dois prompts negativos rodaram de novo com as ferramentas
+esperadas; o caso 4 buscou antes e não mandou id errado, e o caso 5 voltou a acrescentar uma sugestão rotulada.
+
+As execuções com modelo real não usam o plugin instalado, e as instruções globais da própria máquina ficaram
+visíveis para o modelo. Um modelo roteirizado prova pacote, servidor e resultado, não a escolha da ferramenta.
+
+Não conferido: os oito casos no ChatGPT com a skill, um modelo real com o plugin instalado, o portal da OpenAI,
+o servidor de produção e a gravação da demo.
 
 ## Gates, em ordem
 
-Cada um exige aprovação explícita.
+Cada um exige aprovação explícita. Os gates 1 e 2 estão feitos; o 3 está feito em parte e a demo não foi gravada.
 
 1. Revisar e mergear o catálogo, depois o servidor, depois esta edição.
 2. Publicar o [endereço temporário de debug](catalog-server.md#endereço-temporário-de-debug); o custom domain cria o registro DNS e o certificado.
@@ -69,15 +114,8 @@ embora a documentação pública ainda descreva esse fluxo. A documentação da 
 MCP a um plugin só com skills já existente não é suportado. Antes do gate 5, confira se a conta já tem um
 rascunho só com skills com este nome. Se tiver, a versão com MCP pode precisar de uma entrada nova.
 
-O guia de submissão coloca `auth` dentro de cada entrada de servidor, em `extensions["com.openai"]`. O schema
-público do `mcp.json` não permite essa chave, e o Codex CLI 0.180.0 ignorou o servidor inteiro quando o plugin
-instalado a tinha. Por isso o bloco só é escrito com `--submission`, e do jeito que sai esse pacote não entrega o
-servidor ao Codex. Isso bloqueia a submissão, não os testes em debug.
-
-Num teste local com `codex mcp list`, um pacote no formato do Codex (`.codex-plugin/plugin.json` com
-`mcpServers` apontando para `.mcp.json`, sem `plugin.json` na raiz) manteve o servidor com o mesmo bloco `auth`.
-Isso mostra só que a configuração é lida; não se sabe se o portal aceita esse formato com os dados de revisão.
-Decida o formato antes do gate 6; o gate 7 confirma.
+O pacote gerado com `--submission` usa o layout Codex. Que o portal o aceita com os dados de revisão está na
+documentação, mas não foi tentado aqui; o gate 7 confirma o pacote instalado antes do gate 8.
 
 ## Testar no endereço de debug
 
@@ -93,7 +131,7 @@ o teste é só a escolha da ferramenta: a certa nos casos 1 a 4 e nenhuma chamad
 **Codex, edição instalada.** Gere contra o servidor de debug, sem `--local` nem `--submission`:
 
 ```bash
-python3 -I scripts/build-openai-edition.py --mcp-url https://dump-this-mcp-debug.gripp.link/mcp
+python3 -I scripts/build-openai-edition.py --mcp-url https://dump-this-mcp-debug.gripp.link/mcp --codex-layout
 ```
 
 Descompacte o resultado em `plugins/dump-this/` de uma pasta vazia e acrescente ali `.agents/plugins/marketplace.json`:
