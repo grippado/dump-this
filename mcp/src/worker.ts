@@ -19,7 +19,7 @@ const BURST_KEYS = 1_000;
 const bursts = new Map<string, { since: number; count: number }>();
 
 function bursting(key: string, configured: string | undefined) {
-  const limit = Number(configured) || DEFAULT_BURST_LIMIT;
+  const limit = Math.max(DEFAULT_BURST_LIMIT, Number(configured) || 0);
   const now = Date.now();
   const current = bursts.get(key);
   if (current && now - current.since < BURST_WINDOW_MS) return ++current.count > limit;

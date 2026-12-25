@@ -40,8 +40,21 @@ describe("burst guard", () => {
     expect(statuses[100]).toBe(429);
     expect(keys).toHaveLength(100);
     expect((await send(env, "198.51.100.2")).status).not.toBe(429);
+    vi.setSystemTime(new Date("2030-01-01T00:00:09Z"));
+    const refused = await send(env, "198.51.100.1");
+    expect([refused.status, refused.headers.get("retry-after")]).toEqual([429, "10"]);
     vi.setSystemTime(new Date("2030-01-01T00:00:10Z"));
     expect((await send(env, "198.51.100.1")).status).not.toBe(429);
+  });
+
+  it("forgets the oldest client past 1000 and ignores a configured limit below the default", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2031-01-01T00:00:00Z"));
+    const env: Env = { ...counting().env, BURST_LIMIT: "5" };
+    for (let i = 0; i < 100; i++) expect((await send(env, "192.0.2.1")).status).not.toBe(429);
+    expect((await send(env, "192.0.2.1")).status).toBe(429);
+    for (let i = 0; i < 1000; i++) await send(env, `10.1.${i >> 8}.${i & 255}`);
+    expect((await send(env, "192.0.2.1")).status).not.toBe(429);
   });
 });
 

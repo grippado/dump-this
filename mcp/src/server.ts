@@ -77,7 +77,7 @@ export function createServer(snapshot: Snapshot, commit = ""): McpServer {
     {
       title: "Search the dump-this catalog",
       description:
-        "Filter catalog items by kind, tags and short lowercase keywords. All filters must match. Purpose tags such as announce or report are on recipes and packs, feeling tags on styles and packs, so omit kind to search by purpose across the catalog.",
+        "Filter catalog items by kind, tags and short lowercase keywords. All filters must match. Purpose tags such as announce or decide are on recipes and packs, feeling tags on styles and packs, and format tags such as report on every kind, so omit kind to search by purpose across the catalog.",
       inputSchema: z.strictObject({
         keywords: z.array(z.string().regex(/^[a-z0-9-]{2,24}$/)).max(5).optional(),
         kind: z.enum(KINDS).optional(),
