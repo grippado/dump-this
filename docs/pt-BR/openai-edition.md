@@ -100,11 +100,14 @@ Cada um exige aprovação explícita. Os gates 1 e 2 estão feitos; o 3 está fe
 1. Revisar e mergear o catálogo, depois o servidor, depois esta edição.
 2. Publicar o [endereço temporário de debug](catalog-server.md#endereço-temporário-de-debug); o custom domain cria o registro DNS e o certificado.
 3. Testar no ChatGPT e no Codex contra o servidor de debug e gravar a demo.
-4. Acrescentar a rota de produção, publicar `dump-this-mcp.gripp.link` com `SOURCE_COMMIT` no commit publicado
-   e mergear a atualização das páginas de privacidade, segurança e servidor, que hoje dizem que não existe publicação de produção.
-5. Verificar o publicador e o domínio no portal. O token do domínio vai na variável `OPENAI_CHALLENGE_TOKEN`.
+4. Publicar o [endereço de produção](catalog-server.md#endereço-de-produção), rodar `scripts/mcp-verify.py`,
+   passar as primeiras 24 horas dentro dos limites de parada e então mergear a atualização das páginas de
+   privacidade, segurança e servidor, que hoje dizem que não existe publicação de produção.
+5. Verificar o publicador e o domínio no portal. O token do domínio é o secret `OPENAI_CHALLENGE_TOKEN`.
 6. Subir a versão, lançar e gerar com `--submission`, que exige o endereço de produção e o link da demo.
-7. Instalar exatamente esse pacote e confirmar que as quatro ferramentas aparecem. Se não aparecerem, parar e não submeter.
+7. Instalar exatamente esse pacote num Codex vazio e confirmar que as quatro ferramentas aparecem. Se não
+   aparecerem, parar e não submeter. Com um modelo real, rodar os cinco casos positivos e os três negativos e
+   gravar a demo.
 8. Submeter.
 
 ## Risco em aberto no portal

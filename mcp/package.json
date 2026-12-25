@@ -12,7 +12,7 @@
     "dev": "wrangler dev --env debug --ip 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "wrangler deploy --env production --dry-run --outdir .wrangler/dry-run",
+    "build": "wrangler deploy --config wrangler.production.jsonc --dry-run --outdir .wrangler/dry-run",
     "build:debug": "wrangler deploy --config wrangler.debug.jsonc --dry-run --outdir .wrangler/dry-run-debug"
   },
   "dependencies": {

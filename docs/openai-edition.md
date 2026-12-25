@@ -101,11 +101,13 @@ Each needs an explicit approval. Gates 1 and 2 are done; gate 3 is partly done a
 1. Review and merge the catalog, then the server, then this edition.
 2. Deploy the [temporary debug address](catalog-server.md#temporary-debug-address); the custom domain creates its DNS record and certificate.
 3. Test from ChatGPT and Codex against the debug server and record the demo.
-4. Add the production route, deploy `dump-this-mcp.gripp.link` with `SOURCE_COMMIT` set to the deployed commit
-   and merge the update of the privacy, security and server pages, which today say there is no production deployment.
-5. Verify the publisher and the domain in the portal. The domain token goes in the `OPENAI_CHALLENGE_TOKEN` variable.
+4. Deploy the [production address](catalog-server.md#production-address), run `scripts/mcp-verify.py`, hold the
+   first 24 hours under the stop thresholds and then merge the update of the privacy, security and server pages,
+   which today say there is no production deployment.
+5. Verify the publisher and the domain in the portal. The domain token is the `OPENAI_CHALLENGE_TOKEN` secret.
 6. Bump the version, release and build with `--submission`, which needs the production address and the demo link.
-7. Install that exact package and confirm the four tools are listed. If they are not, stop and do not submit.
+7. Install that exact package in an empty Codex home and confirm the four tools are listed. If they are not, stop
+   and do not submit. With a real model, run the five positive and three negative cases and record the demo.
 8. Submit.
 
 ## Open risk in the portal

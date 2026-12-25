@@ -187,7 +187,8 @@ describe("http surface", () => {
   it("keeps Workers observability off and never deploys without a limiter by default", () => {
     const config = JSON.parse(readFileSync(`${root}/wrangler.jsonc`, "utf8"));
     expect(config.observability.enabled).toBe(false);
-    expect([config.env.debug.name, config.env.production.name]).not.toContain(config.name);
+    expect(config.env.debug.name).not.toBe(config.name);
+    expect(Object.keys(config.env)).toEqual(["debug"]);
   });
   it("logs the request line and nothing from the body", () => {
     expect(output).toContain("POST /mcp");
