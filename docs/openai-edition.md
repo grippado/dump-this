@@ -83,7 +83,7 @@ With the real model, cases 1 to 4 chose the expected tool; case 4 first sent an 
 and sent `pack-ledger`. The general question and the write request called no tool. Case 5 produced one HTML page
 with a colophon naming the ids, versions, author, license and snapshot; it also added a next step labelled as a
 suggestion, and the expected behaviour now says so. The remote address case called no catalog tool but tried to
-download the address with a shell command, which the sandbox blocked; after the new line in `SKILL.md`, three runs
+download the address with a shell command, which failed under the read-only sandbox without output; after the new line in `SKILL.md`, three runs
 opened nothing and asked for the file or offered a bundled style. With that final skill, the five positive cases and
 the other two negative prompts ran again and behaved as above; case 5 again added a labelled suggestion.
 

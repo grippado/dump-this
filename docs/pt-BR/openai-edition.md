@@ -82,7 +82,7 @@ Com o modelo real, os casos 1 a 4 escolheram a ferramenta esperada; o caso 4 pri
 foi recusado e mandou `pack-ledger`. A pergunta geral e o pedido de escrita não chamaram ferramenta. O caso 5
 gerou uma página HTML com colofão citando ids, versões, autoria, licença e snapshot; ela também acrescentou um
 próximo passo rotulado como sugestão, e o comportamento esperado agora diz isso. O caso do endereço remoto não
-chamou o catálogo, mas tentou baixar o endereço com um comando de shell, que o sandbox bloqueou; depois da linha
+chamou o catálogo, mas tentou baixar o endereço com um comando de shell, que falhou sem saída no sandbox somente leitura; depois da linha
 nova no `SKILL.md`, três execuções não abriram nada e pediram o arquivo ou ofereceram um estilo da skill. Com essa
 skill final, os cinco casos positivos e os outros dois prompts negativos rodaram de novo e se comportaram como
 acima; o caso 5 voltou a acrescentar uma sugestão rotulada.
