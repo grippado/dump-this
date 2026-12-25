@@ -57,7 +57,7 @@ Each needs an explicit approval.
 2. Deploy the [temporary debug address](catalog-server.md#temporary-debug-address); the custom domain creates its DNS record and certificate.
 3. Test from ChatGPT and Codex against the debug server and record the demo.
 4. Add the production route, deploy `dump-this-mcp.gripp.link` with `SOURCE_COMMIT` set to the deployed commit
-   and merge the update of the privacy, security and server pages, which today say nothing is deployed.
+   and merge the update of the privacy, security and server pages, which today say there is no production deployment.
 5. Verify the publisher and the domain in the portal. The domain token goes in the `OPENAI_CHALLENGE_TOKEN` variable.
 6. Bump the version, release and build with `--submission`, which needs the production address and the demo link.
 7. Install that exact package and confirm the four tools are listed. If they are not, stop and do not submit.
@@ -88,7 +88,8 @@ Two separate tracks. Record for each case: the tool chosen, its arguments, the r
 **ChatGPT, server only.** At `https://chatgpt.com/plugins`, choose the plus button, **Add custom MCP server**,
 enter `https://dump-this-mcp-debug.gripp.link/mcp` with no authentication, accept the risk warning and create it
 as a plugin. Confirm four tools. This tests the server without the skill: run positive cases 1 to 4 and the three
-negative cases. Positive case 5 needs the skill. Custom servers depend on the account and workspace policy.
+negative cases. Positive case 5 needs the skill. The expected behaviour in that file assumes the skill, so here
+the test is only the tool choice: the right tool in cases 1 to 4 and no call in the negative ones. Custom servers depend on the account and workspace policy.
 
 **Codex, installed edition.** Build against the debug server, without `--local` or `--submission`:
 
@@ -103,7 +104,16 @@ Unzip the result into `plugins/dump-this/` of an empty folder and add `.agents/p
   "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}, "category": "Productivity"}]}
 ```
 
-From that folder:
+From that folder, in an empty Codex home so your own setup is not touched. Sign in there, and note that skills
+kept elsewhere in your home folder are still visible:
+
+```bash
+export CODEX_HOME="$(mktemp -d)"
+```
+
+```bash
+codex login
+```
 
 ```bash
 codex plugin marketplace add "$PWD"
@@ -128,7 +138,8 @@ codex plugin remove dump-this@local-debug
 codex plugin marketplace remove local-debug
 ```
 
-The test passes when the eight cases behave as written and the fallback names no catalog id.
+The Codex track passes when the eight cases behave as written and the fallback names no catalog id. Then run
+`codex logout` and close that terminal.
 
 ## Demo script
 

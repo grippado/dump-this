@@ -72,7 +72,8 @@ O último comando atende em `http://127.0.0.1:8787/mcp`. Não precisa de conta n
 
 | Ambiente | Worker | Hostname proposto |
 |---|---|---|
-| debug | `dump-this-mcp-debug` | `dump-this-mcp-debug.gripp.link` |
+| local, `env.debug` | `dump-this-mcp-local` | nenhum |
+| debug temporário, `wrangler.debug.jsonc` | `dump-this-mcp-debug` | `dump-this-mcp-debug.gripp.link` |
 | production | `dump-this-mcp` | `dump-this-mcp.gripp.link` |
 
 O hostname de produção não existe. Nenhum ambiente de `mcp/wrangler.jsonc` tem rota e os dois têm
@@ -122,7 +123,15 @@ certificados mesmo depois da remoção.
 ferramentas e uma chamada que devolva o `deployment.commit` do commit publicado:
 
 ```bash
+curl -s https://dump-this-mcp-debug.gripp.link/
+```
+
+```bash
 npx @modelcontextprotocol/inspector@2.20.0 --cli https://dump-this-mcp-debug.gripp.link/mcp --transport http --method tools/list
+```
+
+```bash
+npx @modelcontextprotocol/inspector@2.20.0 --cli https://dump-this-mcp-debug.gripp.link/mcp --transport http --method tools/call --tool-name list_catalog
 ```
 
 **Remover.** Na pasta `mcp/`:

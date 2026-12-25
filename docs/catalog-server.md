@@ -71,7 +71,8 @@ The last command serves `http://127.0.0.1:8787/mcp`. No Cloudflare account or lo
 
 | Environment | Worker | Proposed hostname |
 |---|---|---|
-| debug | `dump-this-mcp-debug` | `dump-this-mcp-debug.gripp.link` |
+| local, `env.debug` | `dump-this-mcp-local` | none |
+| temporary debug, `wrangler.debug.jsonc` | `dump-this-mcp-debug` | `dump-this-mcp-debug.gripp.link` |
 | production | `dump-this-mcp` | `dump-this-mcp.gripp.link` |
 
 The production hostname does not exist. No environment in `mcp/wrangler.jsonc` has a route and both have
@@ -120,7 +121,15 @@ network metadata, and the hostname stays in public certificate transparency logs
 call that returns the `deployment.commit` of the deployed commit:
 
 ```bash
+curl -s https://dump-this-mcp-debug.gripp.link/
+```
+
+```bash
 npx @modelcontextprotocol/inspector@2.20.0 --cli https://dump-this-mcp-debug.gripp.link/mcp --transport http --method tools/list
+```
+
+```bash
+npx @modelcontextprotocol/inspector@2.20.0 --cli https://dump-this-mcp-debug.gripp.link/mcp --transport http --method tools/call --tool-name list_catalog
 ```
 
 **Remove it.** From `mcp/`:

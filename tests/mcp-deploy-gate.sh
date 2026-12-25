@@ -41,22 +41,34 @@ if debug.get("observability") != {"enabled": False}:
 if "limits" in debug:
     errors.append("debug must not set paid plan limits")
 local = main["env"]["debug"]
-if debug.get("name") != local["name"] or debug.get("ratelimits") != local["ratelimits"]:
-    errors.append("debug name or rate limit differs from env.debug")
+taken = [main["name"], *(block["name"] for block in main["env"].values())]
+if debug.get("name") != "dump-this-mcp-debug" or debug["name"] in taken:
+    errors.append("the public debug Worker name must not be used by the main config")
+if debug.get("ratelimits") != local["ratelimits"]:
+    errors.append("debug rate limit differs from env.debug")
 if debug.get("vars") != {**local["vars"], "EXPIRES_AT": ""}:
     errors.append("debug vars must be env.debug plus an empty EXPIRES_AT")
 if debug.get("main") != main["main"] or debug.get("compatibility_date") != main["compatibility_date"]:
     errors.append("debug entry point or compatibility date differs")
 
-deploys = re.compile(r"wrangler[^\n]*\b(deploy|publish|versions upload)\b|deploy-mcp-debug|wrangler-action|CLOUDFLARE_API|CF_API")
-for path in sorted((root / ".github/workflows").glob("*.y*ml")):
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if deploys.search(line) and "--dry-run" not in line:
-            errors.append(f"{path.name}: {line.strip()}")
-scripts = json.loads((root / "mcp/package.json").read_text(encoding="utf-8"))["scripts"]
-for name, command in scripts.items():
-    if "wrangler deploy" in command and "--dry-run" not in command:
-        errors.append(f"package script {name} deploys")
+deploys = re.compile(r"wrangler\b.*\b(deploy|publish|versions)\b|deploy-mcp-debug|wrangler-action|CLOUDFLARE_API|CF_API")
+
+
+def commands(text):
+    for line in text.replace("\\\n", " ").splitlines():
+        yield from re.split(r"&&|\|\||;|\|", line)
+
+
+sources = [(p.name, p.read_text(encoding="utf-8")) for p in sorted((root / ".github/workflows").glob("*.y*ml"))]
+package = json.loads((root / "mcp/package.json").read_text(encoding="utf-8"))
+sources += [(f"package script {name}", command) for name, command in package["scripts"].items()]
+for label, text in sources:
+    for command in commands(text):
+        if deploys.search(command) and "--dry-run" not in command:
+            errors.append(f"{label} deploys: {command.strip()}")
+configs = sorted(p.relative_to(root).as_posix() for p in root.glob("**/wrangler*.*") if "node_modules" not in p.parts and ".wrangler" not in p.parts and ".worktrees" not in p.relative_to(root).parts)
+if configs != ["mcp/wrangler.debug.jsonc", "mcp/wrangler.jsonc"]:
+    errors.append(f"unexpected Wrangler config files: {configs}")
 
 for error in errors:
     print(f"mcp-deploy: {error}", file=sys.stderr)
@@ -97,12 +109,22 @@ fixture && edit mcp/wrangler.debug.jsonc 'data["routes"]=[{"pattern":"*.gripp.li
 fixture && edit mcp/wrangler.debug.jsonc 'data["workers_dev"]=True' && refused "workers_dev on"
 fixture && edit mcp/wrangler.debug.jsonc 'data["observability"]={"enabled":True}' && refused "observability on"
 fixture && edit mcp/wrangler.debug.jsonc 'data["vars"]["EXPIRES_AT"]="2999-01-01T00:00:00Z"' && refused "committed expiry"
+fixture && edit mcp/wrangler.debug.jsonc 'data["name"]="dump-this-mcp-local"' && refused "shared Worker name"
+fixture && edit mcp/package.json 'data["scripts"]["ship"]="bash ../scripts/deploy-mcp-debug.sh"' && refused "script calling the deploy script"
+fixture && edit mcp/package.json 'data["scripts"]["ship"]="wrangler --config wrangler.debug.jsonc deploy"' && refused "config flag before deploy"
+fixture && edit mcp/package.json 'data["scripts"]["ship"]="wrangler deploy --dry-run && wrangler deploy"' && refused "dry run followed by a deploy"
+fixture && printf '      - run: |\n          npx wrangler \\\n            deploy\n' >>"$WORK/repo/.github/workflows/ci.yml" && refused "continued line in a workflow"
+fixture && cp "$WORK/repo/mcp/wrangler.debug.jsonc" "$WORK/repo/mcp/wrangler.other.jsonc" && refused "another Wrangler file"
 fixture && edit mcp/wrangler.debug.jsonc 'del data["ratelimits"]' && refused "no rate limit"
 fixture && edit mcp/package.json 'data["scripts"]["ship"]="wrangler deploy --config wrangler.debug.jsonc"' && refused "deploy in a package script"
 fixture && printf '      - run: bash scripts/deploy-mcp-debug.sh\n' >>"$WORK/repo/.github/workflows/ci.yml" && refused "deploy in a workflow"
 
+mkdir -p "$WORK/bin"
+printf '#!/usr/bin/env bash\necho "REACHED WRANGLER $*"\n' >"$WORK/bin/pnpm"
+chmod +x "$WORK/bin/pnpm"
+
 deploy() {
-  env -u CI -u CONFIRM_DEBUG_DEPLOY "$@" 2>&1
+  env -u CI -u CONFIRM_DEBUG_DEPLOY PATH="$WORK/bin:$PATH" "$@" 2>&1
 }
 
 says() {
@@ -119,17 +141,55 @@ says() {
 
 S="$ROOT/scripts/deploy-mcp-debug.sh"
 says "set CONFIRM_DEBUG_DEPLOY" bash "$S"
-says "never runs in CI" CI=true CONFIRM_DEBUG_DEPLOY=dump-this-mcp-debug.gripp.link bash "$S"
+says "never runs in CI" CI=true bash "$S"
 says "between 1 and 14" bash "$S" --days 15
 says "between 1 and 14" bash "$S" --days 0
 says "usage" bash "$S" --yes
 
+git init -q --bare "$WORK/origin.git"
+git init -q -b main "$WORK/clone"
+mkdir -p "$WORK/clone/scripts" "$WORK/clone/mcp"
+cp "$S" "$WORK/clone/scripts/"
+touch "$WORK/clone/mcp/keep"
+commit() {
+  git -C "$WORK/clone" add -A
+  git -C "$WORK/clone" -c user.name=gate -c user.email=gate@localhost commit -q -m "$1"
+}
+commit base
+git -C "$WORK/clone" remote add origin "$WORK/origin.git"
+git -C "$WORK/clone" push -q origin main
+
+C="$WORK/clone/scripts/deploy-mcp-debug.sh"
+YES=CONFIRM_DEBUG_DEPLOY=dump-this-mcp-debug.gripp.link
+out=$(deploy "$YES" bash "$C") || true
+if [[ "$out" == *"REACHED WRANGLER exec wrangler deploy --config wrangler.debug.jsonc --var SOURCE_COMMIT:"*"--var EXPIRES_AT:"* ]]; then
+  ok
+else
+  no "a clean commit on main did not reach wrangler: $out"
+fi
+touch "$WORK/clone/dirty"
+says "working tree has changes" "$YES" bash "$C"
+commit ahead
+says "HEAD is not on origin/main" "$YES" bash "$C"
+
+contains() {
+  unzip -p "$1" >"$WORK/content" || return 2
+  grep -q "mcp-debug" "$WORK/content"
+}
+
 if bash "$ROOT/scripts/build-dist.sh" "$WORK/dist" >/dev/null; then
-  found=0
   for archive in "$WORK"/dist/*.zip; do
-    if unzip -p "$archive" | grep -q "mcp-debug"; then found=1; fi
+    status=0
+    contains "$archive" || status=$?
+    if [ "$status" -eq 1 ]; then ok; else no "$(basename "$archive") names the debug address or cannot be read"; fi
+    cp "$archive" "$WORK/tainted.zip"
+    python3 -I -c 'import sys,zipfile
+with zipfile.ZipFile(sys.argv[1]) as z: items=[(n,z.read(n)) for n in z.namelist()]
+with zipfile.ZipFile(sys.argv[1],"w") as z:
+    z.writestr("0-first.txt","dump-this-mcp-debug")
+    for n,b in items: z.writestr(n,b)' "$WORK/tainted.zip"
+    if contains "$WORK/tainted.zip"; then ok; else no "a tainted $(basename "$archive") was not caught"; fi
   done
-  if [ "$found" -eq 0 ]; then ok; else no "a released ZIP names the debug address"; fi
 else
   no "the dist build failed"
 fi
