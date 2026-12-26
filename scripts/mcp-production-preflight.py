@@ -12,7 +12,7 @@ API = "https://api.cloudflare.com/client/v4"
 ZONE = "gripp.link"
 DEFAULT_NAME = "dump-this-mcp"
 DEFAULT_HOST = "dump-this-mcp.gripp.link"
-PAID_RATE_PLAN_IDS = ()
+PAID_RATE_PLAN_IDS = ("workers_paid",)
 
 
 class Refused(Exception):

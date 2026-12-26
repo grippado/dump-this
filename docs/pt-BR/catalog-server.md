@@ -248,8 +248,8 @@ dividem a cota. Os analytics da Cloudflare são amostrados e chegam com atraso, 
 script, nem o binding de limite de taxa, nem a proteção de rajada é um teto rígido.
 
 A regra de CPU é dura com pouco tráfego: com menos de 100 pedidos o P99 fica perto do máximo. O Worker de debug
-mostrou P99 de 14,6 ms em 938 pedidos num dia, acima do limite de 10 ms. O limite continua valendo: **o deploy de produção
-fica bloqueado até um piloto com gate cumpri-lo.** Como linhas amostradas dão saída 3, a menos que haja uma parada, uma janela saudável pode
+mostrou P99 de 14,6 ms em 938 pedidos num dia, acima do limite de 10 ms. O limite continua valendo no plano Free. A conta do
+mantenedor está no Workers Paid, então a produção segue a seção abaixo, inclusive nos comandos. Como linhas amostradas dão saída 3, a menos que haja uma parada, uma janela saudável pode
 nunca retornar 0.
 
 **Parar e voltar.** Na pasta `mcp/`. Depois do primeiro deploy não há versão anterior, então parar significa
@@ -284,11 +284,11 @@ este nome, e a resposta é `n`.
 pnpm exec wrangler secret put OPENAI_CHALLENGE_TOKEN --config wrangler.production.jsonc --env ""
 ```
 
-## Produção no Workers Paid (preparada, não contratada)
+## Produção no Workers Paid (plano contratado, sem deploy)
 
 `mcp/wrangler.production.paid.jsonc` é o arquivo de produção mais `limits.cpu_ms: 100`. O Worker, o endereço, o
-limite de taxa, as origens e o código são os mesmos, e a observabilidade continua desligada. **Nenhum plano pago foi
-contratado e nada foi publicado.** Os limiares do Free, inclusive a regra de 10 ms, não mudam; o preflight ficou mais
+limite de taxa, as origens e o código são os mesmos, e a observabilidade continua desligada. **O mantenedor contratou o Workers Paid em 2026-12-26.
+Nada foi publicado.** Os limiares do Free, inclusive a regra de 10 ms, não mudam; o preflight ficou mais
 restrito nos dois planos e agora precisa de leitura de cobrança.
 
 **Por que 100 ms.** O padrão do Paid é 30 s de CPU por pedido. O maior pedido amostrado no endereço temporário de
@@ -317,11 +317,18 @@ python3 -I scripts/mcp-production-watch.py --plan paid --since 2030-01-01T00:00:
 
 O monitor não confere em que plano a conta está. Depois de um cancelamento, rode com `--plan free`.
 
-**Preflight.** O token também precisa de leitura de cobrança, nos dois planos. A Cloudflare não documenta o
-identificador do Workers Paid na lista de assinaturas, então **`--plan paid` recusa hoje**: depois de contratar, leia
-o identificador e inclua em `PAID_RATE_PLAN_IDS` numa mudança revisada. Sem `--plan paid` ele recusa qualquer
-assinatura não expirada que tenha preço ou cite Workers, porque no Paid um deploy sem `cpu_ms` receberia o padrão de
-30 s. Ele não desfaz uma troca de plano feita entre a leitura e o envio.
+**Preflight.** O token também precisa de leitura de cobrança, nos dois planos. `--plan paid` só segue com uma
+assinatura cujo identificador de plano seja exatamente `workers_paid`, como lido na lista de assinaturas depois da
+contratação; qualquer outro identificador é recusado. Sem `--plan paid` ele recusa qualquer assinatura não expirada
+que tenha preço ou cite Workers, então nesta conta a rota Free recusa. Ele não desfaz uma troca de plano feita entre a
+leitura e o envio.
+
+**O que o monitor enxerga e o que não enxerga.** Com `--plan paid` ele também lê os limites que a API declara para os
+dois conjuntos de dados e dá saída 3 se uma consulta não puder cobrir 31 dias de histórico (em 2026-12-26: 90 dias
+guardados, 32 por consulta). Isso é a janela da consulta, não prova de que todo dia tem linhas: ele imprime o primeiro
+dia que tem. As linhas de analytics podem ser amostradas; a Cloudflare diz que
+[não há amostragem em volumes pequenos](https://developers.cloudflare.com/analytics/graphql-api/sampling/), sem dar um
+número, e uma linha amostrada do Worker continua dando saída 3.
 
 **Custo.** Segundo os [preços do Workers](https://developers.cloudflare.com/workers/platform/pricing/): mínimo de
 US$ 5 por mês por conta, com 10 milhões de pedidos e 30 milhões de ms de CPU incluídos, depois US$ 0,30 por milhão de
@@ -346,9 +353,33 @@ também vale para a conta inteira e passa a valer no
 [fim do período de cobrança](https://developers.cloudflare.com/billing/manage/cancel-subscription/), sem devolver o
 tempo não usado. Não foi testado o que acontece então com um Worker que declara `cpu_ms`.
 
-**Rollback** é o mesmo de cima, com o arquivo pago nos comandos. No primeiro deploy, significa apagar só este
-Worker; isso não cancela a assinatura. Numa conta Paid, não volte a um commit anterior a esta seção, cujo script não
-confere o plano, nem a uma versão enviada sem `cpu_ms`.
+**Gate do deploy, cada passo com a própria aprovação.**
 
-**Antes de pagar.** Confirme no portal que um plugin com servidor MCP pode ser criado com este nome. Se não puder, o
-plano ainda não serviria ao objetivo.
+1. Merge, com o CI verde na `main`.
+2. `--plan paid --dry-run` e depois o preflight sozinho, que só lê:
+   `python3 -I scripts/mcp-production-preflight.py --plan paid`.
+3. Deploy com `--plan paid` a partir desse commit, num terminal. Se o Wrangler pedir para substituir algo, digite `n`.
+4. Abra o `wrangler tail` deste Worker antes dos testes. Ele transmite cada invocação e o resultado dela
+   (`ok`, `exceededCpu`, `exception`) e [não armazena nada](https://developers.cloudflare.com/workers/observability/logs/real-time-logs/).
+   Ele mostra na tela cabeçalhos e dados de localização do pedido, então não salve em arquivo.
+
+```bash
+pnpm exec wrangler tail --config wrangler.production.paid.jsonc --env "" --format json
+```
+
+5. Rode a conferência sem `--burst` e depois com ele, a partir do commit publicado.
+6. Leia o monitor com `--plan paid` logo depois, e após 1, 6 e 24 horas.
+
+**Aceite da primeira janela.** Saída 0 aprova. Se o único motivo da saída 3 for amostragem, continua não sendo
+aprovação: o mantenedor decide com a conferência e os resultados do tail em mãos, e o P99 de CPU fica sem prova.
+Prová-lo exige CPU por invocação, ou seja, ligar o Workers Logs por uma janela limitada; isso guarda o endereço de quem
+chama por 7 dias, muda o que é registrado e precisa de aprovação própria.
+
+**Alertas.** Estes arquivos não configuram nenhum. Um alerta de uso ou orçamento por e-mail, na página de cobrança, só
+avisa. Um limite de gasto para todos os Workers da conta, por isso não é recomendado.
+
+**Rollback.** No primeiro deploy não há versão anterior, então parar significa apagar só este Worker, com
+`pnpm exec wrangler delete --config wrangler.production.paid.jsonc --env ""`, depois confirmar que o Worker, o custom
+domain e o registro DNS sumiram e apagar o certificado. Isso não cancela a assinatura. Do segundo deploy em diante, use
+`wrangler deployments list` e `wrangler rollback VERSION_ID` com o arquivo pago. Não volte a um commit anterior a esta
+seção, cujo script não confere o plano, nem a uma versão enviada sem `cpu_ms`.
