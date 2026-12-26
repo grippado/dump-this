@@ -65,7 +65,7 @@ refusals. A later reading of the same Worker, 938 requests in one day, showed a 
 reading shows behaviour under load. The free plan limit of 100,000 requests a day is shared by the
 whole account. A zone rate limiting rule on the free plan counts by path and address for 10 seconds and cannot
 match a hostname, so a rule for `/mcp` would also affect any other service on that path in the zone; none is
-proposed. The paid plan, from 5 US dollars a month, is the way out if a CPU or request limit is reached.
+proposed. Moving to a paid plan is not part of this rollout.
 
 ## What is recorded
 
@@ -225,8 +225,9 @@ Right after the check with `--burst`, read the Cloudflare aggregates once from t
 python3 -I scripts/mcp-production-watch.py --since 2030-01-01T00:00:00Z
 ```
 
-Exit 4 is expected on this first reading if the 429 answers are about as many as the check printed. A stop still
-counts. For the readings after 1, 6 and 24 hours, run the check again without `--burst` before each one, so the window has
+Exit 4 is expected on this first reading if the 429 answers are about as many as the check printed, and exit 3 is
+possible, above all when the rows are sampled. Exit 3 is never a pass: read once more if the data is late, and if it
+is still 3, do not move to the next gate and take it to the maintainer. A stop still counts. For the readings after 1, 6 and 24 hours, run the check again without `--burst` before each one, so the window has
 real calls, and set `--since` to just after the burst. If the aggregates have not arrived yet, read again a few
 minutes later. Read the aggregates on any report too.
 
@@ -243,7 +244,9 @@ share the quota. Cloudflare's analytics are sampled and arrive late, so they are
 the rate limit binding nor the burst guard is a hard cap.
 
 The CPU rule is strict on little traffic: with fewer than 100 requests the P99 is close to the maximum. The debug
-Worker showed a P99 of 14.6 ms over 938 requests in one day, above the threshold, so the first window may well stop.
+Worker showed a P99 of 14.6 ms over 938 requests in one day, above the 10 ms limit. The limit stands: **the production
+deploy is blocked until a gated pilot meets it.** Because sampled rows always give exit 3, a healthy window may never
+return 0.
 
 **Stop and roll back.** From `mcp/`. After the first deploy there is no earlier version, so stopping means removing
 the Worker:

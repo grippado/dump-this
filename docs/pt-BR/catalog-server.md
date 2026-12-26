@@ -65,8 +65,7 @@ mesmo Worker, com 938 pedidos num dia, mostrou P99 de 14,6 ms, acima do limite. 
 leituras mostra o comportamento sob carga. O limite de 100.000 pedidos por dia do plano gratuito é dividido pela conta
 inteira. Uma regra de limite de taxa da zona no plano gratuito conta por caminho e endereço durante 10 segundos e
 não filtra por hostname, então uma regra para `/mcp` atingiria também outros serviços da zona com esse caminho;
-nenhuma é proposta. O plano pago, a partir de 5 dólares por mês, é a saída se um limite de CPU ou de pedidos for
-atingido.
+nenhuma é proposta. Passar para um plano pago não faz parte deste rollout.
 
 ## O que fica registrado
 
@@ -230,7 +229,8 @@ python3 -I scripts/mcp-production-watch.py --since 2030-01-01T00:00:00Z
 ```
 
 Saída 4 é esperada nesta primeira leitura se as respostas 429 forem mais ou menos tantas quantas a conferência
-mostrou. Uma parada continua valendo. Para as leituras de 1, 6 e 24 horas, rode antes de cada uma a conferência de
+mostrou, e a saída 3 é possível, sobretudo com linhas amostradas. Saída 3 nunca é aprovação: leia mais uma vez se o
+dado estiver atrasado e, se continuar 3, não avance de gate e leve ao mantenedor. Uma parada continua valendo. Para as leituras de 1, 6 e 24 horas, rode antes de cada uma a conferência de
 novo sem `--burst`, para a janela ter chamadas reais, e ponha em `--since` o instante logo depois da rajada. Se os
 agregados ainda não chegaram, leia de novo alguns minutos depois. Leia os agregados também a
 cada relato.
@@ -248,7 +248,9 @@ dividem a cota. Os analytics da Cloudflare são amostrados e chegam com atraso, 
 script, nem o binding de limite de taxa, nem a proteção de rajada é um teto rígido.
 
 A regra de CPU é dura com pouco tráfego: com menos de 100 pedidos o P99 fica perto do máximo. O Worker de debug
-mostrou P99 de 14,6 ms em 938 pedidos num dia, acima do limite, então a primeira janela pode muito bem parar.
+mostrou P99 de 14,6 ms em 938 pedidos num dia, acima do limite, então esse limite continua valendo: **o deploy de produção
+fica bloqueado até um piloto com gate cumpri-lo.** Como linhas amostradas sempre dão saída 3, uma janela saudável pode
+nunca retornar 0.
 
 **Parar e voltar.** Na pasta `mcp/`. Depois do primeiro deploy não há versão anterior, então parar significa
 remover o Worker:
