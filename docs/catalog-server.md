@@ -194,7 +194,7 @@ and clears `CLOUDFLARE_ENV`, which would otherwise answer prompts alone or uploa
 address.
 
 Right before Wrangler it runs `scripts/mcp-production-preflight.py`, which only reads and needs
-`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, the same ones Wrangler uses. It goes on only if the Worker,
+`CLOUDFLARE_API_TOKEN` (which also needs billing read access) and `CLOUDFLARE_ACCOUNT_ID`, the same ones Wrangler uses. It goes on only if the Worker,
 the custom domain and the DNS record are all unused, or all already bound to each other. A mixed state, a route
 covering the name, another account, a list it cannot read in full or an API error stop the deploy. It cannot close
 the gap between its reading and the upload. The script also drops every other `CLOUDFLARE_*`, `WRANGLER_*`
@@ -204,7 +204,7 @@ Wrangler uploads the Worker before it attaches the domain. If the second step fa
 `n`, a Worker without a domain stays and the next run is refused: check it in the dashboard, delete it and start
 again. **If Wrangler asks to replace anything, type `n`: its default is yes, so Enter replaces.** A commit behind
 `origin/main` needs `--rollback`. A deploy of the file without the script serves 503 on `/mcp`; that guard only
-checks that a commit was given, not where the code came from. No other file declares the name `dump-this-mcp`,
+checks that a commit was given, not where the code came from. Only the two production files declare the name `dump-this-mcp`,
 but a `--name` flag on any Wrangler command would override the file, so do not use it.
 
 **Check**, from a checkout of the deployed commit. The last option sends 115 requests, 20 at a time, and blocks your
@@ -279,3 +279,72 @@ answer is `n`.
 ```bash
 pnpm exec wrangler secret put OPENAI_CHALLENGE_TOKEN --config wrangler.production.jsonc --env ""
 ```
+
+## Production on Workers Paid (prepared, not contracted)
+
+`mcp/wrangler.production.paid.jsonc` is the production file plus `limits.cpu_ms: 100`. The Worker, address, rate
+limit, origins and code are the same, and observability stays off. **No paid plan has been contracted and nothing
+has been deployed.** The Free thresholds, including the 10 ms rule, are unchanged; the preflight is stricter on both
+plans and now needs billing read access.
+
+**Why 100 ms.** The default on Paid is 30 s of CPU per request. The largest request sampled on the temporary debug
+address used about 30 ms, so 100 ms leaves room for a cold start and still bounds what one request can cost. A
+request above it fails with error 1102. Cloudflare applies the limit only on its own network, so local tests do not
+exercise it.
+
+**Proposed criterion, separate from the Free one and not yet approved.** Stop and roll back on any failed
+invocation or exceeded resources, on CPU P99 above 50 ms, on more than 300,000 account requests in one UTC day, or on
+more than 8 million requests or 24 million CPU ms in the last 31 days (80% of what a period includes). The 31 days
+are never shorter than the current billing period, so no start date is typed by hand. Missing or cut data is never a
+pass, and neither are sampled rows of the Worker or sampled totals above 80% of a limit. Sampled rows give exit 3
+unless there is a stop, so a healthy window may never return 0.
+
+```bash
+bash scripts/deploy-mcp-production.sh --plan paid --dry-run
+```
+
+```bash
+CONFIRM_PRODUCTION_DEPLOY=dump-this-mcp.gripp.link bash scripts/deploy-mcp-production.sh --plan paid
+```
+
+```bash
+python3 -I scripts/mcp-production-watch.py --plan paid --since 2030-01-01T00:00:00Z
+```
+
+The watch does not check which plan the account is on. After a cancellation, run it with `--plan free`.
+
+**Preflight.** The token also needs read access to billing, on both plans. Cloudflare does not document the
+identifier of Workers Paid in the subscriptions list, so **`--plan paid` refuses today**: after contracting, read the
+identifier and add it to `PAID_RATE_PLAN_IDS` in a reviewed change. Without `--plan paid` it refuses any subscription
+that is not expired and either has a price or names Workers, because on Paid a deploy without `cpu_ms` would get the
+30 s default. It cannot undo a plan change made between the reading and the upload.
+
+**Cost.** From the [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/): a minimum of US$ 5 a
+month per account, with 10 million requests and 30 million CPU ms included, then US$ 0.30 per million requests and
+US$ 0.02 per million CPU ms. Monthly total for this Worker alone, before taxes and other products:
+
+| Requests a month | 5 ms average | 25 ms average | every request at 100 ms |
+|---|---|---|---|
+| 100,000 | US$ 5.00 | US$ 5.00 | US$ 5.00 |
+| 1 million | US$ 5.00 | US$ 5.00 | US$ 6.40 |
+| 10 million | US$ 5.40 | US$ 9.40 | US$ 24.40 |
+
+The averages are assumptions, not measurements: 5 ms for mostly warm traffic, 25 ms for mostly cold starts.
+**US$ 5 is not a ceiling.** One address at the full rate limit of 600 a minute is about 26 million requests a month,
+about US$ 10 if they are rejected cheaply and about US$ 61 if every one used 100 ms; many addresses have no such
+bound. Assume that rejected requests are billed, since they run the Worker.
+
+**What the plan changes for the whole account.** The subscription and its usage cover every Worker and Pages
+Function in it. Versions already deployed keep their limits until they are deployed again, and then get the paid
+default. A [spending limit](https://developers.cloudflare.com/workers/platform/spend-management/) is not an exact
+maximum and, when reached, rejects invocations of **all** Workers in the account, so none is configured here.
+Cancelling also applies to the whole account and takes effect at the
+[end of the billing period](https://developers.cloudflare.com/billing/manage/cancel-subscription/), without a refund
+of the unused time. What happens then to a Worker that declares `cpu_ms` was not tested.
+
+**Rollback** is the same as above, with the paid file in the commands. On a first deploy it means deleting this
+Worker only; it does not cancel the subscription. On a Paid account do not go back to a commit older than this
+section, whose script does not check the plan, nor to a version uploaded without `cpu_ms`.
+
+**Before paying.** Confirm on the portal that a plugin with an MCP server can be created under this name. If it
+cannot, the plan would not serve its purpose yet.

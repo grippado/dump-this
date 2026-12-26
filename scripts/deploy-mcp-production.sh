@@ -11,14 +11,25 @@ die() {
 
 dry_run=0
 rollback=0
+plan=free
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) dry_run=1 ;;
     --rollback) rollback=1 ;;
-    *) die "usage: deploy-mcp-production.sh [--dry-run] [--rollback]" ;;
+    --plan)
+      plan="${2:-}"
+      [ $# -lt 2 ] || shift
+      ;;
+    *) die "usage: deploy-mcp-production.sh [--plan free|paid] [--dry-run] [--rollback]" ;;
   esac
   shift
 done
+
+case "$plan" in
+  free) config=wrangler.production.jsonc ;;
+  paid) config=wrangler.production.paid.jsonc ;;
+  *) die "usage: --plan is free or paid" ;;
+esac
 
 if [ "$dry_run" -eq 0 ]; then
   [ -z "${CI:-}" ] || die "a deploy never runs in CI"
@@ -44,16 +55,16 @@ for name in $(compgen -e); do
   esac
 done
 
-args=(deploy --config wrangler.production.jsonc --env "" --var "SOURCE_COMMIT:$commit")
+args=(deploy --config "$config" --env "" --var "SOURCE_COMMIT:$commit")
 if [ "$dry_run" -eq 1 ]; then
   args+=(--dry-run --outdir .wrangler/dry-run)
 fi
 
 export WRANGLER_SEND_METRICS=false
-echo "deploy-mcp-production: host $HOST, commit $commit"
+echo "deploy-mcp-production: host $HOST, commit $commit, plan $plan"
 cd "$ROOT/mcp"
 if [ "$dry_run" -eq 0 ]; then
   pnpm install --frozen-lockfile
-  python3 -I "$ROOT/scripts/mcp-production-preflight.py" || die "the preflight refused, nothing was deployed"
+  python3 -I "$ROOT/scripts/mcp-production-preflight.py" --plan "$plan" || die "the preflight refused, nothing was deployed"
 fi
 CI=false exec pnpm exec wrangler "${args[@]}"
