@@ -25,6 +25,9 @@ if [ "$dry_run" -eq 0 ]; then
   [ "${CONFIRM_PRODUCTION_DEPLOY:-}" = "$HOST" ] || die "set CONFIRM_PRODUCTION_DEPLOY=$HOST after the deploy is approved"
   { [ -t 0 ] && [ -t 1 ]; } || die "run it in a terminal without pipes, so Wrangler asks before it replaces a domain or DNS record"
   [ -z "$(git -C "$ROOT" status --porcelain --untracked-files=all)" ] || die "the working tree has changes"
+  for file in "$ROOT"/mcp/.env "$ROOT"/mcp/.env.*; do
+    [ ! -e "$file" ] || die "Wrangler would load $(basename "$file") from mcp/; move it away"
+  done
   git -C "$ROOT" fetch --quiet origin main
   git -C "$ROOT" merge-base --is-ancestor HEAD FETCH_HEAD || die "HEAD is not on origin/main"
   if [ "$(git -C "$ROOT" rev-parse HEAD)" != "$(git -C "$ROOT" rev-parse FETCH_HEAD)" ]; then
@@ -34,13 +37,19 @@ fi
 
 commit=$(git -C "$ROOT" rev-parse HEAD)
 
-unset CLOUDFLARE_ENV
+for name in $(compgen -e); do
+  case "$name" in
+    CLOUDFLARE_API_TOKEN | CLOUDFLARE_ACCOUNT_ID) ;;
+    CLOUDFLARE_* | WRANGLER_* | CF_*) unset "$name" ;;
+  esac
+done
+
 args=(deploy --config wrangler.production.jsonc --env "" --var "SOURCE_COMMIT:$commit")
 if [ "$dry_run" -eq 1 ]; then
-  export WRANGLER_SEND_METRICS=false
   args+=(--dry-run --outdir .wrangler/dry-run)
 fi
 
+export WRANGLER_SEND_METRICS=false
 echo "deploy-mcp-production: host $HOST, commit $commit"
 cd "$ROOT/mcp"
 if [ "$dry_run" -eq 0 ]; then

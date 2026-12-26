@@ -127,11 +127,22 @@ def judge(account, zone, script):
         unsure.append("no invocation of the Worker in the window, nothing to judge")
     elif sum(r["sum"]["requests"] for r in workers if r["dimensions"]["scriptName"] == script) < 0.9 * invocations:
         unsure.append("the account totals do not cover the invocations of the Worker")
+    if any(r["avg"]["sampleInterval"] > 1 for r in worker):
+        unsure.append("the invocations of the Worker are sampled, so no failure seen does not prove none happened")
     if interval > 1 and busiest > SAMPLED_MARGIN * ACCOUNT_REQUESTS_PER_DAY:
         unsure.append("the daily total is a sampled estimate close to the limit")
     if unsure and not stops:
         raise Unknown("; ".join(unsure))
     return stops, checks
+
+
+def fetch(ask, token, account_variables, zone_variables):
+    account = ask(token, ACCOUNT_QUERY, account_variables)
+    try:
+        zone = ask(token, ZONE_QUERY, zone_variables)
+    except (OSError, http.client.HTTPException, ValueError) as error:
+        zone = {"errors": [{"message": f"{type(error).__name__}: {error}"}]}
+    return account, zone
 
 
 def main():
@@ -152,8 +163,12 @@ def main():
             token = os.environ["CLOUDFLARE_API_TOKEN"]
             now = datetime.datetime.now(datetime.timezone.utc)
             since, midnight, until = window(args.since, now)
-            account = query(token, ACCOUNT_QUERY, {"account": os.environ["CLOUDFLARE_ACCOUNT_ID"], "script": args.script, "since": since, "midnight": midnight, "until": until})
-            zone = query(token, ZONE_QUERY, {"zone": os.environ["CLOUDFLARE_ZONE_ID"], "host": args.host, "since": since, "until": until})
+            account, zone = fetch(
+                query,
+                token,
+                {"account": os.environ["CLOUDFLARE_ACCOUNT_ID"], "script": args.script, "since": since, "midnight": midnight, "until": until},
+                {"zone": os.environ["CLOUDFLARE_ZONE_ID"], "host": args.host, "since": since, "until": until},
+            )
         stops, checks = judge(account, zone, args.script)
     except (Unknown, OSError, http.client.HTTPException, KeyError, IndexError, TypeError, ValueError) as error:
         print(f"mcp-watch: UNKNOWN, {error}")

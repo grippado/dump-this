@@ -197,7 +197,12 @@ Right before Wrangler it runs `scripts/mcp-production-preflight.py`, which only 
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, the same ones Wrangler uses. It goes on only if the Worker,
 the custom domain and the DNS record are all unused, or all already bound to each other. A mixed state, a route
 covering the name, another account, a list it cannot read in full or an API error stop the deploy. It cannot close
-the gap between its reading and the upload. **If Wrangler asks to replace anything, type `n`: its default is yes, so Enter replaces.** A commit behind
+the gap between its reading and the upload. The script also drops every other `CLOUDFLARE_*`, `WRANGLER_*`
+and `CF_*` variable and refuses a `.env` file in `mcp/`, so Wrangler cannot be pointed elsewhere.
+
+Wrangler uploads the Worker before it attaches the domain. If the second step fails on a first deploy, or you answer
+`n`, a Worker without a domain stays and the next run is refused: check it in the dashboard, delete it and start
+again. **If Wrangler asks to replace anything, type `n`: its default is yes, so Enter replaces.** A commit behind
 `origin/main` needs `--rollback`. A deploy of the file without the script serves 503 on `/mcp`; that guard only
 checks that a commit was given, not where the code came from. No other file declares the name `dump-this-mcp`,
 but a `--name` flag on any Wrangler command would override the file, so do not use it.
@@ -232,7 +237,8 @@ Only 0 is a pass. It cannot know whether a 429 hit a legitimate client or which 
 
 It says it could not tell when an answer reaches the row limit, when the answers at the edge and the invocations
 differ by more than 20% and 5, when the daily total is sampled and above 80% of the threshold, or when data is
-missing. A threshold already crossed still means stop. The daily total adds Workers and Pages Functions, which
+missing. It also says so when the Worker's own rows are sampled, because no failure seen then proves nothing. A
+threshold already crossed still means stop. The daily total adds Workers and Pages Functions, which
 share the quota. Cloudflare's analytics are sampled and arrive late, so they are estimates. Neither this script,
 the rate limit binding nor the burst guard is a hard cap.
 

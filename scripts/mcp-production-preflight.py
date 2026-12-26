@@ -10,6 +10,8 @@ import urllib.request
 
 API = "https://api.cloudflare.com/client/v4"
 ZONE = "gripp.link"
+DEFAULT_NAME = "dump-this-mcp"
+DEFAULT_HOST = "dump-this-mcp.gripp.link"
 
 
 class Refused(Exception):
@@ -21,7 +23,10 @@ def complete(get, path):
     if answer.get("success") is not True or not isinstance(answer.get("result"), list):
         raise Refused(f"could not read {path.split('?')[0].rsplit('/', 1)[-1]}")
     info = answer.get("result_info") or {}
-    if info.get("total_count", len(answer["result"])) != len(answer["result"]) or info.get("total_pages", 1) > 1:
+    size = len(answer["result"])
+    pending = info.get("cursor") or (info.get("cursors") or {}).get("after")
+    full = "total_count" not in info and "per_page" in info and size >= info["per_page"]
+    if pending or full or info.get("total_count", size) != size or info.get("total_pages", 1) > 1:
         raise Refused(f"the list of {path.split('?')[0].rsplit('/', 1)[-1]} is not complete")
     return answer["result"]
 
@@ -54,8 +59,8 @@ def state(get, account, name, host):
 
 def main():
     parser = argparse.ArgumentParser(description="Refuse a deploy that would take over a Worker, domain or DNS record. Read-only.")
-    parser.add_argument("--name", default="dump-this-mcp")
-    parser.add_argument("--host", default="dump-this-mcp.gripp.link")
+    parser.add_argument("--name", default=DEFAULT_NAME)
+    parser.add_argument("--host", default=DEFAULT_HOST)
     args = parser.parse_args()
     token = os.environ.get("CLOUDFLARE_API_TOKEN")
     account = os.environ.get("CLOUDFLARE_ACCOUNT_ID")

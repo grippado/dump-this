@@ -168,7 +168,7 @@ done
 fixture; if printf '      - run: >\n          npx wrangler\n          deploy\n' >>"$WORK/repo/.github/workflows/ci.yml"; then refused "folded workflow command"; else no "broken mutation: folded"; fi
 
 mkdir -p "$WORK/bin"
-printf '#!/usr/bin/env bash\necho "REACHED WRANGLER $* |CI=${CI-unset} ENV=${CLOUDFLARE_ENV-unset}|"\n' >"$WORK/bin/pnpm"
+printf '#!/usr/bin/env bash\necho "REACHED WRANGLER $* |CI=${CI-unset} ENV=${CLOUDFLARE_ENV-unset} NAME=${WRANGLER_CI_OVERRIDE_NAME-unset} KEY=${CLOUDFLARE_API_KEY-unset} TOKEN=${CLOUDFLARE_API_TOKEN-unset}|"\n' >"$WORK/bin/pnpm"
 chmod +x "$WORK/bin/pnpm"
 
 deploy() {
@@ -250,8 +250,8 @@ sys.exit(os.waitstatus_to_exitcode(status))' "$1" "$PC" </dev/null 2>&1
 }
 
 tip=$(git -C "$WORK/clone" rev-parse HEAD)
-out=$(terminal BUILD_NUMBER=1 CLOUDFLARE_ENV=staging "$PYES" bash "$PC") || true
-if [[ "$out" == *"REACHED WRANGLER install --frozen-lockfile"*"${reached}${tip} |CI=false ENV=unset|"* ]]; then
+out=$(terminal BUILD_NUMBER=1 CLOUDFLARE_ENV=staging WRANGLER_CI_OVERRIDE_NAME=other CLOUDFLARE_API_KEY=k CLOUDFLARE_API_TOKEN=t "$PYES" bash "$PC") || true
+if [[ "$out" == *"REACHED WRANGLER install --frozen-lockfile"*"${reached}${tip} |CI=false ENV=unset NAME=unset KEY=unset TOKEN=t|"* ]]; then
   ok
 else
   no "a clean tip of main did not reach the production deploy with its own commit and environment: $out"
@@ -263,6 +263,11 @@ for redirect in 'bash "$1" </dev/null' 'bash "$1" | cat'; do
   out=$(piped "$redirect") || true
   [[ "$out" == *"run it in a terminal"* && "$out" != *"REACHED"* ]] && ok || no "ran without a full terminal ($redirect): $out"
 done
+echo 'mcp/.env' >>"$WORK/clone/.git/info/exclude"
+echo 'CLOUDFLARE_ENV=x' >"$WORK/clone/mcp/.env"
+out=$(terminal "$PYES" bash "$PC") || true
+[[ "$out" == *"Wrangler would load .env"* && "$out" != *"REACHED"* ]] && ok || no "an ignored .env file was not refused: $out"
+rm "$WORK/clone/mcp/.env"
 echo untracked >"$WORK/clone/stray"
 git -C "$WORK/clone" config status.showUntrackedFiles no
 out=$(terminal "$PYES" bash "$PC") || true
@@ -336,6 +341,28 @@ watched 3 "do not cover" 'totals.clear()'
 watched 3 "do not cover" 'totals[0]["sum"]["requests"] = 5'
 watched 2 "exceeded resources" 'worker[0]["dimensions"]["status"] = "exceededResources"; edge.clear()'
 watched 2 "account requests" 'worker.clear(); totals[0]["sum"]["requests"] = 100000'
+watched 3 "invocations of the Worker are sampled" 'worker[0]["avg"]["sampleInterval"] = 2'
+watched 2 "exceeded resources" 'worker[0]["avg"]["sampleInterval"] = 100; worker[0]["dimensions"]["status"] = "exceededResources"'
+if python3 -I - "$ROOT/scripts/mcp-production-watch.py" <<'PY'
+import runpy
+import sys
+import urllib.error
+
+module = runpy.run_path(sys.argv[1])
+
+
+def ask(token, text, variables):
+    if text == module["ZONE_QUERY"]:
+        raise urllib.error.URLError("down")
+    worker = [{"dimensions": {"status": "exceededResources"}, "avg": {"sampleInterval": 1}, "sum": {"requests": 50, "errors": 0}, "quantiles": {"cpuTimeP99": 1}}]
+    return {"data": {"viewer": {"accounts": [{"worker": worker, "account": [], "pages": []}]}}}
+
+
+account, zone = module["fetch"](ask, "t", {}, {})
+stops, _ = module["judge"](account, zone, "dump-this-mcp")
+assert stops == ["exceeded resources"], stops
+PY
+then ok; else no "a failed zone query hid a proven stop"; fi
 if python3 -I - "$ROOT/scripts/mcp-production-watch.py" <<'PY'
 import datetime
 import runpy
@@ -389,10 +416,12 @@ open(sys.argv[2], "w").write(f"exit {done.returncode}\n{done.stdout}")
 PY
 if grep -q "^exit 1" "$WORK/empty.out" && grep -q "^FAIL list_catalog returns" "$WORK/empty.out" && grep -q "items equal the checkout" "$WORK/empty.out"; then ok; else no "an empty server passed the verification: $(cat "$WORK/empty.out")"; fi
 
-if python3 -I - "$ROOT/scripts/mcp-production-preflight.py" <<'PY'
+if python3 -I - "$ROOT/scripts/mcp-production-preflight.py" "$ROOT" <<'PY'
 import copy
+import json
 import runpy
 import sys
+from pathlib import Path
 
 module = runpy.run_path(sys.argv[1])
 state, Refused = module["state"], module["Refused"]
@@ -405,9 +434,16 @@ ours["dns_records"] = [{"name": HOST, "meta": {"origin_worker_id": "d1"}}]
 
 
 def run(world, info=None, success=True, account="a"):
+    paths = {
+        "/zones?name=gripp.link": "/zones",
+        "/accounts/a/workers/scripts": "scripts",
+        "/accounts/a/workers/domains": "domains",
+        "/zones/z/dns_records?name.exact=dump-this-mcp.gripp.link&per_page=100": "dns_records",
+        "/zones/z/workers/routes": "routes",
+    }
+
     def get(path):
-        part = path.split("?")[0]
-        key = "/zones" if part == "/zones" else part.rsplit("/", 1)[-1]
+        key = paths[path]
         return {"success": success, "result": world[key], **({"result_info": info} if info else {})}
 
     return state(get, account, NAME, HOST)
@@ -428,6 +464,11 @@ assert run(ours) == "ours"
 keep = lambda w: None
 refused(keep, success=False)
 refused(keep, base=free, account="b")
+config = json.loads((Path(sys.argv[2]) / "mcp/wrangler.production.jsonc").read_text(encoding="utf-8"))
+assert module["DEFAULT_NAME"] == config["name"] and module["DEFAULT_HOST"] == config["routes"][0]["pattern"]
+refused(keep, info={"cursor": "next"})
+refused(keep, info={"cursors": {"after": "next"}})
+refused(keep, base=free, info={"per_page": 1, "count": 1})
 refused(keep, info={"total_count": 9})
 refused(keep, info={"total_pages": 2})
 refused(lambda w: w["/zones"].clear(), base=free)

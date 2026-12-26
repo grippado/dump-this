@@ -201,7 +201,11 @@ Logo antes do Wrangler ele roda `scripts/mcp-production-preflight.py`, que só l
 `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`, os mesmos que o Wrangler usa. Só segue se o Worker, o custom
 domain e o registro DNS estiverem todos sem uso, ou todos já ligados entre si. Estado misto, rota que cubra o nome,
 outra conta, lista que não dá para ler inteira ou erro da API param o deploy. Ele não fecha a janela entre a leitura
-e o envio. **Se o Wrangler pedir para substituir qualquer coisa, digite `n`: o padrão é sim, então Enter
+e o envio. O script também descarta as outras variáveis `CLOUDFLARE_*`, `WRANGLER_*` e `CF_*` e recusa um
+arquivo `.env` em `mcp/`, para o Wrangler não ser desviado.
+
+O Wrangler envia o Worker antes de ligar o domínio. Se a segunda etapa falhar num primeiro deploy, ou você responder
+`n`, sobra um Worker sem domínio e a próxima execução é recusada: confira no painel, apague e comece de novo. **Se o Wrangler pedir para substituir qualquer coisa, digite `n`: o padrão é sim, então Enter
 substitui.** Um commit atrás de `origin/main` exige `--rollback`. Um deploy do arquivo sem o script responde 503 em
 `/mcp`; essa proteção só confere que um commit foi informado, não de onde o código veio. Nenhum outro arquivo declara
 o nome `dump-this-mcp`, mas a opção `--name` em qualquer comando do Wrangler passa por cima do arquivo, então não a
@@ -238,7 +242,8 @@ Ele não tem como saber se um 429 atingiu um cliente legítimo nem qual resposta
 
 Ele diz que não deu para saber quando uma resposta chega ao limite de linhas, quando as respostas na borda e as
 invocações diferem em mais de 20% e de 5, quando o total diário é amostrado e passa de 80% do limite, ou quando
-falta dado. Um limite já ultrapassado continua sendo parada. O total diário soma Workers e Pages Functions, que
+falta dado. Diz o mesmo quando as linhas do próprio Worker são amostradas, porque não ver falha deixa de provar
+algo. Um limite já ultrapassado continua sendo parada. O total diário soma Workers e Pages Functions, que
 dividem a cota. Os analytics da Cloudflare são amostrados e chegam com atraso, então são estimativas. Nem este
 script, nem o binding de limite de taxa, nem a proteção de rajada é um teto rígido.
 
