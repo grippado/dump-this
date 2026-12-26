@@ -60,7 +60,8 @@ Pare a publicação e decida de novo se algum destes aparecer na primeira janela
 | Limite diário de pedidos, erro 1027 | qualquer ocorrência |
 | 429 visto por usuários de um serviço de IA | qualquer relato confirmado |
 
-O piloto não viu 1102 em 563 pedidos, com P99 de 8,7 ms e P999 de 25,5 ms, muitos deles recusas baratas. Isso não
+O piloto não viu 1102 em 563 pedidos, com P99 de 8,7 ms e P999 de 25,5 ms, muitos deles recusas baratas. Uma leitura posterior do
+mesmo Worker, com 938 pedidos num dia, mostrou P99 de 14,6 ms, acima do limite. Isso não
 mostra o comportamento sob carga. O limite de 100.000 pedidos por dia do plano gratuito é dividido pela conta
 inteira. Uma regra de limite de taxa da zona no plano gratuito conta por caminho e endereço durante 10 segundos e
 não filtra por hostname, então uma regra para `/mcp` atingiria também outros serviços da zona com esse caminho;
@@ -212,13 +213,18 @@ SHA-256, o commit publicado, três chamadas recusadas, a busca por `announce` e 
 
 **Primeiras 24 horas.** Só os testes do mantenedor devem usar o endereço: ele ainda não é divulgado, listado nem
 empacotado. Isso não é uma restrição técnica, e o nome aparece nos logs públicos de transparência de certificados.
-Leia os agregados da Cloudflare depois da conferência, de novo com 1, 6 e 24 horas, e a cada relato:
+Logo depois da conferência com `--burst`, leia os agregados da Cloudflare uma vez desde a hora do deploy:
 
 ```bash
 python3 -I scripts/mcp-production-watch.py --since 2030-01-01T00:00:00Z
 ```
 
-Use a hora do deploy em `--since`. Ele precisa de `CLOUDFLARE_API_TOKEN` (basta leitura de analytics),
+Saída 4 é esperada nesta primeira leitura se as respostas 429 forem mais ou menos tantas quantas a conferência
+mostrou. Uma parada continua valendo. Para as leituras de 1, 6 e 24 horas, ponha em `--since` o instante logo depois
+da rajada e rode a conferência de novo sem `--burst`, para a janela ter chamadas reais. Leia os agregados também a
+cada relato.
+
+O monitor precisa de `CLOUDFLARE_API_TOKEN` (basta leitura de analytics),
 `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_ZONE_ID`, e só lê. Saída 0 é dentro dos limites; 2 é parar, inclusive com
 qualquer invocação que falhou; 3 é não deu para saber; 4 é que há respostas 429 ou 5xx para olhar. Só 0 é aprovação.
 Ele não tem como saber se um 429 atingiu um cliente legítimo nem qual resposta foi o erro 1027.

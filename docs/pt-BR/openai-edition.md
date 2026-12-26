@@ -95,19 +95,20 @@ o servidor de produção e a gravação da demo.
 
 ## Gates, em ordem
 
-Cada um exige aprovação explícita. Os gates 1 e 2 estão feitos; o 3 está feito em parte e a demo não foi gravada.
+Cada um exige aprovação explícita. Os gates 1 e 2 estão feitos; o 3 está feito em parte. A demo é gravada no gate 4.
 
 1. Revisar e mergear o catálogo, depois o servidor, depois esta edição.
 2. Publicar o [endereço temporário de debug](catalog-server.md#endereço-temporário-de-debug); o custom domain cria o registro DNS e o certificado.
-3. Testar no ChatGPT e no Codex contra o servidor de debug e gravar a demo.
+3. Testar no ChatGPT e no Codex contra o servidor de debug.
 4. Publicar o [endereço de produção](catalog-server.md#endereço-de-produção), rodar `scripts/mcp-verify.py`,
    passar as primeiras 24 horas dentro dos limites de parada e então mergear a atualização das páginas de
-   privacidade, segurança e servidor, que hoje dizem que não existe publicação de produção.
+   privacidade, segurança e servidor, que hoje dizem que não existe publicação de produção. Depois gerar com
+   `--mcp-url https://dump-this-mcp.gripp.link/mcp --codex-layout`, instalar num Codex vazio, rodar os cinco casos
+   positivos e os três negativos com um modelo real, e gravar e hospedar a demo.
 5. Verificar o publicador e o domínio no portal. O token do domínio é o secret `OPENAI_CHALLENGE_TOKEN`.
 6. Subir a versão, lançar e gerar com `--submission`, que exige o endereço de produção e o link da demo.
 7. Instalar exatamente esse pacote num Codex vazio e confirmar que as quatro ferramentas aparecem. Se não
-   aparecerem, parar e não submeter. Com um modelo real, rodar os cinco casos positivos e os três negativos e
-   gravar a demo.
+   aparecerem, parar e não submeter.
 8. Submeter.
 
 ## Risco em aberto no portal
@@ -188,7 +189,8 @@ Depois rode `codex logout` e feche esse terminal.
 3. Rodar o caso de recomendação e ler os motivos.
 4. Rodar o caso da página e mostrar o colofão com ids, versões e licença.
 5. Rodar o segundo caso negativo e mostrar que o endereço remoto não é seguido.
-6. Desligar o servidor, pedir uma página de novo e mostrar o aviso de fallback.
+6. Desativar no cliente a conexão com o servidor, sem mexer no servidor, pedir uma página de novo e mostrar o
+   aviso de fallback.
 
 ## Checklist de revisão
 
