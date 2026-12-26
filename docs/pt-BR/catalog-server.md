@@ -191,17 +191,23 @@ CONFIRM_PRODUCTION_DEPLOY=dump-this-mcp.gripp.link bash scripts/deploy-mcp-produ
 ```
 
 O script recusa CI, árvore alterada, commit que não está em `origin/main` e execução sem terminal: sem terminal, o
-Wrangler substitui um domínio ou registro DNS existente sem perguntar. **Se o Wrangler pedir para substituir
-qualquer coisa, responda não.** Um deploy do arquivo sem o script responde 503 em `/mcp`.
+Wrangler substitui um domínio ou registro DNS existente sem perguntar. Ele também desliga a detecção de CI do
+Wrangler e limpa `CLOUDFLARE_ENV`, que fariam as perguntas se responderem sozinhas ou subiriam outro nome de Worker
+neste endereço. **Se o Wrangler pedir para substituir qualquer coisa, digite `n`: o padrão é sim, então Enter
+substitui.** Um commit atrás de `origin/main` exige `--rollback`. Um deploy do arquivo sem o script responde 503 em
+`/mcp`; essa proteção só confere que um commit foi informado, não de onde o código veio. Nenhum outro arquivo declara
+o nome `dump-this-mcp`, mas a opção `--name` em qualquer comando do Wrangler passa por cima do arquivo, então não a
+use.
 
-**Conferir**, do mesmo checkout. A última opção manda 115 pedidos rápidos e bloqueia o seu endereço por um tempo:
+**Conferir**, de um checkout do commit publicado. A última opção manda 115 pedidos de uma vez e bloqueia o seu
+endereço por um tempo:
 
 ```bash
 python3 -I scripts/mcp-verify.py https://dump-this-mcp.gripp.link/mcp --commit "$(git rev-parse HEAD)" --burst
 ```
 
-Ele confere a raiz, as quatro ferramentas, cada item do snapshot com o SHA-256, o commit publicado, três chamadas
-recusadas, a busca por `announce` e a proteção de rajada.
+Ele confere a raiz, as quatro ferramentas, um `Origin` não listado, os itens listados, cada item do snapshot com o
+SHA-256, o commit publicado, três chamadas recusadas, a busca por `announce` e a proteção de rajada.
 
 **Primeiras 24 horas.** Só os testes do mantenedor devem usar o endereço: ele ainda não é divulgado, listado nem
 empacotado. Isso não é uma restrição técnica, e o nome aparece nos logs públicos de transparência de certificados.
@@ -212,9 +218,9 @@ python3 -I scripts/mcp-production-watch.py --since 2030-01-01T00:00:00Z
 ```
 
 Use a hora do deploy em `--since`. Ele precisa de `CLOUDFLARE_API_TOKEN` (basta leitura de analytics),
-`CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_ZONE_ID`, e só lê. Saída 0 é dentro dos limites, 2 é parar e 3 é não deu
-para saber, que não é aprovação. Ele conta respostas 429 e 5xx, mas não tem como saber se um 429 atingiu um
-cliente legítimo ou se um 5xx foi o erro 1027, então isso se confere à mão.
+`CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_ZONE_ID`, e só lê. Saída 0 é dentro dos limites; 2 é parar, inclusive com
+qualquer invocação que falhou; 3 é não deu para saber; 4 é que há respostas 429 ou 5xx para olhar. Só 0 é aprovação.
+Ele não tem como saber se um 429 atingiu um cliente legítimo nem qual resposta foi o erro 1027.
 
 A regra de CPU é dura com pouco tráfego: com menos de 100 pedidos o P99 fica perto do máximo. O Worker de debug
 mostrou P99 de 14,6 ms em 938 pedidos num dia, acima do limite, então a primeira janela pode muito bem parar.
@@ -223,21 +229,30 @@ mostrou P99 de 14,6 ms em 938 pedidos num dia, acima do limite, então a primeir
 remover o Worker:
 
 ```bash
-pnpm exec wrangler delete --config wrangler.production.jsonc
+pnpm exec wrangler delete --config wrangler.production.jsonc --env ""
 ```
 
 Depois confirme que o Worker, o custom domain e o registro DNS desse nome exato sumiram, e apague o certificado.
-A partir do segundo deploy dá para voltar sem remover nada:
+A partir do segundo deploy dá para voltar sem remover nada. Liste as publicações, escolha o id da versão para a qual
+voltar e informe-o:
 
 ```bash
-pnpm exec wrangler rollback --config wrangler.production.jsonc
+pnpm exec wrangler deployments list --config wrangler.production.jsonc --env ""
 ```
+
+```bash
+pnpm exec wrangler rollback VERSION_ID --config wrangler.production.jsonc --env ""
+```
+
+Sem id, o `rollback` pega a publicação anterior, que pode ser o mesmo código sem um secret. Rode a conferência de
+novo a partir do commit daquela versão.
 
 Depois que um plugin publicado apontar para cá, remover o endereço o quebra.
 
 **Desafio de domínio.** Defina o token do portal como secret, com aprovação própria, para que os deploys
-seguintes o mantenham:
+seguintes o mantenham. Faça isso só com o Worker publicado: sem ele, o Wrangler oferece criar um Worker vazio com
+este nome, e a resposta é `n`.
 
 ```bash
-pnpm exec wrangler secret put OPENAI_CHALLENGE_TOKEN --config wrangler.production.jsonc
+pnpm exec wrangler secret put OPENAI_CHALLENGE_TOKEN --config wrangler.production.jsonc --env ""
 ```

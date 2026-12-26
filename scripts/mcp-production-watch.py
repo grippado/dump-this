@@ -18,7 +18,7 @@ ACCOUNT_QUERY = """query($account: String!, $script: String!, $since: Time!, $mi
       dimensions { status } sum { requests errors } quantiles { cpuTimeP50 cpuTimeP99 }
     }
     account: workersInvocationsAdaptive(limit: 1000, filter: {datetime_geq: $midnight, datetime_leq: $until}) {
-      dimensions { scriptName } sum { requests }
+      dimensions { date scriptName } sum { requests }
     }
   } }
 }"""
@@ -49,7 +49,7 @@ def rows(answer, group, name):
     return answer["data"]["viewer"][group][0][name]
 
 
-def judge(account, zone):
+def judge(account, zone, script):
     worker = rows(account, "accounts", "worker")
     everything = rows(account, "accounts", "account")
     edge = rows(zone, "zones", "edge")
@@ -57,30 +57,47 @@ def judge(account, zone):
     if invocations == 0:
         raise Unknown("no invocation of the Worker in the window, nothing to judge")
     exceeded = sum(r["sum"]["requests"] for r in worker if r["dimensions"]["status"] == "exceededResources")
+    if not edge:
+        raise Unknown("no edge answer for the host in the window")
+    mine = sum(r["sum"]["requests"] for r in everything if r["dimensions"]["scriptName"] == script)
+    if mine < 0.9 * invocations:
+        raise Unknown("the account totals do not cover the invocations of the Worker")
+    broken = sum(r["sum"]["requests"] for r in worker if r["dimensions"]["status"] not in ("success", "clientDisconnected", "exceededResources"))
+    errors = sum(r["sum"]["errors"] for r in worker)
     p99 = max(r["quantiles"]["cpuTimeP99"] for r in worker)
-    today = sum(r["sum"]["requests"] for r in everything)
+    days = {}
+    for r in everything:
+        days[r["dimensions"]["date"]] = days.get(r["dimensions"]["date"], 0) + r["sum"]["requests"]
+    busiest = max(days.values())
     statuses = {r["dimensions"]["edgeResponseStatus"]: r["count"] for r in edge}
     limited = statuses.get(429, 0)
     server_errors = sum(count for status, count in statuses.items() if status >= 500)
 
-    print(f"invocations of the Worker: {invocations}, errors: {sum(r['sum']['errors'] for r in worker)}")
+    print(f"invocations of the Worker: {invocations}, errors: {errors}, ended in a failure: {broken}")
     print(f"exceeded resources (includes error 1102): {exceeded}")
     print(f"CPU P99: {p99 / 1000:.1f} ms (limit {CPU_P99_MICROSECONDS / 1000:.0f} ms)")
-    print(f"account Worker requests since 00:00 UTC: {today} (limit {ACCOUNT_REQUESTS_PER_DAY})")
+    print(f"account Worker requests on the busiest UTC day of the window: {busiest} (limit {ACCOUNT_REQUESTS_PER_DAY})")
     print(f"edge answers by status: {dict(sorted(statuses.items()))}")
 
     stops = []
+    if broken or errors:
+        stops.append("the Worker is failing")
     if exceeded:
         stops.append("exceeded resources")
     if p99 > CPU_P99_MICROSECONDS:
         stops.append("CPU P99 above the limit" + (" (fewer than 100 invocations, so P99 is close to the maximum)" if invocations < 100 else ""))
-    if today > ACCOUNT_REQUESTS_PER_DAY:
+    if busiest > ACCOUNT_REQUESTS_PER_DAY:
         stops.append("account requests above the limit")
+    checks = []
     if limited:
-        print(f"check by hand: {limited} answers were 429; stop if a legitimate client is confirmed among them")
+        checks.append(f"{limited} answers were 429; stop if a legitimate client is confirmed among them")
     if server_errors:
-        print(f"check by hand: {server_errors} answers were 5xx; error 1027 cannot be told apart here")
-    return stops
+        checks.append(f"{server_errors} answers were 5xx; find out what they were")
+    if checks:
+        checks.append("error 1027 cannot be told apart here")
+    for line in checks:
+        print(f"check by hand: {line}")
+    return stops, checks
 
 
 def main():
@@ -102,15 +119,21 @@ def main():
             now = datetime.datetime.now(datetime.timezone.utc)
             since = args.since or (now - datetime.timedelta(hours=24)).strftime(STAMP)
             until = now.strftime(STAMP)
-            midnight = now.strftime("%Y-%m-%dT00:00:00Z")
+            midnight = datetime.datetime.strptime(since, STAMP).strftime("%Y-%m-%dT00:00:00Z")
             account = query(token, ACCOUNT_QUERY, {"account": os.environ["CLOUDFLARE_ACCOUNT_ID"], "script": args.script, "since": since, "midnight": midnight, "until": until})
             zone = query(token, ZONE_QUERY, {"zone": os.environ["CLOUDFLARE_ZONE_ID"], "host": args.host, "since": since, "until": until})
-        stops = judge(account, zone)
+        stops, checks = judge(account, zone, args.script)
     except (Unknown, OSError, KeyError, IndexError, TypeError, ValueError) as error:
         print(f"mcp-watch: UNKNOWN, {error}")
         return 3
-    print(f"mcp-watch: {'STOP, ' + '; '.join(stops) if stops else 'within thresholds'}")
-    return 2 if stops else 0
+    if stops:
+        print(f"mcp-watch: STOP, {'; '.join(stops)}")
+        return 2
+    if checks:
+        print("mcp-watch: CHECK BY HAND, no threshold tripped but this is not a pass")
+        return 4
+    print("mcp-watch: within thresholds")
+    return 0
 
 
 if __name__ == "__main__":

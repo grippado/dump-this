@@ -72,7 +72,7 @@ if production.get("vars") != {"ALLOWED_ORIGINS": "", "SOURCE_COMMIT": "", "REQUI
 if production.get("main") != main["main"] or production.get("compatibility_date") != main["compatibility_date"]:
     errors.append("production entry point or compatibility date differs")
 
-deploys = re.compile(r"wrangler\b.*\b(deploy|publish|versions)\b|deploy-mcp-(debug|production)|wrangler-action|CLOUDFLARE_API|CF_API")
+deploys = re.compile(r"wrangler\b.*\b(deploy|publish|versions|delete|rollback|secret)\b|deploy-mcp-(debug|production)|wrangler-action|CLOUDFLARE_API|CF_API")
 
 
 def commands(text):
@@ -83,6 +83,9 @@ def commands(text):
 sources = [(p.name, p.read_text(encoding="utf-8")) for p in sorted((root / ".github/workflows").glob("*.y*ml"))]
 package = json.loads((root / "mcp/package.json").read_text(encoding="utf-8"))
 sources += [(f"package script {name}", command) for name, command in package["scripts"].items()]
+for name, text in sources:
+    if name.endswith((".yml", ".yaml")) and re.search(r"\bwrangler\b", text):
+        errors.append(f"{name} mentions wrangler")
 for label, text in sources:
     for command in commands(text):
         if deploys.search(command) and "--dry-run" not in command:
@@ -125,41 +128,47 @@ if check "$ROOT"; then ok; else no "the repository does not pass"; fi
 fixture
 if check "$WORK/repo"; then ok; else no "the untouched copy does not pass"; fi
 
-fixture && edit mcp/wrangler.jsonc 'data["env"]["debug"]["routes"]=[{"pattern":"x.gripp.link","custom_domain":True}]' && refused "route in the main config"
-fixture && edit mcp/wrangler.debug.jsonc 'data["routes"]=[{"pattern":"*.gripp.link/*","zone_name":"gripp.link"}]' && refused "wildcard route"
-fixture && edit mcp/wrangler.debug.jsonc 'data["workers_dev"]=True' && refused "workers_dev on"
-fixture && edit mcp/wrangler.debug.jsonc 'data["observability"]={"enabled":True}' && refused "observability on"
-fixture && edit mcp/wrangler.debug.jsonc 'data["vars"]["EXPIRES_AT"]="2999-01-01T00:00:00Z"' && refused "committed expiry"
-fixture && edit mcp/wrangler.debug.jsonc 'data["name"]="dump-this-mcp-local"' && refused "shared Worker name"
-fixture && edit mcp/wrangler.jsonc 'data["env"]["debug"]["name"]="dump-this-mcp-debug"' && refused "public Worker name in the main config"
-fixture && edit mcp/package.json 'data["scripts"]["ship"]="bash ../scripts/deploy-mcp-debug.sh"' && refused "script calling the deploy script"
-fixture && edit mcp/package.json 'data["scripts"]["ship"]="wrangler --config wrangler.debug.jsonc deploy"' && refused "config flag before deploy"
-fixture && edit mcp/package.json 'data["scripts"]["ship"]="wrangler deploy --dry-run && wrangler deploy"' && refused "dry run followed by a deploy"
-fixture && printf '      - run: |\n          npx wrangler \\\n            deploy\n' >>"$WORK/repo/.github/workflows/ci.yml" && refused "continued line in a workflow"
-fixture && cp "$WORK/repo/mcp/wrangler.debug.jsonc" "$WORK/repo/mcp/wrangler.other.jsonc" && refused "another Wrangler file"
-fixture && edit mcp/wrangler.debug.jsonc 'del data["ratelimits"]' && refused "no rate limit"
-fixture && edit mcp/package.json 'data["scripts"]["ship"]="wrangler deploy --config wrangler.debug.jsonc"' && refused "deploy in a package script"
-fixture && printf '      - run: bash scripts/deploy-mcp-debug.sh\n' >>"$WORK/repo/.github/workflows/ci.yml" && refused "deploy in a workflow"
+fixture; if edit mcp/wrangler.jsonc 'data["env"]["debug"]["routes"]=[{"pattern":"x.gripp.link","custom_domain":True}]'; then refused "route in the main config"; else no 'broken mutation: '"route in the main config"; fi
+fixture; if edit mcp/wrangler.debug.jsonc 'data["routes"]=[{"pattern":"*.gripp.link/*","zone_name":"gripp.link"}]'; then refused "wildcard route"; else no 'broken mutation: '"wildcard route"; fi
+fixture; if edit mcp/wrangler.debug.jsonc 'data["workers_dev"]=True'; then refused "workers_dev on"; else no 'broken mutation: '"workers_dev on"; fi
+fixture; if edit mcp/wrangler.debug.jsonc 'data["observability"]={"enabled":True}'; then refused "observability on"; else no 'broken mutation: '"observability on"; fi
+fixture; if edit mcp/wrangler.debug.jsonc 'data["vars"]["EXPIRES_AT"]="2999-01-01T00:00:00Z"'; then refused "committed expiry"; else no 'broken mutation: '"committed expiry"; fi
+fixture; if edit mcp/wrangler.debug.jsonc 'data["name"]="dump-this-mcp-local"'; then refused "shared Worker name"; else no 'broken mutation: '"shared Worker name"; fi
+fixture; if edit mcp/wrangler.jsonc 'data["env"]["debug"]["name"]="dump-this-mcp-debug"'; then refused "public Worker name in the main config"; else no 'broken mutation: '"public Worker name in the main config"; fi
+fixture; if edit mcp/package.json 'data["scripts"]["ship"]="bash ../scripts/deploy-mcp-debug.sh"'; then refused "script calling the deploy script"; else no 'broken mutation: '"script calling the deploy script"; fi
+fixture; if edit mcp/package.json 'data["scripts"]["ship"]="wrangler --config wrangler.debug.jsonc deploy"'; then refused "config flag before deploy"; else no 'broken mutation: '"config flag before deploy"; fi
+fixture; if edit mcp/package.json 'data["scripts"]["ship"]="wrangler deploy --dry-run && wrangler deploy"'; then refused "dry run followed by a deploy"; else no 'broken mutation: '"dry run followed by a deploy"; fi
+fixture; if printf '      - run: |\n          npx wrangler \\\n            deploy\n' >>"$WORK/repo/.github/workflows/ci.yml"; then refused "continued line in a workflow"; else no 'broken mutation: '"continued line in a workflow"; fi
+fixture; if cp "$WORK/repo/mcp/wrangler.debug.jsonc" "$WORK/repo/mcp/wrangler.other.jsonc"; then refused "another Wrangler file"; else no 'broken mutation: '"another Wrangler file"; fi
+fixture; if edit mcp/wrangler.debug.jsonc 'del data["ratelimits"]'; then refused "no rate limit"; else no 'broken mutation: '"no rate limit"; fi
+fixture; if edit mcp/package.json 'data["scripts"]["ship"]="wrangler deploy --config wrangler.debug.jsonc"'; then refused "deploy in a package script"; else no 'broken mutation: '"deploy in a package script"; fi
+fixture; if printf '      - run: bash scripts/deploy-mcp-debug.sh\n' >>"$WORK/repo/.github/workflows/ci.yml"; then refused "deploy in a workflow"; else no 'broken mutation: '"deploy in a workflow"; fi
 
 P=mcp/wrangler.production.jsonc
-fixture && edit $P 'data["vars"]["EXPIRES_AT"]=""' && refused "expiry key in production"
-fixture && edit $P 'data["routes"]=[{"pattern":"*.gripp.link/*","zone_name":"gripp.link"}]' && refused "wildcard route in production"
-fixture && edit $P 'data["routes"].append({"pattern":"mcp.gripp.link","custom_domain":True})' && refused "extra production route"
-fixture && edit $P 'data["env"]={"x":{}}' && refused "environment in the production file"
-fixture && edit $P 'data["workers_dev"]=True' && refused "production workers_dev on"
-fixture && edit $P 'data["preview_urls"]=True' && refused "production previews on"
-fixture && edit $P 'data["logpush"]=True' && refused "production logpush on"
-fixture && edit $P 'data["observability"]={"enabled":True}' && refused "production observability on"
-fixture && edit $P 'data["limits"]={"cpu_ms":50}' && refused "production paid limits"
-fixture && edit $P 'del data["ratelimits"]' && refused "no production rate limit"
-fixture && edit $P 'data["ratelimits"][0]["namespace_id"]="526001"' && refused "namespace shared with debug"
-fixture && edit $P 'del data["vars"]["REQUIRE_SOURCE_COMMIT"]' && refused "commit not required"
-fixture && edit mcp/wrangler.jsonc 'data["env"]["production"]={"name":"dump-this-mcp"}' && refused "production Worker name in the main config"
-fixture && edit mcp/package.json 'data["scripts"]["ship"]="bash ../scripts/deploy-mcp-production.sh"' && refused "script calling the production deploy"
-fixture && printf '      - run: bash scripts/deploy-mcp-production.sh\n' >>"$WORK/repo/.github/workflows/ci.yml" && refused "production deploy in a workflow"
+fixture; if edit $P 'data["vars"]["EXPIRES_AT"]=""'; then refused "expiry key in production"; else no 'broken mutation: '"expiry key in production"; fi
+fixture; if edit $P 'data["routes"]=[{"pattern":"*.gripp.link/*","zone_name":"gripp.link"}]'; then refused "wildcard route in production"; else no 'broken mutation: '"wildcard route in production"; fi
+fixture; if edit $P 'data["routes"].append({"pattern":"mcp.gripp.link","custom_domain":True})'; then refused "extra production route"; else no 'broken mutation: '"extra production route"; fi
+fixture; if edit $P 'data["env"]={"x":{}}'; then refused "environment in the production file"; else no 'broken mutation: '"environment in the production file"; fi
+fixture; if edit $P 'data["workers_dev"]=True'; then refused "production workers_dev on"; else no 'broken mutation: '"production workers_dev on"; fi
+fixture; if edit $P 'data["preview_urls"]=True'; then refused "production previews on"; else no 'broken mutation: '"production previews on"; fi
+fixture; if edit $P 'data["logpush"]=True'; then refused "production logpush on"; else no 'broken mutation: '"production logpush on"; fi
+fixture; if edit $P 'data["observability"]={"enabled":True}'; then refused "production observability on"; else no 'broken mutation: '"production observability on"; fi
+fixture; if edit $P 'data["limits"]={"cpu_ms":50}'; then refused "production paid limits"; else no 'broken mutation: '"production paid limits"; fi
+fixture; if edit $P 'del data["ratelimits"]'; then refused "no production rate limit"; else no 'broken mutation: '"no production rate limit"; fi
+fixture; if edit $P 'data["ratelimits"][0]["namespace_id"]="526001"'; then refused "namespace shared with debug"; else no 'broken mutation: '"namespace shared with debug"; fi
+fixture; if edit $P 'del data["vars"]["REQUIRE_SOURCE_COMMIT"]'; then refused "commit not required"; else no 'broken mutation: '"commit not required"; fi
+fixture; if edit mcp/wrangler.jsonc 'data["env"]["production"]={"name":"dump-this-mcp"}'; then refused "production Worker name in the main config"; else no 'broken mutation: '"production Worker name in the main config"; fi
+fixture; if edit mcp/package.json 'data["scripts"]["ship"]="bash ../scripts/deploy-mcp-production.sh"'; then refused "script calling the production deploy"; else no 'broken mutation: '"script calling the production deploy"; fi
+fixture; if printf '      - run: bash scripts/deploy-mcp-production.sh\n' >>"$WORK/repo/.github/workflows/ci.yml"; then refused "production deploy in a workflow"; else no 'broken mutation: '"production deploy in a workflow"; fi
+
+for sub in "secret put X" rollback delete; do
+  fixture
+  if edit mcp/package.json "data['scripts']['ship']='wrangler $sub --config wrangler.production.jsonc'"; then refused "package script running $sub"; else no "broken mutation: $sub"; fi
+done
+fixture; if printf '      - run: >\n          npx wrangler\n          deploy\n' >>"$WORK/repo/.github/workflows/ci.yml"; then refused "folded workflow command"; else no "broken mutation: folded"; fi
 
 mkdir -p "$WORK/bin"
-printf '#!/usr/bin/env bash\necho "REACHED WRANGLER $*"\n' >"$WORK/bin/pnpm"
+printf '#!/usr/bin/env bash\necho "REACHED WRANGLER $* |CI=${CI-unset} ENV=${CLOUDFLARE_ENV-unset}|"\n' >"$WORK/bin/pnpm"
 chmod +x "$WORK/bin/pnpm"
 
 deploy() {
@@ -232,60 +241,80 @@ cp "$PS" "$WORK/clone/scripts/"
 commit production
 git -C "$WORK/clone" push -q origin main
 PC="$WORK/clone/scripts/deploy-mcp-production.sh"
-reached="REACHED WRANGLER exec wrangler deploy --config wrangler.production.jsonc --var SOURCE_COMMIT:"
-out=$(terminal "$PYES" bash "$PC") || true
-if [[ "$out" == *"REACHED WRANGLER install --frozen-lockfile"*"$reached"* && "$out" != *"rollback"* && "$out" != *"EXPIRES_AT"* ]]; then
+reached="REACHED WRANGLER exec wrangler deploy --config wrangler.production.jsonc --env  --var SOURCE_COMMIT:"
+piped() {
+  env -u CI -u CONFIRM_DEBUG_DEPLOY PATH="$WORK/bin:$PATH" "$PYES" python3 -I -c 'import os,pty,sys
+status = pty.spawn(["bash", "-c", sys.argv[1], "sh", sys.argv[2]])
+sys.exit(os.waitstatus_to_exitcode(status))' "$1" "$PC" </dev/null 2>&1
+}
+
+tip=$(git -C "$WORK/clone" rev-parse HEAD)
+out=$(terminal BUILD_NUMBER=1 CLOUDFLARE_ENV=staging "$PYES" bash "$PC") || true
+if [[ "$out" == *"REACHED WRANGLER install --frozen-lockfile"*"${reached}${tip} |CI=false ENV=unset|"* ]]; then
   ok
 else
-  no "a clean tip of main did not reach the production deploy: $out"
+  no "a clean tip of main did not reach the production deploy with its own commit and environment: $out"
 fi
-git -C "$WORK/clone" checkout -q HEAD~1
-git -C "$WORK/clone" checkout -q main -- scripts/deploy-mcp-production.sh
+for redirect in 'bash "$1" </dev/null' 'bash "$1" | cat'; do
+  out=$(piped "$redirect") || true
+  [[ "$out" == *"run it in a terminal"* && "$out" != *"REACHED"* ]] && ok || no "ran without a full terminal ($redirect): $out"
+done
+echo untracked >"$WORK/clone/stray"
+git -C "$WORK/clone" config status.showUntrackedFiles no
 out=$(terminal "$PYES" bash "$PC") || true
-[[ "$out" == *"working tree has changes"* ]] && ok || no "a dirty tree was not refused in a terminal: $out"
-git -C "$WORK/clone" reset -q --hard
-git -C "$WORK/clone" checkout -q main
-touch "$WORK/clone/later"
-commit later
-git -C "$WORK/clone" push -q origin main
-git -C "$WORK/clone" checkout -q HEAD~1
+[[ "$out" == *"working tree has changes"* ]] && ok || no "an untracked file was not refused in a terminal: $out"
+git -C "$WORK/clone" config --unset status.showUntrackedFiles
+rm "$WORK/clone/stray"
+
+git clone -q "$WORK/origin.git" "$WORK/other" 2>/dev/null
+git -C "$WORK/other" checkout -q main
+touch "$WORK/other/later"
+git -C "$WORK/other" add -A
+git -C "$WORK/other" -c user.name=gate -c user.email=gate@localhost -c commit.gpgsign=false -c core.hooksPath=/dev/null commit -q -m later
+git -C "$WORK/other" push -q origin main
 out=$(terminal "$PYES" bash "$PC") || true
-[[ "$out" == *"this is a rollback"*"$reached"* ]] && ok || no "an older main commit was not accepted as a rollback: $out"
-git -C "$WORK/clone" checkout -q main
+[[ "$out" == *"pass --rollback"* && "$out" != *"REACHED"* ]] && ok || no "a stale checkout was not refused: $out"
+out=$(piped 'bash "$1" --rollback') || true
+[[ "$out" == *"${reached}${tip}"* ]] && ok || no "an explicit rollback did not deploy the older commit: $out"
+git -C "$WORK/clone" pull -q origin main
 touch "$WORK/clone/unpushed"
 commit unpushed
 out=$(terminal "$PYES" bash "$PC") || true
 [[ "$out" == *"HEAD is not on origin/main"* && "$out" != *"REACHED"* ]] && ok || no "an unpushed commit was not refused: $out"
 
-watch() {
-  python3 -I - "$WORK/watch.json" "$@" <<'PY'
+watched() {
+  local want=$1 text=$2 change=$3 out status=0
+  python3 -I - "$WORK/watch.json" "$change" <<'PY'
 import json
 import sys
 
-status, p99, requests, today, edge = sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6])
-worker = [{"dimensions": {"status": status}, "sum": {"requests": requests, "errors": 0}, "quantiles": {"cpuTimeP50": 500, "cpuTimeP99": p99}}] if requests else []
-account = {"data": {"viewer": {"accounts": [{"worker": worker, "account": [{"dimensions": {"scriptName": "x"}, "sum": {"requests": today}}]}]}}}
-zone = {"data": {"viewer": {"zones": [{"edge": [{"count": 3, "dimensions": {"edgeResponseStatus": edge}}]}]}}}
-json.dump({"account": account, "zone": zone}, open(sys.argv[1], "w"))
+worker = [{"dimensions": {"status": "success"}, "sum": {"requests": 500, "errors": 0}, "quantiles": {"cpuTimeP50": 500, "cpuTimeP99": 10000}}]
+totals = [{"dimensions": {"date": "2030-01-01", "scriptName": "dump-this-mcp"}, "sum": {"requests": 50000}}]
+edge = [{"count": 500, "dimensions": {"edgeResponseStatus": 200}}]
+exec(sys.argv[2])
+account = {"data": {"viewer": {"accounts": [{"worker": worker, "account": totals}]}}}
+json.dump({"account": account, "zone": {"data": {"viewer": {"zones": [{"edge": edge}]}}}}, open(sys.argv[1], "w"))
 PY
-}
-
-watched() {
-  local want=$1 text=$2 out status=0
-  shift 2
-  watch "$@"
   out=$(python3 -I "$ROOT/scripts/mcp-production-watch.py" --fixture "$WORK/watch.json" 2>&1) || status=$?
-  if [ "$status" -eq "$want" ] && [[ "$out" == *"$text"* ]]; then ok; else no "watch $*: exit $status, $out"; fi
+  if [ "$status" -eq "$want" ] && [[ "$out" == *"$text"* ]]; then ok; else no "watch $change: exit $status, $out"; fi
 }
 
-watched 0 "within thresholds" success 10000 500 50000 200
-watched 2 "CPU P99" success 10001 500 100 200
-watched 2 "close to the maximum" success 20000 12 100 200
-watched 2 "exceeded resources" exceededResources 100 1 100 200
-watched 2 "account requests" success 100 500 50001 200
-watched 0 "answers were 429" success 100 500 100 429
-watched 0 "answers were 5xx" success 100 500 100 503
-watched 3 "no invocation" success 0 0 100 200
+watched 0 "within thresholds" 'pass'
+watched 2 "CPU P99" 'worker[0]["quantiles"]["cpuTimeP99"] = 10001'
+watched 2 "CPU P99" 'worker.append({"dimensions": {"status": "clientDisconnected"}, "sum": {"requests": 1, "errors": 0}, "quantiles": {"cpuTimeP50": 1, "cpuTimeP99": 20000}})'
+watched 2 "close to the maximum" 'worker[0]["quantiles"]["cpuTimeP99"] = 20000; worker[0]["sum"]["requests"] = 12'
+watched 2 "exceeded resources" 'worker[0]["dimensions"]["status"] = "exceededResources"'
+watched 2 "the Worker is failing" 'worker[0]["dimensions"]["status"] = "scriptThrewException"'
+watched 2 "the Worker is failing" 'worker[0]["sum"]["errors"] = 1'
+watched 2 "account requests" 'totals[0]["sum"]["requests"] = 50001'
+watched 2 "account requests" 'totals.append({"dimensions": {"date": "2030-01-02", "scriptName": "dump-this-mcp"}, "sum": {"requests": 60000}}); totals[0]["sum"]["requests"] = 600'
+watched 0 "within thresholds" 'totals.append({"dimensions": {"date": "2030-01-02", "scriptName": "other"}, "sum": {"requests": 40000}}); totals[0]["sum"]["requests"] = 40000'
+watched 4 "not a pass" 'edge.append({"count": 3, "dimensions": {"edgeResponseStatus": 429}})'
+watched 4 "not a pass" 'edge.append({"count": 3, "dimensions": {"edgeResponseStatus": 503}})'
+watched 3 "no invocation" 'worker.clear()'
+watched 3 "no edge answer" 'edge.clear()'
+watched 3 "do not cover" 'totals.clear()'
+watched 3 "do not cover" 'totals[0]["sum"]["requests"] = 5'
 echo '{"account":{"errors":[{"message":"denied"}]},"zone":{}}' >"$WORK/watch.json"
 status=0
 python3 -I "$ROOT/scripts/mcp-production-watch.py" --fixture "$WORK/watch.json" >/dev/null || status=$?
@@ -293,6 +322,40 @@ if [ "$status" -eq 3 ]; then ok; else no "an API error was not reported as unkno
 status=0
 env -u CLOUDFLARE_API_TOKEN python3 -I "$ROOT/scripts/mcp-production-watch.py" >/dev/null || status=$?
 if [ "$status" -eq 3 ]; then ok; else no "a missing token was not reported as unknown: $status"; fi
+
+for text in 'scriptName: $script, datetime_geq: $since' 'datetime_geq: $midnight' 'dimensions { date scriptName }' 'clientRequestHttpHost: $host'; do
+  if grep -qF "$text" "$ROOT/scripts/mcp-production-watch.py"; then ok; else no "the watch query lost: $text"; fi
+done
+
+python3 -I - "$ROOT" "$WORK/empty.out" <<'PY'
+import json
+import subprocess
+import sys
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+class Empty(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def do_POST(self):
+        request = json.loads(self.rfile.read(int(self.headers["content-length"])))
+        if request["method"] == "tools/list":
+            result = {"tools": []}
+        else:
+            result = {"structuredContent": {"items": [], "total": 0, "snapshotId": "0"}, "content": [{"text": ""}]}
+        body = json.dumps({"jsonrpc": "2.0", "id": request["id"], "result": result}).encode()
+        self.send_response(200)
+        self.send_header("content-length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), Empty)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+done = subprocess.run([sys.executable, "-I", sys.argv[1] + "/scripts/mcp-verify.py", f"http://127.0.0.1:{server.server_port}/mcp", "--commit", "0" * 40], capture_output=True, text=True)
+open(sys.argv[2], "w").write(f"exit {done.returncode}\n{done.stdout}")
+PY
+if grep -q "^exit 1" "$WORK/empty.out" && grep -q "^FAIL list_catalog returns" "$WORK/empty.out" && grep -q "items equal the checkout" "$WORK/empty.out"; then ok; else no "an empty server passed the verification: $(cat "$WORK/empty.out")"; fi
 
 contains() {
   unzip -p "$1" >"$WORK/content" || return 2

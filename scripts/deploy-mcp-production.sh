@@ -10,10 +10,12 @@ die() {
 }
 
 dry_run=0
+rollback=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) dry_run=1 ;;
-    *) die "usage: deploy-mcp-production.sh [--dry-run]" ;;
+    --rollback) rollback=1 ;;
+    *) die "usage: deploy-mcp-production.sh [--dry-run] [--rollback]" ;;
   esac
   shift
 done
@@ -22,15 +24,18 @@ if [ "$dry_run" -eq 0 ]; then
   [ -z "${CI:-}" ] || die "a deploy never runs in CI"
   [ "${CONFIRM_PRODUCTION_DEPLOY:-}" = "$HOST" ] || die "set CONFIRM_PRODUCTION_DEPLOY=$HOST after the deploy is approved"
   { [ -t 0 ] && [ -t 1 ]; } || die "run it in a terminal without pipes, so Wrangler asks before it replaces a domain or DNS record"
-  [ -z "$(git -C "$ROOT" status --porcelain)" ] || die "the working tree has changes"
+  [ -z "$(git -C "$ROOT" status --porcelain --untracked-files=all)" ] || die "the working tree has changes"
   git -C "$ROOT" fetch --quiet origin main
   git -C "$ROOT" merge-base --is-ancestor HEAD FETCH_HEAD || die "HEAD is not on origin/main"
-  [ "$(git -C "$ROOT" rev-parse HEAD)" = "$(git -C "$ROOT" rev-parse FETCH_HEAD)" ] || echo "deploy-mcp-production: HEAD is behind origin/main, this is a rollback"
+  if [ "$(git -C "$ROOT" rev-parse HEAD)" != "$(git -C "$ROOT" rev-parse FETCH_HEAD)" ]; then
+    [ "$rollback" -eq 1 ] || die "HEAD is behind origin/main; pass --rollback to deploy an older commit on purpose"
+  fi
 fi
 
 commit=$(git -C "$ROOT" rev-parse HEAD)
 
-args=(deploy --config wrangler.production.jsonc --var "SOURCE_COMMIT:$commit")
+unset CLOUDFLARE_ENV
+args=(deploy --config wrangler.production.jsonc --env "" --var "SOURCE_COMMIT:$commit")
 if [ "$dry_run" -eq 1 ]; then
   export WRANGLER_SEND_METRICS=false
   args+=(--dry-run --outdir .wrangler/dry-run)
@@ -41,4 +46,4 @@ cd "$ROOT/mcp"
 if [ "$dry_run" -eq 0 ]; then
   pnpm install --frozen-lockfile
 fi
-exec pnpm exec wrangler "${args[@]}"
+CI=false exec pnpm exec wrangler "${args[@]}"
