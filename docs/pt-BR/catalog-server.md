@@ -283,3 +283,69 @@ este nome, e a resposta é `n`.
 ```bash
 pnpm exec wrangler secret put OPENAI_CHALLENGE_TOKEN --config wrangler.production.jsonc --env ""
 ```
+
+## Produção no Workers Paid (preparada, não contratada)
+
+`mcp/wrangler.production.paid.jsonc` é o arquivo de produção mais `limits.cpu_ms: 100`. O Worker, o endereço, o
+limite de taxa, as origens e o código são os mesmos, e a observabilidade continua desligada. **Nenhum plano pago foi
+contratado e nada foi publicado.** O caminho Free e a regra de 10 ms não mudam.
+
+**Por que 100 ms.** O padrão do Paid é 30 s de CPU por pedido. O maior pedido amostrado no endereço temporário de
+debug usou cerca de 30 ms, então 100 ms deixam folga para um início a frio e ainda limitam o que um pedido pode
+custar. Um pedido acima disso falha com o erro 1102. A Cloudflare só aplica o limite na rede dela, então os testes
+locais não o exercitam.
+
+**Critério proposto, separado do Free e ainda não aprovado.** Parar e reverter com qualquer invocação que falhe ou
+exceda recursos, com CPU P99 acima de 50 ms, com mais de 300 mil pedidos da conta num dia UTC, ou com mais de
+8 milhões de pedidos ou 24 milhões de ms de CPU no período de cobrança (80% do incluído). Dado ausente, cortado ou
+amostrado nunca aprova. Linhas amostradas do Worker dão saída 3 quando não há parada, então uma janela saudável pode
+nunca retornar 0.
+
+```bash
+bash scripts/deploy-mcp-production.sh --plan paid --dry-run
+```
+
+```bash
+CONFIRM_PRODUCTION_DEPLOY=dump-this-mcp.gripp.link bash scripts/deploy-mcp-production.sh --plan paid
+```
+
+```bash
+python3 -I scripts/mcp-production-watch.py --plan paid --cycle-start 2030-01-01 --since 2030-01-01T00:00:00Z
+```
+
+`--cycle-start` é o dia em que o período de cobrança começou, lido na página de cobrança. Não é o dia 1 do mês.
+
+**Preflight.** O token também precisa de leitura de cobrança, nos dois planos. Com `--plan paid` ele só segue se
+houver uma assinatura ativa, com preço e `workers` no nome. A Cloudflare não documenta esse nome, então um nome não
+reconhecido é recusado e o script precisa ser corrigido antes. Sem `--plan paid` ele recusa uma conta que pareça
+estar no Workers Paid, porque um deploy sem `cpu_ms` receberia o padrão de 30 s. Ele lê as assinaturas, então não
+desfaz uma troca de plano feita entre a leitura e o envio.
+
+**Custo.** Segundo os [preços do Workers](https://developers.cloudflare.com/workers/platform/pricing/): mínimo de
+US$ 5 por mês por conta, com 10 milhões de pedidos e 30 milhões de ms de CPU incluídos, depois US$ 0,30 por milhão de
+pedidos e US$ 0,02 por milhão de ms de CPU. Total mensal só deste Worker, antes de impostos e de outros produtos:
+
+| Pedidos por mês | média de 5 ms | média de 25 ms | todo pedido com 100 ms |
+|---|---|---|---|
+| 100 mil | US$ 5,00 | US$ 5,00 | US$ 5,00 |
+| 1 milhão | US$ 5,00 | US$ 5,00 | US$ 6,40 |
+| 10 milhões | US$ 5,40 | US$ 9,40 | US$ 24,40 |
+
+As médias são hipóteses, não medições: 5 ms para tráfego quase todo quente, 25 ms para quase todo a frio.
+**US$ 5 não é um teto.** Um endereço no limite de taxa de 600 por minuto faz cerca de 26 milhões de pedidos por mês,
+cerca de US$ 10 se forem recusados a baixo custo e cerca de US$ 61 se cada um usar 100 ms; com muitos endereços não
+há esse limite. Considere que os pedidos recusados são cobrados, já que executam o Worker.
+
+**O que o plano muda na conta inteira.** A assinatura e o uso cobrem todo Worker e Pages Function dela. Versões já
+publicadas mantêm os limites até serem publicadas de novo, e aí recebem o padrão pago. Um
+[limite de gasto](https://developers.cloudflare.com/workers/platform/spend-management/) não é um máximo exato e,
+quando atingido, rejeita invocações de **todos** os Workers da conta, por isso nenhum é configurado aqui. Cancelar
+também vale para a conta inteira e passa a valer no
+[fim do período de cobrança](https://developers.cloudflare.com/billing/manage/cancel-subscription/), sem devolver o
+tempo não usado. Não foi testado o que acontece então com um Worker que declara `cpu_ms`.
+
+**Rollback** é o mesmo de cima, com o arquivo pago nos comandos. No primeiro deploy, significa apagar só este
+Worker; isso não cancela a assinatura.
+
+**Antes de pagar.** Confirme no portal que um plugin com servidor MCP pode ser criado com este nome. Se não puder, o
+plano ainda não serviria ao objetivo.

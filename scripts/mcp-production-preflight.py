@@ -31,13 +31,37 @@ def complete(get, path):
     return answer["result"]
 
 
-def state(get, account, name, host):
+def paid_workers(subscriptions):
+    found = []
+    for item in subscriptions:
+        plan = item.get("rate_plan") or {}
+        label = f"{plan.get('id', '')} {plan.get('public_name', '')}".lower()
+        price = item.get("price")
+        if "workers" in label and (not isinstance(price, (int, float)) or price > 0):
+            found.append(item)
+    return found
+
+
+def check_plan(get, account, plan):
+    subscriptions = complete(get, f"/accounts/{account}/subscriptions")
+    if not subscriptions:
+        raise Refused("the account lists no subscription at all, so the plan cannot be told")
+    paid = paid_workers(subscriptions)
+    if plan == "paid":
+        if not any(item.get("state") in ("Paid", "Provisioned", "Trial") and (item.get("price") or 0) > 0 for item in paid):
+            raise Refused("no active Workers Paid subscription was recognised")
+    elif any(item.get("state") != "Expired" for item in paid):
+        raise Refused("the account seems to be on Workers Paid, where a deploy without cpu_ms gets the paid default; use --plan paid")
+
+
+def state(get, account, name, host, plan="free"):
     zones = complete(get, f"/zones?name={ZONE}")
     if len(zones) != 1 or zones[0]["name"] != ZONE:
         raise Refused(f"the token does not see the zone {ZONE}")
     if zones[0]["account"]["id"] != account:
         raise Refused("CLOUDFLARE_ACCOUNT_ID is not the account of the zone")
     zone = zones[0]["id"]
+    check_plan(get, account, plan)
 
     workers = [w for w in complete(get, f"/accounts/{account}/workers/scripts") if w["id"] == name]
     domains = [d for d in complete(get, f"/accounts/{account}/workers/domains") if d["hostname"] == host or d["service"] == name]
@@ -61,6 +85,7 @@ def main():
     parser = argparse.ArgumentParser(description="Refuse a deploy that would take over a Worker, domain or DNS record. Read-only.")
     parser.add_argument("--name", default=DEFAULT_NAME)
     parser.add_argument("--host", default=DEFAULT_HOST)
+    parser.add_argument("--plan", choices=("free", "paid"), default="free")
     args = parser.parse_args()
     token = os.environ.get("CLOUDFLARE_API_TOKEN")
     account = os.environ.get("CLOUDFLARE_ACCOUNT_ID")
@@ -73,7 +98,7 @@ def main():
     try:
         if not token or not account:
             raise Refused("set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, the same ones Wrangler will use")
-        found = state(get, account, args.name, args.host)
+        found = state(get, account, args.name, args.host, args.plan)
     except (Refused, OSError, http.client.HTTPException, KeyError, TypeError, ValueError) as error:
         print(f"mcp-preflight: refused, {error}", file=sys.stderr)
         return 1

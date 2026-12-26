@@ -279,3 +279,69 @@ answer is `n`.
 ```bash
 pnpm exec wrangler secret put OPENAI_CHALLENGE_TOKEN --config wrangler.production.jsonc --env ""
 ```
+
+## Production on Workers Paid (prepared, not contracted)
+
+`mcp/wrangler.production.paid.jsonc` is the production file plus `limits.cpu_ms: 100`. The Worker, address, rate
+limit, origins and code are the same, and observability stays off. **No paid plan has been contracted and nothing
+has been deployed.** The Free path and its 10 ms rule are unchanged.
+
+**Why 100 ms.** The default on Paid is 30 s of CPU per request. The largest request sampled on the temporary debug
+address used about 30 ms, so 100 ms leaves room for a cold start and still bounds what one request can cost. A
+request above it fails with error 1102. Cloudflare applies the limit only on its own network, so local tests do not
+exercise it.
+
+**Proposed criterion, separate from the Free one and not yet approved.** Stop and roll back on any failed
+invocation or exceeded resources, on CPU P99 above 50 ms, on more than 300,000 account requests in one UTC day, or on
+more than 8 million requests or 24 million CPU ms in the billing period (80% of what is included). Missing, cut or
+sampled data is never a pass. Sampled rows of the Worker give exit 3 unless there is a stop, so a healthy window may
+never return 0.
+
+```bash
+bash scripts/deploy-mcp-production.sh --plan paid --dry-run
+```
+
+```bash
+CONFIRM_PRODUCTION_DEPLOY=dump-this-mcp.gripp.link bash scripts/deploy-mcp-production.sh --plan paid
+```
+
+```bash
+python3 -I scripts/mcp-production-watch.py --plan paid --cycle-start 2030-01-01 --since 2030-01-01T00:00:00Z
+```
+
+`--cycle-start` is the day the billing period began, taken from the billing page. It is not the first of the month.
+
+**Preflight.** The token also needs read access to billing, on both plans. With `--plan paid` it goes on only if an
+active subscription with a price and `workers` in its name is listed. Cloudflare does not document that name, so an
+unrecognised one is refused and the script has to be corrected first. Without `--plan paid` it refuses an account that
+seems to be on Workers Paid, because a deploy without `cpu_ms` would get the 30 s default. It reads the
+subscriptions, so it cannot undo a plan change made between the reading and the upload.
+
+**Cost.** From the [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/): a minimum of US$ 5 a
+month per account, with 10 million requests and 30 million CPU ms included, then US$ 0.30 per million requests and
+US$ 0.02 per million CPU ms. Monthly total for this Worker alone, before taxes and other products:
+
+| Requests a month | 5 ms average | 25 ms average | every request at 100 ms |
+|---|---|---|---|
+| 100,000 | US$ 5.00 | US$ 5.00 | US$ 5.00 |
+| 1 million | US$ 5.00 | US$ 5.00 | US$ 6.40 |
+| 10 million | US$ 5.40 | US$ 9.40 | US$ 24.40 |
+
+The averages are assumptions, not measurements: 5 ms for mostly warm traffic, 25 ms for mostly cold starts.
+**US$ 5 is not a ceiling.** One address at the full rate limit of 600 a minute is about 26 million requests a month,
+about US$ 10 if they are rejected cheaply and about US$ 61 if every one used 100 ms; many addresses have no such
+bound. Assume that rejected requests are billed, since they run the Worker.
+
+**What the plan changes for the whole account.** The subscription and its usage cover every Worker and Pages
+Function in it. Versions already deployed keep their limits until they are deployed again, and then get the paid
+default. A [spending limit](https://developers.cloudflare.com/workers/platform/spend-management/) is not an exact
+maximum and, when reached, rejects invocations of **all** Workers in the account, so none is configured here.
+Cancelling also applies to the whole account and takes effect at the
+[end of the billing period](https://developers.cloudflare.com/billing/manage/cancel-subscription/), without a refund
+of the unused time. What happens then to a Worker that declares `cpu_ms` was not tested.
+
+**Rollback** is the same as above, with the paid file in the commands. On a first deploy it means deleting this
+Worker only; it does not cancel the subscription.
+
+**Before paying.** Confirm on the portal that a plugin with an MCP server can be created under this name. If it
+cannot, the plan would not serve its purpose yet.

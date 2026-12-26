@@ -24,6 +24,7 @@ root = Path(sys.argv[1])
 main = json.loads((root / "mcp/wrangler.jsonc").read_text(encoding="utf-8"))
 debug = json.loads((root / "mcp/wrangler.debug.jsonc").read_text(encoding="utf-8"))
 production = json.loads((root / "mcp/wrangler.production.jsonc").read_text(encoding="utf-8"))
+paid = json.loads((root / "mcp/wrangler.production.paid.jsonc").read_text(encoding="utf-8"))
 errors = []
 
 for label, block in [("top", main), *main["env"].items()]:
@@ -72,6 +73,9 @@ if production.get("vars") != {"ALLOWED_ORIGINS": "", "SOURCE_COMMIT": "", "REQUI
 if production.get("main") != main["main"] or production.get("compatibility_date") != main["compatibility_date"]:
     errors.append("production entry point or compatibility date differs")
 
+if paid != {**production, "limits": {"cpu_ms": 100}}:
+    errors.append("the paid file must be the production file plus limits.cpu_ms 100, nothing else")
+
 deploys = re.compile(r"wrangler\b.*\b(deploy|publish|versions|delete|rollback|secret)\b|deploy-mcp-(debug|production)|wrangler-action|CLOUDFLARE_API|CF_API")
 
 
@@ -91,7 +95,7 @@ for label, text in sources:
         if deploys.search(command) and "--dry-run" not in command:
             errors.append(f"{label} deploys: {command.strip()}")
 configs = sorted(p.relative_to(root).as_posix() for p in root.glob("**/wrangler*.*") if "node_modules" not in p.parts and ".wrangler" not in p.parts and ".worktrees" not in p.relative_to(root).parts)
-if configs != ["mcp/wrangler.debug.jsonc", "mcp/wrangler.jsonc", "mcp/wrangler.production.jsonc"]:
+if configs != ["mcp/wrangler.debug.jsonc", "mcp/wrangler.jsonc", "mcp/wrangler.production.jsonc", "mcp/wrangler.production.paid.jsonc"]:
     errors.append(f"unexpected Wrangler config files: {configs}")
 
 for error in errors:
@@ -103,7 +107,7 @@ PY
 fixture() {
   rm -rf "$WORK/repo"
   mkdir -p "$WORK/repo/mcp" "$WORK/repo/.github/workflows"
-  cp "$ROOT/mcp/wrangler.jsonc" "$ROOT/mcp/wrangler.debug.jsonc" "$ROOT/mcp/wrangler.production.jsonc" "$ROOT/mcp/package.json" "$WORK/repo/mcp/"
+  cp "$ROOT/mcp/wrangler.jsonc" "$ROOT/mcp/wrangler.debug.jsonc" "$ROOT/mcp/wrangler.production.jsonc" "$ROOT/mcp/wrangler.production.paid.jsonc" "$ROOT/mcp/package.json" "$WORK/repo/mcp/"
   cp "$ROOT"/.github/workflows/*.yml "$WORK/repo/.github/workflows/"
 }
 
@@ -160,6 +164,12 @@ fixture; if edit $P 'del data["vars"]["REQUIRE_SOURCE_COMMIT"]'; then refused "c
 fixture; if edit mcp/wrangler.jsonc 'data["env"]["production"]={"name":"dump-this-mcp"}'; then refused "production Worker name in the main config"; else no 'broken mutation: '"production Worker name in the main config"; fi
 fixture; if edit mcp/package.json 'data["scripts"]["ship"]="bash ../scripts/deploy-mcp-production.sh"'; then refused "script calling the production deploy"; else no 'broken mutation: '"script calling the production deploy"; fi
 fixture; if printf '      - run: bash scripts/deploy-mcp-production.sh\n' >>"$WORK/repo/.github/workflows/ci.yml"; then refused "production deploy in a workflow"; else no 'broken mutation: '"production deploy in a workflow"; fi
+
+Q=mcp/wrangler.production.paid.jsonc
+fixture; if edit $Q 'del data["limits"]'; then refused "paid file without a CPU limit"; else no "broken mutation: paid without limit"; fi
+fixture; if edit $Q 'data["limits"]["cpu_ms"]=30000'; then refused "paid CPU limit raised"; else no "broken mutation: paid limit raised"; fi
+fixture; if edit $Q 'data["observability"]={"enabled":True}'; then refused "observability on in the paid file"; else no "broken mutation: paid observability"; fi
+fixture; if edit $Q 'data["name"]="other"'; then refused "another name in the paid file"; else no "broken mutation: paid name"; fi
 
 for sub in "secret put X" rollback delete; do
   fixture
@@ -226,6 +236,8 @@ says "set CONFIRM_PRODUCTION_DEPLOY" bash "$PS"
 says "set CONFIRM_PRODUCTION_DEPLOY" CONFIRM_PRODUCTION_DEPLOY=dump-this-mcp-debug.gripp.link bash "$PS"
 says "never runs in CI" CI=true "$PYES" bash "$PS"
 says "usage" bash "$PS" --yes
+says "free or paid" bash "$PS" --plan pro
+says "free or paid" bash "$PS" --plan
 says "run it in a terminal" "$PYES" bash "$PS" </dev/null
 
 terminal() {
@@ -238,7 +250,7 @@ sys.exit(os.waitstatus_to_exitcode(status))' "${@: -2}" </dev/null 2>&1
 git -C "$WORK/clone" reset -q --hard origin/main
 git -C "$WORK/clone" clean -qfd
 cp "$PS" "$WORK/clone/scripts/"
-printf 'import os, sys\nprint("PREFLIGHT RAN")\nsys.exit(int(os.environ.get("STUB_PREFLIGHT", "0")))\n' >"$WORK/clone/scripts/mcp-production-preflight.py"
+printf 'import os, sys\nprint("PREFLIGHT RAN " + " ".join(sys.argv[1:]))\nsys.exit(int(os.environ.get("STUB_PREFLIGHT", "0")))\n' >"$WORK/clone/scripts/mcp-production-preflight.py"
 commit production
 git -C "$WORK/clone" push -q origin main
 PC="$WORK/clone/scripts/deploy-mcp-production.sh"
@@ -256,7 +268,9 @@ if [[ "$out" == *"REACHED WRANGLER install --frozen-lockfile"*"${reached}${tip} 
 else
   no "a clean tip of main did not reach the production deploy with its own commit and environment: $out"
 fi
-[[ "$out" == *"REACHED WRANGLER install"*"PREFLIGHT RAN"*"$reached"* ]] && ok || no "the preflight did not run right before the deploy: $out"
+[[ "$out" == *"REACHED WRANGLER install"*"PREFLIGHT RAN --plan free"*"$reached"* ]] && ok || no "the preflight did not run right before the deploy: $out"
+out=$(piped 'bash "$1" --plan paid') || true
+[[ "$out" == *"PREFLIGHT RAN --plan paid"*"REACHED WRANGLER exec wrangler deploy --config wrangler.production.paid.jsonc --env  --var SOURCE_COMMIT:${tip}"* ]] && ok || no "the paid plan did not deploy the paid file: $out"
 out=$(terminal STUB_PREFLIGHT=1 "$PYES" bash "$PC") || true
 [[ "$out" == *"nothing was deployed"* && "$out" != *"$reached"* ]] && ok || no "a refused preflight still deployed: $out"
 for redirect in 'bash "$1" </dev/null' 'bash "$1" | cat'; do
@@ -382,6 +396,67 @@ status=0
 env -u CLOUDFLARE_API_TOKEN python3 -I "$ROOT/scripts/mcp-production-watch.py" >/dev/null || status=$?
 if [ "$status" -eq 3 ]; then ok; else no "a missing token was not reported as unknown: $status"; fi
 
+paid_watch() {
+  local want=$1 text=$2 change=$3 out status=0
+  python3 -I - "$WORK/paid.json" "$change" <<'PY'
+import json
+import sys
+
+def day(date, script, requests, interval=1):
+    return {"dimensions": {"date": date, "scriptName": script}, "avg": {"sampleInterval": interval}, "sum": {"requests": requests}}
+def month(script, requests, cpu_us, interval=1):
+    return {"dimensions": {"scriptName": script}, "avg": {"sampleInterval": interval}, "sum": {"requests": requests, "cpuTimeUs": cpu_us}}
+worker = [{"dimensions": {"status": "success"}, "avg": {"sampleInterval": 1}, "sum": {"requests": 500, "errors": 0}, "quantiles": {"cpuTimeP50": 500, "cpuTimeP99": 50000}}]
+totals = [day("2030-01-01", "dump-this-mcp", 300000)]
+cycle = [month("dump-this-mcp", 8000000, 24000000000)]
+cycle_pages = []
+cycle_answer = None
+exec(sys.argv[2])
+account = {"data": {"viewer": {"accounts": [{"worker": worker, "account": totals, "pages": []}]}}}
+zone = {"data": {"viewer": {"zones": [{"edge": [{"count": 500, "dimensions": {"edgeResponseStatus": 200}}]}]}}}
+cycle_answer = cycle_answer or {"data": {"viewer": {"accounts": [{"cycle": cycle, "cyclePages": cycle_pages}]}}}
+json.dump({"account": account, "zone": zone, "cycle": cycle_answer}, open(sys.argv[1], "w"))
+PY
+  out=$(python3 -I "$ROOT/scripts/mcp-production-watch.py" --plan paid --fixture "$WORK/paid.json" 2>&1) || status=$?
+  if [ "$status" -eq "$want" ] && [[ "$out" == *"$text"* ]]; then ok; else no "paid watch $change: exit $status, $out"; fi
+}
+
+paid_watch 0 "within thresholds" 'pass'
+paid_watch 2 "CPU P99" 'worker[0]["quantiles"]["cpuTimeP99"] = 50001'
+paid_watch 2 "exceeded resources" 'worker[0]["dimensions"]["status"] = "exceededResources"'
+paid_watch 2 "the Worker is failing" 'worker[0]["sum"]["errors"] = 1'
+paid_watch 2 "account requests" 'totals[0]["sum"]["requests"] = 300001'
+paid_watch 2 "billing cycle requests" 'cycle[0]["sum"]["requests"] = 8000001'
+paid_watch 2 "billing cycle CPU" 'cycle[0]["sum"]["cpuTimeUs"] = 24000001000'
+paid_watch 3 "could not be read" 'cycle_answer = {"errors": [{"message": "denied"}]}'
+paid_watch 3 "could not be read" 'del cycle[0]["sum"]["cpuTimeUs"]'
+paid_watch 3 "no Worker rows" 'cycle.clear()'
+paid_watch 3 "Pages Functions" 'cycle[0] = month("dump-this-mcp", 100, 1000); cycle_pages.append(month("a-site", 1, 0))'
+paid_watch 3 "row limit" 'cycle.extend(month("s%d" % i, 0, 0) for i in range(999))'
+paid_watch 3 "sampled estimates" 'cycle[0]["avg"]["sampleInterval"] = 2'
+paid_watch 3 "invocations of the Worker are sampled" 'worker[0]["avg"]["sampleInterval"] = 2'
+paid_watch 0 "within thresholds" 'cycle[0] = month("dump-this-mcp", 1000, 1000000, 2)'
+
+status=0
+python3 -I "$ROOT/scripts/mcp-production-watch.py" --fixture "$WORK/paid.json" >/dev/null || status=$?
+if [ "$status" -eq 2 ]; then ok; else no "the free plan did not keep its limits on the paid numbers: $status"; fi
+if python3 -I - "$ROOT/scripts/mcp-production-watch.py" <<'PY'
+import datetime
+import runpy
+import sys
+
+module = runpy.run_path(sys.argv[1])
+now = datetime.datetime(2030, 2, 10, tzinfo=datetime.timezone.utc)
+assert module["cycle_start"]("2030-01-20", now) == "2030-01-20T00:00:00Z"
+for day in (None, "", "20-01-2030", "2030-02-11", "2030-01-01"):
+    try:
+        module["cycle_start"](day, now)
+    except module["Unknown"]:
+        continue
+    raise AssertionError(f"accepted {day}")
+PY
+then ok; else no "a bad billing cycle start was accepted"; fi
+
 for text in 'scriptName: $script, datetime_geq: $since' 'datetime_geq: $midnight' 'dimensions { date scriptName }' 'clientRequestHttpHost: $host'; do
   if grep -qF "$text" "$ROOT/scripts/mcp-production-watch.py"; then ok; else no "the watch query lost: $text"; fi
 done
@@ -426,27 +501,28 @@ from pathlib import Path
 module = runpy.run_path(sys.argv[1])
 state, Refused = module["state"], module["Refused"]
 NAME, HOST = "dump-this-mcp", "dump-this-mcp.gripp.link"
-free = {"/zones": [{"id": "z", "name": "gripp.link", "account": {"id": "a"}}], "scripts": [{"id": "other"}], "domains": [{"id": "9", "hostname": "x.gripp.link", "service": "other"}], "dns_records": [], "routes": [{"pattern": "x.gripp.link/*"}]}
+free = {"/zones": [{"id": "z", "name": "gripp.link", "account": {"id": "a"}}], "scripts": [{"id": "other"}], "domains": [{"id": "9", "hostname": "x.gripp.link", "service": "other"}], "dns_records": [], "routes": [{"pattern": "x.gripp.link/*"}], "subscriptions": [{"rate_plan": {"id": "free", "public_name": "Free Plan"}, "state": "Paid", "price": 0}, {"rate_plan": {"id": "r2", "public_name": "R2 Paid"}, "state": "Paid", "price": 0}]}
 ours = copy.deepcopy(free)
 ours["scripts"].append({"id": NAME})
 ours["domains"].append({"id": "d1", "hostname": HOST, "service": NAME})
 ours["dns_records"] = [{"name": HOST, "meta": {"origin_worker_id": "d1"}}]
 
 
-def run(world, info=None, success=True, account="a"):
+def run(world, info=None, success=True, account="a", plan="free"):
     paths = {
         "/zones?name=gripp.link": "/zones",
         "/accounts/a/workers/scripts": "scripts",
         "/accounts/a/workers/domains": "domains",
         "/zones/z/dns_records?name.exact=dump-this-mcp.gripp.link&per_page=100": "dns_records",
         "/zones/z/workers/routes": "routes",
+        "/accounts/a/subscriptions": "subscriptions",
     }
 
     def get(path):
         key = paths[path]
         return {"success": success, "result": world[key], **({"result_info": info} if info else {})}
 
-    return state(get, account, NAME, HOST)
+    return state(get, account, NAME, HOST, plan)
 
 
 def refused(change, base=ours, **options):
@@ -463,6 +539,30 @@ assert run(free) == "free"
 assert run(ours) == "ours"
 keep = lambda w: None
 refused(keep, success=False)
+
+
+def subscribed(state_name, price, label="Workers Paid"):
+    return lambda w: w["subscriptions"].append({"rate_plan": {"id": "x", "public_name": label}, "state": state_name, "price": price})
+
+
+def accepted(change, plan):
+    world = copy.deepcopy(free)
+    change(world)
+    assert run(world, plan=plan) == "free"
+
+
+accepted(subscribed("Paid", 5), "paid")
+accepted(subscribed("Expired", 5), "free")
+refused(keep, base=free, plan="paid")
+refused(lambda w: w["subscriptions"].clear(), base=free)
+refused(subscribed("Paid", 0), base=free, plan="paid")
+refused(subscribed("Paid", 5, "Pro Plan"), base=free, plan="paid")
+for bad in ("Cancelled", "Failed", "AwaitingPayment", "Expired"):
+    refused(subscribed(bad, 5), base=free, plan="paid")
+for live in ("Paid", "Provisioned", "Trial", "Cancelled", "AwaitingPayment"):
+    refused(subscribed(live, 5), base=free, plan="free")
+refused(subscribed("Paid", None), base=free, plan="free")
+refused(subscribed("Paid", None), base=free, plan="paid")
 refused(keep, base=free, account="b")
 config = json.loads((Path(sys.argv[2]) / "mcp/wrangler.production.jsonc").read_text(encoding="utf-8"))
 assert module["DEFAULT_NAME"] == config["name"] and module["DEFAULT_HOST"] == config["routes"][0]["pattern"]
