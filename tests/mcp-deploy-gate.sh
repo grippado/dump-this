@@ -484,6 +484,7 @@ refused(lambda w: w["scripts"].pop())
 refused(lambda w: w["dns_records"].clear())
 refused(lambda w: w["dns_records"].append({"name": HOST, "meta": {}}))
 refused(lambda w: w["dns_records"][0]["meta"].update(origin_worker_id="d9"))
+refused(lambda w: (w["domains"][-1].update(id=None), w["dns_records"][0].update(meta={})))
 PY
 then ok; else no "the preflight accepts a state it must refuse"; fi
 for unset in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do

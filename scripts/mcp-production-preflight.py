@@ -52,7 +52,7 @@ def state(get, account, name, host):
         raise Refused(f"the Worker {name} and the address {host} are not bound only to each other")
     if not workers:
         raise Refused(f"a custom domain names the Worker {name}, which does not exist")
-    if not records or any((r.get("meta") or {}).get("origin_worker_id") != domains[0]["id"] for r in records):
+    if not domains[0].get("id") or not records or any((r.get("meta") or {}).get("origin_worker_id") != domains[0]["id"] for r in records):
         raise Refused(f"the DNS records of {host} are not the ones of that custom domain")
     return "ours"
 
