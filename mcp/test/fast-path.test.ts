@@ -1,9 +1,10 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import snapshot from "../../marketplace/snapshot/v1.json";
 import { fastPath } from "../src/fast-path";
 import listing from "../src/listing.json";
-import { createServer } from "../src/server";
+import * as server from "../src/server";
+import worker from "../src/worker";
 
 const COMMIT = "a".repeat(40);
 const HEADERS = { "content-type": "application/json", accept: "application/json, text/event-stream" };
@@ -13,7 +14,7 @@ async function view(response: Response) {
 }
 
 async function sdk(body: string, headers: Record<string, string>, commit = COMMIT) {
-  const handler = createMcpHandler(() => createServer(snapshot as never, commit), {
+  const handler = createMcpHandler(() => server.createServer(snapshot as never, commit), {
     maxRequestBodySize: 16 * 1024,
     maxSubscriptions: 0,
     responseMode: "json",
@@ -106,13 +107,63 @@ const FALLBACK: [string, unknown, Record<string, string>?][] = [
   ["task augmented call", call("list_catalog", {}, { task: {} })],
 ];
 
+const word = (length: number) => "a".repeat(length);
+const item = { id: "pack-ledger" };
+const report = { recipe: "report" };
+const BOUNDS: [string, string, object, unknown, unknown][] = [
+  ["list_catalog", "limit", {}, 20, 21],
+  ["list_catalog", "limit", {}, 1, 0],
+  ["search_catalog", "limit", {}, 20, 21],
+  ["search_catalog", "keywords", {}, [word(2), word(24), word(3), word(4), word(5)], [word(2), word(3), word(4), word(5), word(6), word(7)]],
+  ["search_catalog", "keywords", {}, [word(24)], [word(25)]],
+  ["search_catalog", "keywords", {}, ["a-1"], ["A b"]],
+  ["search_catalog", "tags", {}, Array(5).fill("announce"), Array(6).fill("announce")],
+  ["search_catalog", "kind", {}, "pack", "packs"],
+  ["get_catalog_item", "id", item, "pack-signal", "pack--signal"],
+  ["get_catalog_item", "version", item, "1.0.0", "1.0.00"],
+  ["get_catalog_item", "skillVersion", item, "1.6.1", "1.6.99999999999999999"],
+  ["recommend_combinations", "limit", report, 5, 6],
+  ["recommend_combinations", "goals", {}, ["decide", "present", "persuade"], ["decide", "present", "persuade", "decide"]],
+  ["recommend_combinations", "feelings", report, ["trust", "curiosity"], ["trust", "curiosity", "trust"]],
+  ["recommend_combinations", "recipe", {}, "report", "reports"],
+  ["recommend_combinations", "style", report, "classic", "plain"],
+  ["recommend_combinations", "skillVersion", report, "1.6.1", "1.6"],
+];
+
 describe("fast path", () => {
+  it.each(["\ud800", "\ufffd"])("leaves replaced characters to the SDK (%j)", async (odd) => {
+    expect(await compare(request("ping", { _meta: { a: odd.repeat(10) } }).valueOf())).toBe(odd === "\ud800");
+  });
+
+  it("gives the SDK verdict to a body that grows past the limit when decoded", async () => {
+    const bytes = Buffer.concat([Buffer.from('{"jsonrpc":"2.0","id":1,"method":"ping","params":{"_meta":{"a":"'), Buffer.alloc(6000, 0xff), Buffer.from('"}}}')]);
+    const env = { LIMITER: { limit: async () => ({ success: true }) } } as never;
+    const response = await worker.fetch(new Request("http://local/mcp", { method: "POST", headers: HEADERS, body: bytes }), env);
+    expect(response.status).toBe(413);
+  });
+
+  it("is wired into the worker, which skips the SDK for a known shape", async () => {
+    const spy = vi.spyOn(server, "createServer");
+    const env = { LIMITER: { limit: async () => ({ success: true }) } } as never;
+    const post = (body: unknown) => worker.fetch(new Request("http://local/mcp", { method: "POST", headers: HEADERS, body: JSON.stringify(body) }), env);
+    expect((await post(request("tools/list"))).status).toBe(200);
+    expect(spy).not.toHaveBeenCalled();
+    expect((await post(request("resources/list"))).status).toBe(200);
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
+  });
+
   it.each(FAST)("answers %s with the same bytes as the SDK", async (_, message, headers) => {
     expect(await compare(message, headers)).toBe(true);
   });
 
   it.each(FALLBACK)("leaves %s to the SDK", async (_, message, headers) => {
     expect(await compare(message, headers)).toBe(false);
+  });
+
+  it.each(BOUNDS)("agrees with the SDK at the limit of %s.%s", async (name, field, valid, atLimit, beyond) => {
+    expect(await compare(call(name, { ...valid, [field]: atLimit }))).toBe(true);
+    expect(await compare(call(name, { ...valid, [field]: beyond }))).toBe(false);
   });
 
   it("omits the deployment without a commit, like the SDK", async () => {
@@ -126,8 +177,10 @@ describe("fast path", () => {
 
   it("keeps the generated listing equal to the SDK", async () => {
     const read = async (message: unknown) => JSON.parse((await sdk(JSON.stringify(message), HEADERS)).body.split("data: ")[1]).result;
-    expect(await read(request("tools/list"))).toEqual(listing.tools);
-    expect(await read(request("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo }))).toEqual({ protocolVersion: "2025-11-25", ...listing.initialize });
+    const tools = await read(request("tools/list"));
+    const { protocolVersion, ...initialize } = await read(request("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo }));
+    expect(protocolVersion).toBe("2025-11-25");
+    await expect(`${JSON.stringify({ initialize, tools }, null, 2)}\n`).toMatchFileSnapshot("../src/listing.json");
   });
 
   it("never disagrees with the SDK on generated requests", async () => {
@@ -146,15 +199,22 @@ describe("fast path", () => {
       recommend_combinations: ["recipe", "goals", "feelings", "style", "skillVersion", "limit"],
       nope: ["x"],
     };
-    let answered = 0;
+    const valid: Record<string, object[]> = {
+      list_catalog: [{}, { kind: "style" }, { limit: 3 }],
+      search_catalog: [{ tags: ["announce"] }, { keywords: ["ledger"] }, {}],
+      get_catalog_item: [{ id: "pack-ledger" }, { id: "style-classic" }, { id: "pack-signal", version: "1.0.0" }],
+      recommend_combinations: [{ recipe: "report" }, { goals: ["decide"] }],
+    };
+    const answered: Record<string, number> = {};
     for (let i = 0; i < 1500; i++) {
       const name = pick(names);
-      const args = random(4) ? Object.fromEntries(fields[name].filter(() => !random(3)).map((key) => [key, value(0)])) : object(0);
+      const base = name in valid ? pick(valid[name]) : {};
+      const args = random(4) ? { ...base, ...Object.fromEntries(fields[name].filter(() => !random(6)).map((key) => [key, value(0)])) } : object(0);
       const shaped = random(6)
         ? call(name, args, random(4) ? {} : { _meta: object(0) })
         : request(pick(["initialize", "ping", "tools/list"]), object(0), pick([1, "x", null, 2.5, 0]));
-      if (await compare(shaped)) answered++;
+      if ((await compare(shaped)) && shaped.method === "tools/call") answered[name] = (answered[name] ?? 0) + 1;
     }
-    expect(answered).toBeGreaterThan(100);
+    for (const name of Object.keys(valid)) expect(answered[name] ?? 0, name).toBeGreaterThan(40);
   }, 120_000);
 });

@@ -51,9 +51,9 @@ mesmo longe do limite por minuto.
 
 Pedidos das revisões antigas do protocolo MCP com forma exata, conhecida e válida são respondidos sem o SDK: `initialize`, `notifications/initialized`, `ping`, `tools/list` e chamadas bem-sucedidas das quatro ferramentas. Todo o resto vai ao SDK, que continua sendo a autoridade: erros, recusas, formas desconhecidas e a revisão `2026-07-28`. Origin, expiração, limites de taxa e de tamanho rodam antes dos dois caminhos.
 
-As respostas precisam ser iguais às do SDK byte a byte, headers incluídos. `test/fast-path.test.ts` compara os dois e falha se `src/listing.json` divergir do que o SDK lista. Mudança nos schemas de `src/server.ts` precisa ser repetida em `src/fast-path.ts`.
+Status, headers e corpo que o Worker monta precisam ser iguais aos do SDK byte a byte; o runtime ainda pode enquadrá-los de outro jeito na rede. Um corpo que precisou de substituição de caracteres vai ao SDK, que o mede de novo. `test/fast-path.test.ts` compara os dois, no limite de cada argumento, e falha se `src/listing.json` divergir do que o SDK lista; `pnpm test -u` reescreve o arquivo. Mudança nos schemas de `src/server.ts` precisa ser repetida em `src/fast-path.ts`.
 
-A CPU na Cloudflare não foi medida para este caminho, e os pedidos que caem no SDK custam o mesmo de antes.
+A CPU na Cloudflare não foi medida para este caminho, e os pedidos que caem no SDK custam aproximadamente o mesmo de antes.
 
 ## Antes da produção
 

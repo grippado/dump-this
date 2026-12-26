@@ -94,7 +94,7 @@ function resultFor(method: string, params: Plain, snapshot: Snapshot, commit: st
 }
 
 export function fastPath(headers: Headers, body: string, snapshot: Snapshot, commit = ""): Response | null {
-  if (!accepts(headers)) return null;
+  if (!accepts(headers) || body.includes("\ufffd")) return null;
   let message: unknown;
   try {
     message = JSON.parse(body);
