@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import argparse
 import datetime
+import http.client
 import json
 import os
 import sys
@@ -10,15 +11,22 @@ from pathlib import Path
 API = "https://api.cloudflare.com/client/v4/graphql"
 CPU_P99_MICROSECONDS = 10_000
 ACCOUNT_REQUESTS_PER_DAY = 50_000
+ROW_LIMIT = 1_000
+EDGE_TOLERANCE = 0.2
+EDGE_SLACK = 5
+SAMPLED_MARGIN = 0.8
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
 
 ACCOUNT_QUERY = """query($account: String!, $script: String!, $since: Time!, $midnight: Time!, $until: Time!) {
   viewer { accounts(filter: {accountTag: $account}) {
     worker: workersInvocationsAdaptive(limit: 1000, filter: {scriptName: $script, datetime_geq: $since, datetime_leq: $until}) {
-      dimensions { status } sum { requests errors } quantiles { cpuTimeP50 cpuTimeP99 }
+      dimensions { status } avg { sampleInterval } sum { requests errors } quantiles { cpuTimeP50 cpuTimeP99 }
     }
     account: workersInvocationsAdaptive(limit: 1000, filter: {datetime_geq: $midnight, datetime_leq: $until}) {
-      dimensions { date scriptName } sum { requests }
+      dimensions { date scriptName } avg { sampleInterval } sum { requests }
+    }
+    pages: pagesFunctionsInvocationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $midnight, datetime_leq: $until}) {
+      dimensions { date scriptName } avg { sampleInterval } sum { requests }
     }
   } }
 }"""
@@ -57,26 +65,31 @@ def rows(answer, group, name):
 
 def judge(account, zone, script):
     worker = rows(account, "accounts", "worker")
-    everything = rows(account, "accounts", "account")
-    edge = rows(zone, "zones", "edge")
+    workers = rows(account, "accounts", "account")
+    pages = rows(account, "accounts", "pages")
+    unsure = []
+    try:
+        edge = rows(zone, "zones", "edge")
+    except (Unknown, KeyError, IndexError, TypeError) as error:
+        edge = None
+        unsure.append(f"the edge answers could not be read: {error}")
+
     invocations = sum(r["sum"]["requests"] for r in worker)
     exceeded = sum(r["sum"]["requests"] for r in worker if r["dimensions"]["status"] == "exceededResources")
     broken = sum(r["sum"]["requests"] for r in worker if r["dimensions"]["status"] not in ("success", "clientDisconnected", "exceededResources"))
     errors = sum(r["sum"]["errors"] for r in worker)
     p99 = max((r["quantiles"]["cpuTimeP99"] for r in worker), default=0)
     days = {}
-    for r in everything:
+    for r in workers + pages:
         days[r["dimensions"]["date"]] = days.get(r["dimensions"]["date"], 0) + r["sum"]["requests"]
     busiest = max(days.values(), default=0)
-    statuses = {r["dimensions"]["edgeResponseStatus"]: r["count"] for r in edge}
-    limited = statuses.get(429, 0)
-    server_errors = sum(count for status, count in statuses.items() if status >= 500)
+    interval = max((r["avg"]["sampleInterval"] for r in worker + workers + pages), default=1)
 
     print(f"invocations of the Worker: {invocations}, errors: {errors}, ended in a failure: {broken}")
     print(f"exceeded resources (includes error 1102): {exceeded}")
     print(f"CPU P99: {p99 / 1000:.1f} ms (limit {CPU_P99_MICROSECONDS / 1000:.0f} ms)")
-    print(f"account Worker requests on the busiest UTC day of the window: {busiest} (limit {ACCOUNT_REQUESTS_PER_DAY})")
-    print(f"edge answers by status: {dict(sorted(statuses.items()))}")
+    print(f"account Worker and Pages Function requests on the busiest UTC day of the window: {busiest} (limit {ACCOUNT_REQUESTS_PER_DAY})")
+    print(f"largest sample interval: {interval:.1f}; above 1 the counts are estimates, and none of them is a hard cap")
 
     stops = []
     if broken or errors:
@@ -87,23 +100,37 @@ def judge(account, zone, script):
         stops.append("CPU P99 above the limit" + (" (fewer than 100 invocations, so P99 is close to the maximum)" if invocations < 100 else ""))
     if busiest > ACCOUNT_REQUESTS_PER_DAY:
         stops.append("account requests above the limit")
+
     checks = []
-    if limited:
-        checks.append(f"{limited} answers were 429; stop if a legitimate client is confirmed among them")
-    if server_errors:
-        checks.append(f"{server_errors} answers were 5xx; find out what they were")
-    if checks:
-        checks.append("error 1027 cannot be told apart here")
+    if edge is not None:
+        statuses = {r["dimensions"]["edgeResponseStatus"]: r["count"] for r in edge}
+        print(f"edge answers by status: {dict(sorted(statuses.items()))}")
+        limited = statuses.get(429, 0)
+        server_errors = sum(count for status, count in statuses.items() if status >= 500)
+        if limited:
+            checks.append(f"{limited} answers were 429; stop if a legitimate client is confirmed among them")
+        if server_errors:
+            checks.append(f"{server_errors} answers were 5xx; find out what they were")
+        if checks:
+            checks.append("error 1027 cannot be told apart here")
+        answered = sum(statuses.values())
+        if not edge:
+            unsure.append("no edge answer for the host in the window")
+        elif abs(answered - invocations) > max(EDGE_SLACK, EDGE_TOLERANCE * invocations):
+            unsure.append(f"{answered} edge answers against {invocations} invocations")
     for line in checks:
         print(f"check by hand: {line}")
-    if not stops:
-        mine = sum(r["sum"]["requests"] for r in everything if r["dimensions"]["scriptName"] == script)
-        if invocations == 0:
-            raise Unknown("no invocation of the Worker in the window, nothing to judge")
-        if not edge:
-            raise Unknown("no edge answer for the host in the window")
-        if mine < 0.9 * invocations:
-            raise Unknown("the account totals do not cover the invocations of the Worker")
+
+    if any(len(group) >= ROW_LIMIT for group in (worker, workers, pages, edge or [])):
+        unsure.append("an answer reached the row limit, so it may be cut off")
+    if invocations == 0:
+        unsure.append("no invocation of the Worker in the window, nothing to judge")
+    elif sum(r["sum"]["requests"] for r in workers if r["dimensions"]["scriptName"] == script) < 0.9 * invocations:
+        unsure.append("the account totals do not cover the invocations of the Worker")
+    if interval > 1 and busiest > SAMPLED_MARGIN * ACCOUNT_REQUESTS_PER_DAY:
+        unsure.append("the daily total is a sampled estimate close to the limit")
+    if unsure and not stops:
+        raise Unknown("; ".join(unsure))
     return stops, checks
 
 
@@ -128,7 +155,7 @@ def main():
             account = query(token, ACCOUNT_QUERY, {"account": os.environ["CLOUDFLARE_ACCOUNT_ID"], "script": args.script, "since": since, "midnight": midnight, "until": until})
             zone = query(token, ZONE_QUERY, {"zone": os.environ["CLOUDFLARE_ZONE_ID"], "host": args.host, "since": since, "until": until})
         stops, checks = judge(account, zone, args.script)
-    except (Unknown, OSError, KeyError, IndexError, TypeError, ValueError) as error:
+    except (Unknown, OSError, http.client.HTTPException, KeyError, IndexError, TypeError, ValueError) as error:
         print(f"mcp-watch: UNKNOWN, {error}")
         return 3
     if stops:

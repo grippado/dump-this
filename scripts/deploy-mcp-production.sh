@@ -45,5 +45,6 @@ echo "deploy-mcp-production: host $HOST, commit $commit"
 cd "$ROOT/mcp"
 if [ "$dry_run" -eq 0 ]; then
   pnpm install --frozen-lockfile
+  python3 -I "$ROOT/scripts/mcp-production-preflight.py" || die "the preflight refused, nothing was deployed"
 fi
 CI=false exec pnpm exec wrangler "${args[@]}"

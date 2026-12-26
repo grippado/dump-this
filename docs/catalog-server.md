@@ -61,7 +61,8 @@ Stop the rollout and decide again if any of these happens during the first produ
 | 429 seen by users of an AI service | any confirmed report |
 
 The pilot saw no 1102 in 563 requests, a P99 of 8.7 ms and a P999 of 25.5 ms, many of those requests being cheap
-refusals. A later reading of the same Worker, 938 requests in one day, showed a P99 of 14.6 ms, above the threshold. That does not show behaviour under load. The free plan limit of 100,000 requests a day is shared by the
+refusals. A later reading of the same Worker, 938 requests in one day, showed a P99 of 14.6 ms, above the threshold. Neither
+reading shows behaviour under load. The free plan limit of 100,000 requests a day is shared by the
 whole account. A zone rate limiting rule on the free plan counts by path and address for 10 seconds and cannot
 match a hostname, so a rule for `/mcp` would also affect any other service on that path in the zone; none is
 proposed. The paid plan, from 5 US dollars a month, is the way out if a CPU or request limit is reached.
@@ -190,7 +191,13 @@ CONFIRM_PRODUCTION_DEPLOY=dump-this-mcp.gripp.link bash scripts/deploy-mcp-produ
 The script refuses CI, a changed tree, a commit that is not on `origin/main` and a run without a terminal: without
 one, Wrangler replaces an existing domain or DNS record without asking. It also turns off Wrangler's CI detection
 and clears `CLOUDFLARE_ENV`, which would otherwise answer prompts alone or upload another Worker name to this
-address. **If Wrangler asks to replace anything, type `n`: its default is yes, so Enter replaces.** A commit behind
+address.
+
+Right before Wrangler it runs `scripts/mcp-production-preflight.py`, which only reads and needs
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, the same ones Wrangler uses. It goes on only if the Worker,
+the custom domain and the DNS record are all unused, or all already bound to each other. A mixed state, a route
+covering the name, another account, a list it cannot read in full or an API error stop the deploy. It cannot close
+the gap between its reading and the upload. **If Wrangler asks to replace anything, type `n`: its default is yes, so Enter replaces.** A commit behind
 `origin/main` needs `--rollback`. A deploy of the file without the script serves 503 on `/mcp`; that guard only
 checks that a commit was given, not where the code came from. No other file declares the name `dump-this-mcp`,
 but a `--name` flag on any Wrangler command would override the file, so do not use it.
@@ -214,13 +221,20 @@ python3 -I scripts/mcp-production-watch.py --since 2030-01-01T00:00:00Z
 ```
 
 Exit 4 is expected on this first reading if the 429 answers are about as many as the check printed. A stop still
-counts. For the readings after 1, 6 and 24 hours, set `--since` to just after the burst and run the check again
-without `--burst`, so the window has real calls. Read the aggregates on any report too.
+counts. For the readings after 1, 6 and 24 hours, run the check again without `--burst` before each one, so the window has
+real calls, and set `--since` to just after the burst. If the aggregates have not arrived yet, read again a few
+minutes later. Read the aggregates on any report too.
 
 The watch needs `CLOUDFLARE_API_TOKEN` (read access to analytics is enough),
 `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_ZONE_ID`, and only reads. Exit 0 is within the thresholds; 2 means stop,
 including any invocation that failed; 3 means it could not tell; 4 means there are 429 or 5xx answers to look at.
 Only 0 is a pass. It cannot know whether a 429 hit a legitimate client or which answer was error 1027.
+
+It says it could not tell when an answer reaches the row limit, when the answers at the edge and the invocations
+differ by more than 20% and 5, when the daily total is sampled and above 80% of the threshold, or when data is
+missing. A threshold already crossed still means stop. The daily total adds Workers and Pages Functions, which
+share the quota. Cloudflare's analytics are sampled and arrive late, so they are estimates. Neither this script,
+the rate limit binding nor the burst guard is a hard cap.
 
 The CPU rule is strict on little traffic: with fewer than 100 requests the P99 is close to the maximum. The debug
 Worker showed a P99 of 14.6 ms over 938 requests in one day, above the threshold, so the first window may well stop.

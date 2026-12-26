@@ -238,6 +238,7 @@ sys.exit(os.waitstatus_to_exitcode(status))' "${@: -2}" </dev/null 2>&1
 git -C "$WORK/clone" reset -q --hard origin/main
 git -C "$WORK/clone" clean -qfd
 cp "$PS" "$WORK/clone/scripts/"
+printf 'import os, sys\nprint("PREFLIGHT RAN")\nsys.exit(int(os.environ.get("STUB_PREFLIGHT", "0")))\n' >"$WORK/clone/scripts/mcp-production-preflight.py"
 commit production
 git -C "$WORK/clone" push -q origin main
 PC="$WORK/clone/scripts/deploy-mcp-production.sh"
@@ -255,6 +256,9 @@ if [[ "$out" == *"REACHED WRANGLER install --frozen-lockfile"*"${reached}${tip} 
 else
   no "a clean tip of main did not reach the production deploy with its own commit and environment: $out"
 fi
+[[ "$out" == *"REACHED WRANGLER install"*"PREFLIGHT RAN"*"$reached"* ]] && ok || no "the preflight did not run right before the deploy: $out"
+out=$(terminal STUB_PREFLIGHT=1 "$PYES" bash "$PC") || true
+[[ "$out" == *"nothing was deployed"* && "$out" != *"$reached"* ]] && ok || no "a refused preflight still deployed: $out"
 for redirect in 'bash "$1" </dev/null' 'bash "$1" | cat'; do
   out=$(piped "$redirect") || true
   [[ "$out" == *"run it in a terminal"* && "$out" != *"REACHED"* ]] && ok || no "ran without a full terminal ($redirect): $out"
@@ -288,12 +292,16 @@ watched() {
 import json
 import sys
 
-worker = [{"dimensions": {"status": "success"}, "sum": {"requests": 500, "errors": 0}, "quantiles": {"cpuTimeP50": 500, "cpuTimeP99": 10000}}]
-totals = [{"dimensions": {"date": "2030-01-01", "scriptName": "dump-this-mcp"}, "sum": {"requests": 50000}}]
+worker = [{"dimensions": {"status": "success"}, "avg": {"sampleInterval": 1}, "sum": {"requests": 500, "errors": 0}, "quantiles": {"cpuTimeP50": 500, "cpuTimeP99": 10000}}]
+def day(date, script, requests, interval=1):
+    return {"dimensions": {"date": date, "scriptName": script}, "avg": {"sampleInterval": interval}, "sum": {"requests": requests}}
+totals = [day("2030-01-01", "dump-this-mcp", 50000)]
+pages = []
 edge = [{"count": 500, "dimensions": {"edgeResponseStatus": 200}}]
+zone = None
 exec(sys.argv[2])
-account = {"data": {"viewer": {"accounts": [{"worker": worker, "account": totals}]}}}
-json.dump({"account": account, "zone": {"data": {"viewer": {"zones": [{"edge": edge}]}}}}, open(sys.argv[1], "w"))
+account = {"data": {"viewer": {"accounts": [{"worker": worker, "account": totals, "pages": pages}]}}}
+json.dump({"account": account, "zone": zone or {"data": {"viewer": {"zones": [{"edge": edge}]}}}}, open(sys.argv[1], "w"))
 PY
   out=$(python3 -I "$ROOT/scripts/mcp-production-watch.py" --fixture "$WORK/watch.json" 2>&1) || status=$?
   if [ "$status" -eq "$want" ] && [[ "$out" == *"$text"* ]]; then ok; else no "watch $change: exit $status, $out"; fi
@@ -301,14 +309,25 @@ PY
 
 watched 0 "within thresholds" 'pass'
 watched 2 "CPU P99" 'worker[0]["quantiles"]["cpuTimeP99"] = 10001'
-watched 2 "CPU P99" 'worker.append({"dimensions": {"status": "clientDisconnected"}, "sum": {"requests": 1, "errors": 0}, "quantiles": {"cpuTimeP50": 1, "cpuTimeP99": 20000}})'
+watched 2 "CPU P99" 'worker.append({"dimensions": {"status": "clientDisconnected"}, "avg": {"sampleInterval": 1}, "sum": {"requests": 1, "errors": 0}, "quantiles": {"cpuTimeP50": 1, "cpuTimeP99": 20000}})'
 watched 2 "close to the maximum" 'worker[0]["quantiles"]["cpuTimeP99"] = 20000; worker[0]["sum"]["requests"] = 12'
 watched 2 "exceeded resources" 'worker[0]["dimensions"]["status"] = "exceededResources"'
 watched 2 "the Worker is failing" 'worker[0]["dimensions"]["status"] = "scriptThrewException"'
 watched 2 "the Worker is failing" 'worker[0]["sum"]["errors"] = 1'
 watched 2 "account requests" 'totals[0]["sum"]["requests"] = 50001'
-watched 2 "account requests" 'totals.append({"dimensions": {"date": "2030-01-02", "scriptName": "dump-this-mcp"}, "sum": {"requests": 60000}}); totals[0]["sum"]["requests"] = 600'
-watched 0 "within thresholds" 'totals.append({"dimensions": {"date": "2030-01-02", "scriptName": "other"}, "sum": {"requests": 40000}}); totals[0]["sum"]["requests"] = 40000'
+watched 2 "account requests" 'pages.append(day("2030-01-01", "a-site", 1))'
+watched 2 "account requests" 'totals.append(day("2030-01-02", "dump-this-mcp", 60000)); totals[0]["sum"]["requests"] = 600'
+watched 0 "within thresholds" 'totals.append(day("2030-01-02", "other", 40000)); totals[0]["sum"]["requests"] = 40000'
+watched 0 "within thresholds" 'edge[0]["count"] = 600'
+watched 0 "within thresholds" 'totals[0] = day("2030-01-01", "dump-this-mcp", 40000, 2)'
+watched 3 "sampled estimate" 'totals[0] = day("2030-01-01", "dump-this-mcp", 40001, 2)'
+watched 3 "601 edge answers" 'edge[0]["count"] = 601'
+watched 3 "1 edge answers" 'edge[0]["count"] = 1'
+watched 3 "row limit" 'totals.extend(day("2030-01-01", "s%d" % i, 0) for i in range(999))'
+watched 3 "row limit" 'pages.extend(day("2030-01-01", "s%d" % i, 0) for i in range(1000))'
+watched 2 "account requests" 'totals[0]["sum"]["requests"] = 50001; pages.extend(day("2030-01-01", "s%d" % i, 0) for i in range(1000))'
+watched 2 "account requests" 'totals[0]["sum"]["requests"] = 50001; zone = {"errors": [{"message": "denied"}]}'
+watched 3 "could not be read" 'zone = {"errors": [{"message": "denied"}]}'
 watched 4 "not a pass" 'edge.append({"count": 3, "dimensions": {"edgeResponseStatus": 429}})'
 watched 4 "not a pass" 'edge.append({"count": 3, "dimensions": {"edgeResponseStatus": 503}})'
 watched 3 "no invocation" 'worker.clear()'
@@ -369,6 +388,68 @@ done = subprocess.run([sys.executable, "-I", sys.argv[1] + "/scripts/mcp-verify.
 open(sys.argv[2], "w").write(f"exit {done.returncode}\n{done.stdout}")
 PY
 if grep -q "^exit 1" "$WORK/empty.out" && grep -q "^FAIL list_catalog returns" "$WORK/empty.out" && grep -q "items equal the checkout" "$WORK/empty.out"; then ok; else no "an empty server passed the verification: $(cat "$WORK/empty.out")"; fi
+
+if python3 -I - "$ROOT/scripts/mcp-production-preflight.py" <<'PY'
+import copy
+import runpy
+import sys
+
+module = runpy.run_path(sys.argv[1])
+state, Refused = module["state"], module["Refused"]
+NAME, HOST = "dump-this-mcp", "dump-this-mcp.gripp.link"
+free = {"/zones": [{"id": "z", "name": "gripp.link", "account": {"id": "a"}}], "scripts": [{"id": "other"}], "domains": [{"id": "9", "hostname": "x.gripp.link", "service": "other"}], "dns_records": [], "routes": [{"pattern": "x.gripp.link/*"}]}
+ours = copy.deepcopy(free)
+ours["scripts"].append({"id": NAME})
+ours["domains"].append({"id": "d1", "hostname": HOST, "service": NAME})
+ours["dns_records"] = [{"name": HOST, "meta": {"origin_worker_id": "d1"}}]
+
+
+def run(world, info=None, success=True, account="a"):
+    def get(path):
+        part = path.split("?")[0]
+        key = "/zones" if part == "/zones" else part.rsplit("/", 1)[-1]
+        return {"success": success, "result": world[key], **({"result_info": info} if info else {})}
+
+    return state(get, account, NAME, HOST)
+
+
+def refused(change, base=ours, **options):
+    world = copy.deepcopy(base)
+    change(world)
+    try:
+        run(world, **options)
+    except Refused:
+        return
+    raise AssertionError(f"accepted {world} {options}")
+
+
+assert run(free) == "free"
+assert run(ours) == "ours"
+keep = lambda w: None
+refused(keep, success=False)
+refused(keep, base=free, account="b")
+refused(keep, info={"total_count": 9})
+refused(keep, info={"total_pages": 2})
+refused(lambda w: w["/zones"].clear(), base=free)
+refused(lambda w: w["scripts"].append({"id": NAME}), base=free)
+refused(lambda w: w["domains"].append({"id": "d2", "hostname": HOST, "service": "other"}), base=free)
+refused(lambda w: w["domains"].append({"id": "d2", "hostname": "y.gripp.link", "service": NAME}), base=free)
+refused(lambda w: w["dns_records"].append({"name": HOST, "meta": {}}), base=free)
+refused(lambda w: w["routes"].append({"pattern": "*.gripp.link/*"}), base=free)
+refused(lambda w: w["routes"].append({"pattern": "*gripp.link/*"}))
+refused(lambda w: w["domains"][-1].update(service="other"))
+refused(lambda w: w["domains"].append({"id": "d3", "hostname": "y.gripp.link", "service": NAME}))
+refused(lambda w: w["scripts"].pop())
+refused(lambda w: w["dns_records"].clear())
+refused(lambda w: w["dns_records"].append({"name": HOST, "meta": {}}))
+refused(lambda w: w["dns_records"][0]["meta"].update(origin_worker_id="d9"))
+PY
+then ok; else no "the preflight accepts a state it must refuse"; fi
+for unset in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+  status=0
+  env CLOUDFLARE_API_TOKEN=x CLOUDFLARE_ACCOUNT_ID=y env -u "$unset" python3 -I "$ROOT/scripts/mcp-production-preflight.py" >/dev/null 2>&1 || status=$?
+  if [ "$status" -eq 1 ]; then ok; else no "the preflight ran without $unset: $status"; fi
+done
 
 contains() {
   unzip -p "$1" >"$WORK/content" || return 2
