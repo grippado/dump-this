@@ -3,8 +3,7 @@
 [Português](pt-BR/openai-edition.md)
 
 A separate build of the plugin: the same skill plus an optional connection to the [catalog server](catalog-server.md).
-The plain ZIPs, the Claude plugin and the Community build do not change. Nothing is submitted and there is no
-production server.
+The plain ZIPs, the Claude plugin and the Community build do not change. The server is in production, nothing is submitted and no release includes this edition.
 
 ## What the edition adds
 
@@ -43,7 +42,7 @@ bash tests/openai-edition-gate.sh
 
 To test the layout that will be submitted, against any server, add `--codex-layout`.
 
-For submission, only after the production server exists and the demo is recorded. `DEMO_URL` is a placeholder:
+For submission, only after the demo is recorded. `DEMO_URL` is a placeholder:
 
 ```bash
 python3 -I scripts/build-openai-edition.py --mcp-url https://dump-this-mcp.gripp.link/mcp --demo-url DEMO_URL --submission
@@ -91,7 +90,7 @@ case 5 again added a labelled suggestion.
 The real model runs are not the installed plugin, and the machine's own global instructions were visible to the
 model. A scripted model proves package, server and result, not tool choice.
 
-Not checked: the eight cases in ChatGPT with the skill, a real model with the installed plugin, the OpenAI portal,
+Not checked on 2026-12-25: the eight cases in ChatGPT with the skill, a real model with the installed plugin, the OpenAI portal,
 the production server and a demo recording.
 
 ## Checked against the production address
@@ -100,7 +99,7 @@ On 2026-12-26, snapshot `1df7265e0f82`, deployed commit `a57d699`.
 
 | Where | What ran | Result |
 |---|---|---|
-| `scripts/mcp-verify.py` | four tools, 17 items with their SHA-256, three refused calls | passed; its burst check got no 429 |
+| `scripts/mcp-verify.py` | four tools, 17 items with their SHA-256, three refused calls | every check passed except the burst check, which failed with no 429 |
 | Codex CLI 0.180.0, Codex layout built from `a57d699`, installed, empty home, no sign-in, scripted model | app server list, then one successful call to each tool | four tools listed and answered with that snapshot and commit |
 
 A scripted model proves package, server and result, not tool choice. Still not checked: the eight cases with a real
@@ -114,8 +113,8 @@ Each needs an explicit approval. Gates 1 and 2 are done; gates 3 and 4 are partl
 2. Deploy the [temporary debug address](catalog-server.md#temporary-debug-address); the custom domain creates its DNS record and certificate.
 3. Test from ChatGPT and Codex against the debug server.
 4. Deploy the [production address](catalog-server.md#production-address), run `scripts/mcp-verify.py`, hold the
-   first 24 hours under the stop thresholds and merge the update of the privacy, terms, support, security and
-   server pages. Then build with
+   first 24 hours under the stop thresholds and then merge the update of the privacy, terms, support, security and
+   server pages. The maintainer decides if the watch still cannot tell. Then build with
    `--mcp-url https://dump-this-mcp.gripp.link/mcp --codex-layout`, install it in an empty Codex home, run the five
    positive and three negative cases with a real model, and record and host the demo.
 5. Verify the publisher and the domain in the portal. The domain token is the `OPENAI_CHALLENGE_TOKEN` secret.
@@ -182,13 +181,14 @@ codex mcp list
 ```
 
 Run the five positive and three negative cases. For the fallback, do not touch the server: build a second package that
-points to a closed local port, install it in another empty home and ask for a page:
+points to a closed local port. From the repository root:
 
 ```bash
 python3 -I scripts/build-openai-edition.py --mcp-url http://127.0.0.1:1/mcp --local --codex-layout --out dist-openai/offline
 ```
 
-Undo with:
+Prepare a second folder from it as above, with the same `marketplace.json`, set `CODEX_HOME` to another empty
+directory, then repeat the sign-in, the two install commands and a page request. Undo in each home with:
 
 ```bash
 codex plugin remove dump-this@local-test

@@ -3,7 +3,7 @@
 [English](../openai-edition.md)
 
 Uma versão separada do plugin: a mesma skill mais uma conexão opcional com o [servidor do catálogo](catalog-server.md).
-Os ZIPs comuns, o plugin do Claude e a versão Community não mudam. Nada foi submetido e não existe servidor de produção.
+Os ZIPs comuns, o plugin do Claude e a versão Community não mudam. O servidor está em produção, nada foi submetido e nenhuma release inclui esta edição.
 
 ## O que a edição acrescenta
 
@@ -42,7 +42,7 @@ bash tests/openai-edition-gate.sh
 
 Para testar o layout que será submetido, contra qualquer servidor, acrescente `--codex-layout`.
 
-Para submissão, só depois que o servidor de produção existir e a demo estiver gravada. `DEMO_URL` é um marcador:
+Para submissão, só depois que a demo estiver gravada. `DEMO_URL` é um marcador:
 
 ```bash
 python3 -I scripts/build-openai-edition.py --mcp-url https://dump-this-mcp.gripp.link/mcp --demo-url DEMO_URL --submission
@@ -90,7 +90,7 @@ esperadas; o caso 4 buscou antes e não mandou id errado, e o caso 5 voltou a ac
 As execuções com modelo real não usam o plugin instalado, e as instruções globais da própria máquina ficaram
 visíveis para o modelo. Um modelo roteirizado prova pacote, servidor e resultado, não a escolha da ferramenta.
 
-Não conferido: os oito casos no ChatGPT com a skill, um modelo real com o plugin instalado, o portal da OpenAI,
+Não conferido em 2026-12-25: os oito casos no ChatGPT com a skill, um modelo real com o plugin instalado, o portal da OpenAI,
 o servidor de produção e a gravação da demo.
 
 ## Conferido no endereço de produção
@@ -99,7 +99,7 @@ Em 2026-12-26, snapshot `1df7265e0f82`, commit publicado `a57d699`.
 
 | Onde | O que rodou | Resultado |
 |---|---|---|
-| `scripts/mcp-verify.py` | quatro ferramentas, 17 itens com o SHA-256, três chamadas recusadas | passou; a checagem de rajada não recebeu 429 |
+| `scripts/mcp-verify.py` | quatro ferramentas, 17 itens com o SHA-256, três chamadas recusadas | todas as checagens passaram, menos a de rajada, que falhou sem nenhum 429 |
 | Codex CLI 0.180.0, layout Codex gerado de `a57d699`, instalado, home vazio, sem login, modelo roteirizado | listagem pelo app server e depois uma chamada bem-sucedida a cada ferramenta | quatro ferramentas listadas e respondendo com esse snapshot e commit |
 
 Um modelo roteirizado prova pacote, servidor e resultado, não a escolha da ferramenta. Ainda não conferido: os oito casos
@@ -113,8 +113,8 @@ Cada um exige aprovação explícita. Os gates 1 e 2 estão feitos; o 3 e o 4 es
 2. Publicar o [endereço temporário de debug](catalog-server.md#endereço-temporário-de-debug); o custom domain cria o registro DNS e o certificado.
 3. Testar no ChatGPT e no Codex contra o servidor de debug.
 4. Publicar o [endereço de produção](catalog-server.md#endereço-de-produção), rodar `scripts/mcp-verify.py`,
-   passar as primeiras 24 horas dentro dos limites de parada e mergear a atualização das páginas de
-   privacidade, termos, suporte, segurança e servidor. Depois gerar com
+   passar as primeiras 24 horas dentro dos limites de parada e então mergear a atualização das páginas de
+   privacidade, termos, suporte, segurança e servidor. O mantenedor decide se o monitor continuar sem saber. Depois gerar com
    `--mcp-url https://dump-this-mcp.gripp.link/mcp --codex-layout`, instalar num Codex vazio, rodar os cinco casos
    positivos e os três negativos com um modelo real, e gravar e hospedar a demo.
 5. Verificar o publicador e o domínio no portal. O token do domínio é o secret `OPENAI_CHALLENGE_TOKEN`.
@@ -181,13 +181,14 @@ codex mcp list
 ```
 
 Rode os cinco casos positivos e os três negativos. Para o fallback, não mexa no servidor: gere um segundo pacote que
-aponta para uma porta local fechada, instale em outro home vazio e peça uma página:
+aponta para uma porta local fechada. Na raiz do repositório:
 
 ```bash
 python3 -I scripts/build-openai-edition.py --mcp-url http://127.0.0.1:1/mcp --local --codex-layout --out dist-openai/offline
 ```
 
-Desfaça com:
+Monte com ele uma segunda pasta como acima, com o mesmo `marketplace.json`, aponte `CODEX_HOME` para outro diretório
+vazio e repita o login, os dois comandos de instalação e um pedido de página. Desfaça em cada home com:
 
 ```bash
 codex plugin remove dump-this@local-test

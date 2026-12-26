@@ -47,7 +47,7 @@ Worker também recusa mais de 100 pedidos em 10 segundos do mesmo endereço, con
 Worker. Na Cloudflare, em 2026-12-26, nem uma rajada de 115 pedidos nem 700 pedidos em cerca de 50 segundos do mesmo
 endereço receberam 429, então **nenhum dos dois limites é um teto garantido** de custo ou de abuso. Para um limite global
 estrito a Cloudflare indica [Durable Objects](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/);
-é uma opção, não implementada. Um endereço compartilhado, como o de um serviço de IA, pode bater nele num pico curto
+é uma opção, não implementada. Um endereço compartilhado, como o de um serviço de IA, pode bater na proteção de rajada num pico curto
 mesmo longe do limite por minuto.
 
 ## Antes da produção
@@ -79,7 +79,7 @@ processando metadados de rede como o endereço do cliente, mantém registros pr�
 agregado nos termos dela, o limite de taxa conta pedidos por endereço durante um minuto, e cada isolate conta pedidos por endereço em janelas de 10 segundos. O endereço pode ficar nessa memória até
 outros endereços o empurrarem para fora ou o isolate terminar, no máximo 1.000 endereços. O mantenedor consegue ler os
 totais e os dados amostrados da Cloudflare para o hostname e, ao testar, acompanhar os pedidos ao vivo com `wrangler tail`,
-que mostra cabeçalhos e dados de localização. A retenção verificada está em
+que mostra cabeçalhos, inclusive o endereço do cliente, e dados de localização. A retenção verificada está em
 [Privacidade](privacy.md#servidor-de-catálogo-opcional-edição-openai). Isto não é uma promessa de que não há logs.
 
 ## Rodar localmente
@@ -104,18 +104,18 @@ O último comando atende em `http://127.0.0.1:8787/mcp`. Não precisa de conta n
 
 ## Ambientes e custo
 
-| Ambiente | Worker | Hostname proposto |
+| Ambiente | Worker | Hostname |
 |---|---|---|
 | local, `env.debug` | `dump-this-mcp-local` | nenhum |
 | debug temporário, `wrangler.debug.jsonc` | `dump-this-mcp-debug` | `dump-this-mcp-debug.gripp.link` |
-| produção, `wrangler.production.jsonc` | `dump-this-mcp` | `dump-this-mcp.gripp.link` |
+| produção, `wrangler.production.paid.jsonc` (arquivo Free: `wrangler.production.jsonc`) | `dump-this-mcp` | `dump-this-mcp.gripp.link` |
 
 O endereço de produção foi publicado em 2026-12-26. `mcp/wrangler.jsonc` não tem rota e tem `workers_dev` desligado,
 então um deploy acidental a partir desse arquivo não ganha endereço público. O
 catálogo vai dentro do Worker: um deploy troca tudo de uma vez e um rollback é um novo deploy. O plano
 gratuito do Workers permite 100.000 pedidos por dia e 10 ms de CPU por pedido; o pago começa em 5 dólares por
-mês. Os únicos números de CPU na
-Cloudflare são os do piloto de debug, acima.
+mês. Os números de CPU na
+Cloudflare vêm do piloto de debug, acima, e do primeiro dia de produção, abaixo.
 
 ## Endereço temporário de debug
 
@@ -184,7 +184,8 @@ sumiram, e apague o certificado do nome em SSL/TLS, Edge Certificates, que não 
 ## Endereço de produção
 
 `mcp/wrangler.production.jsonc` prepara o Worker `dump-this-mcp` no custom domain `dump-this-mcp.gripp.link`.
-Ele foi publicado em 2026-12-26 com o arquivo Paid da seção abaixo. Merge ou CI não publicam nada. Não tem validade nem origem listada (um pedido com
+Ele foi publicado em 2026-12-26 com o arquivo Paid da seção abaixo. Merge ou CI não publicam nada.
+**Nesta conta os comandos desta seção levam `--plan paid`**, tanto no script de deploy quanto no monitor. Não tem validade nem origem listada (um pedido com
 cabeçalho `Origin` recebe 403), tem limite de 600 pedidos por minuto por endereço e a proteção de rajada acima.
 Precisa continuar público e sem autenticação, então regras de Access, WAF ou bot não podem cobri-lo.
 
@@ -218,8 +219,8 @@ substitui.** Um commit atrás de `origin/main` exige `--rollback`. Um deploy do 
 declaram o nome `dump-this-mcp`, mas a opção `--name` em qualquer comando do Wrangler passa por cima do arquivo, então não a
 use.
 
-**Conferir**, de um checkout do commit publicado. A última opção manda 115 pedidos, 20 por vez, e bloqueia o seu
-endereço por um tempo:
+**Conferir**, de um checkout do commit publicado. A última opção manda 115 pedidos, 20 por vez, e espera 429, que bloquearia o seu endereço por um tempo. Em
+produção nenhum veio:
 
 ```bash
 python3 -I scripts/mcp-verify.py https://dump-this-mcp.gripp.link/mcp --commit "$(git rev-parse HEAD)" --burst
@@ -228,16 +229,14 @@ python3 -I scripts/mcp-verify.py https://dump-this-mcp.gripp.link/mcp --commit "
 Ele confere a raiz, as quatro ferramentas, um `Origin` não listado, os itens listados, cada item do snapshot com o
 SHA-256, o commit publicado, três chamadas recusadas, a busca por `announce` e a proteção de rajada.
 
-**Primeiras 24 horas.** Só os testes do mantenedor devem usar o endereço: ele ainda não é divulgado, listado nem
-empacotado. Isso não é uma restrição técnica, e o nome aparece nos logs públicos de transparência de certificados.
+**Primeiras 24 horas.** Só os testes do mantenedor devem usar o endereço: ele não está listado em diretório nem empacotado em release. Isso não é uma restrição técnica, e o nome aparece nos logs públicos de transparência de certificados.
 Logo depois da conferência com `--burst`, leia os agregados da Cloudflare uma vez desde a hora do deploy:
 
 ```bash
 python3 -I scripts/mcp-production-watch.py --since 2030-01-01T00:00:00Z
 ```
 
-Saída 4 é esperada nesta primeira leitura se as respostas 429 forem mais ou menos tantas quantas a conferência
-mostrou, e a saída 3 é possível, sobretudo com linhas amostradas. Saída 3 nunca é aprovação: leia mais uma vez se o
+Saída 4 pode ocorrer nesta primeira leitura se a rajada recebeu 429, mais ou menos tantos quantos a conferência mostrou, e a saída 3 é possível, sobretudo com linhas amostradas. Saída 3 nunca é aprovação: leia mais uma vez se o
 dado estiver atrasado e, se continuar 3, não avance de gate e leve ao mantenedor. Uma parada continua valendo. Para as leituras de 1, 6 e 24 horas, rode antes de cada uma a conferência de
 novo sem `--burst`, para a janela ter chamadas reais, e ponha em `--since` o instante logo depois da rajada. Se os
 agregados ainda não chegaram, leia de novo alguns minutos depois. Leia os agregados também a
@@ -362,8 +361,7 @@ tempo não usado. Não foi testado o que acontece então com um Worker que decla
 
 **Primeiro dia, 2026-12-26, commit `a57d699`.** O `scripts/mcp-verify.py` passou: quatro ferramentas, os 17 itens iguais
 ao checkout com o SHA-256 e as chamadas recusadas. A checagem de rajada dele falhou, pois nenhum dos 115 pedidos recebeu
-429, e uma rajada posterior de 700 pedidos em cerca de 50 segundos recebeu 700 respostas 200. Nenhuma invocação falhou
-nas leituras feitas. O CPU P99, amostrado, foi de 25,7 ms na primeira leitura e 15,3 ms uma hora depois. O monitor deu
+429, e uma rajada posterior de 700 pedidos em cerca de 50 segundos recebeu 700 respostas 200. Nenhuma falha apareceu nas leituras amostradas. O CPU P99, amostrado, foi de 25,7 ms na primeira leitura e 15,3 ms uma hora depois. O monitor deu
 **`UNKNOWN`** nas duas, então isso não é aprovação e o P99 não está provado. As leituras de 6 e 24 horas não tinham
 acontecido quando este texto foi escrito.
 
@@ -383,7 +381,7 @@ pnpm exec wrangler tail --config wrangler.production.paid.jsonc --env "" --forma
 ```
 
 5. Na raiz do commit publicado, rode a conferência sem `--burst` e depois com ele.
-6. Leia o monitor com `--plan paid` logo depois. Ali a saída 4 é esperada, por causa dos 429 da rajada. Antes das
+6. Leia o monitor com `--plan paid` logo depois. Ali a saída 4 pode ocorrer, se a rajada recebeu 429. Antes das
    leituras de 1, 6 e 24 horas, rode a conferência sem `--burst` e ponha em `--since` o instante logo após a rajada.
 
 **Aceite da primeira janela.** Saída 0 aprova. Se o único motivo da saída 3 for amostragem, continua não sendo
