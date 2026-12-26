@@ -121,7 +121,7 @@ const BOUNDS: [string, string, object, unknown, unknown][] = [
   ["search_catalog", "kind", {}, "pack", "packs"],
   ["get_catalog_item", "id", item, "pack-signal", "pack--signal"],
   ["get_catalog_item", "version", item, "1.0.0", "1.0.00"],
-  ["get_catalog_item", "skillVersion", item, "1.6.1", "1.6.99999999999999999"],
+  ["get_catalog_item", "skillVersion", item, "1.6.1000000000000000", "1.6.99999999999999999"],
   ["recommend_combinations", "limit", report, 5, 6],
   ["recommend_combinations", "goals", {}, ["decide", "present", "persuade"], ["decide", "present", "persuade", "decide"]],
   ["recommend_combinations", "feelings", report, ["trust", "curiosity"], ["trust", "curiosity", "trust"]],
@@ -164,6 +164,14 @@ describe("fast path", () => {
   it.each(BOUNDS)("agrees with the SDK at the limit of %s.%s", async (name, field, valid, atLimit, beyond) => {
     expect(await compare(call(name, { ...valid, [field]: atLimit }))).toBe(true);
     expect(await compare(call(name, { ...valid, [field]: beyond }))).toBe(false);
+  });
+
+  it.each(["list_catalog", "search_catalog"])("agrees with the SDK on the cursors of %s", async (name) => {
+    const quick = fastPath(new Headers(HEADERS), JSON.stringify(call(name, { limit: 1 })), snapshot as never, COMMIT)!;
+    const { nextCursor } = JSON.parse((await quick.text()).split("data: ")[1]).result.structuredContent;
+    expect(nextCursor).toBeTruthy();
+    expect(await compare(call(name, { limit: 1, cursor: nextCursor }))).toBe(true);
+    expect(await compare(call(name, { cursor: "a".repeat(33) }))).toBe(false);
   });
 
   it("omits the deployment without a commit, like the SDK", async () => {
