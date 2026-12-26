@@ -355,31 +355,48 @@ tempo não usado. Não foi testado o que acontece então com um Worker que decla
 
 **Gate do deploy, cada passo com a própria aprovação.**
 
-1. Merge, com o CI verde na `main`.
+1. Merge, com o CI verde na `main`, e o mantenedor aprova o critério Paid acima.
 2. `--plan paid --dry-run` e depois o preflight sozinho, que só lê:
    `python3 -I scripts/mcp-production-preflight.py --plan paid`.
 3. Deploy com `--plan paid` a partir desse commit, num terminal. Se o Wrangler pedir para substituir algo, digite `n`.
-4. Abra o `wrangler tail` deste Worker antes dos testes. Ele transmite cada invocação e o resultado dela
-   (`ok`, `exceededCpu`, `exception`) e [não armazena nada](https://developers.cloudflare.com/workers/observability/logs/real-time-logs/).
-   Ele mostra na tela cabeçalhos e dados de localização do pedido, então não salve em arquivo.
+4. Na pasta `mcp/`, abra o `wrangler tail` deste Worker antes dos testes. Ele transmite as invocações e o resultado
+   delas (`ok`, `exceededCpu`, `exception`) e [não armazena nada](https://developers.cloudflare.com/workers/observability/logs/real-time-logs/);
+   com volume alto ele amostra e descarta mensagens. Ele mostra na tela cabeçalhos e dados de localização do pedido,
+   então não salve em arquivo.
 
 ```bash
 pnpm exec wrangler tail --config wrangler.production.paid.jsonc --env "" --format json
 ```
 
-5. Rode a conferência sem `--burst` e depois com ele, a partir do commit publicado.
-6. Leia o monitor com `--plan paid` logo depois, e após 1, 6 e 24 horas.
+5. Na raiz do commit publicado, rode a conferência sem `--burst` e depois com ele.
+6. Leia o monitor com `--plan paid` logo depois. Ali a saída 4 é esperada, por causa dos 429 da rajada. Antes das
+   leituras de 1, 6 e 24 horas, rode a conferência sem `--burst` e ponha em `--since` o instante logo após a rajada.
 
 **Aceite da primeira janela.** Saída 0 aprova. Se o único motivo da saída 3 for amostragem, continua não sendo
-aprovação: o mantenedor decide com a conferência e os resultados do tail em mãos, e o P99 de CPU fica sem prova.
-Prová-lo exige CPU por invocação, ou seja, ligar o Workers Logs por uma janela limitada; isso guarda o endereço de quem
-chama por 7 dias, muda o que é registrado e precisa de aprovação própria.
+aprovação: o mantenedor decide com a conferência e os resultados do tail em mãos, e o P99 de CPU fica sem prova. A
+documentação do tail não lista o tempo de CPU por invocação. Se os eventos não o trouxerem, prová-lo exige ligar o
+Workers Logs por uma janela limitada, o que guarda o endereço de quem chama por 7 dias, muda o que é registrado e
+precisa de aprovação própria.
 
 **Alertas.** Estes arquivos não configuram nenhum. Um alerta de uso ou orçamento por e-mail, na página de cobrança, só
 avisa. Um limite de gasto para todos os Workers da conta, por isso não é recomendado.
 
-**Rollback.** No primeiro deploy não há versão anterior, então parar significa apagar só este Worker, com
-`pnpm exec wrangler delete --config wrangler.production.paid.jsonc --env ""`, depois confirmar que o Worker, o custom
-domain e o registro DNS sumiram e apagar o certificado. Isso não cancela a assinatura. Do segundo deploy em diante, use
-`wrangler deployments list` e `wrangler rollback VERSION_ID` com o arquivo pago. Não volte a um commit anterior a esta
-seção, cujo script não confere o plano, nem a uma versão enviada sem `cpu_ms`.
+**Rollback.** Todos estes comandos rodam na pasta `mcp/`. No primeiro deploy não há versão anterior, então parar
+significa apagar só este Worker, depois confirmar que o Worker, o custom domain e o registro DNS sumiram e apagar o
+certificado. Isso não cancela a assinatura.
+
+```bash
+pnpm exec wrangler delete --config wrangler.production.paid.jsonc --env ""
+```
+
+Do segundo deploy em diante, volte sem remover nada:
+
+```bash
+pnpm exec wrangler deployments list --config wrangler.production.paid.jsonc --env ""
+```
+
+```bash
+pnpm exec wrangler rollback VERSION_ID --config wrangler.production.paid.jsonc --env ""
+```
+
+Não volte a um commit anterior a esta seção, cujo script não confere o plano, nem a uma versão enviada sem `cpu_ms`.

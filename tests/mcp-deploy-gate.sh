@@ -447,6 +447,11 @@ for name in workersInvocationsAdaptive pagesFunctionsInvocationsAdaptiveGroups; 
   paid_watch 3 "could not be read" "del settings['$name']"
 done
 paid_watch 0 "within thresholds" "settings['workersInvocationsAdaptive'].update(notOlderThan=2678400, maxDuration=2678400, maxPageSize=1000)"
+for broken in "settings['workersInvocationsAdaptive']['maxDuration'] = None" "del settings['workersInvocationsAdaptive']" 'del cycle[0]["dimensions"]["date"]'; do
+  paid_watch 2 "billing period requests" "$broken; cycle[0]['sum']['requests'] = 9000000"
+  paid_watch 2 "billing period CPU" "$broken; cycle[0]['sum']['cpuTimeUs'] = 25000000000"
+done
+paid_watch 0 "31 day query: 2029-12-19" 'cycle.append(month("other", 0, 0)); cycle[1]["dimensions"]["date"] = "2029-12-19"'
 paid_watch 3 "Pages Functions" 'cycle[0] = month("dump-this-mcp", 300000, 1000); cycle_pages.append(month("a-site", 1, 0))'
 paid_watch 3 "row limit" 'cycle.extend(month("s%d" % i, 0, 0) for i in range(999))'
 paid_watch 3 "sampled estimates" 'cycle[0] = month("dump-this-mcp", 6400001, 1000, 2)'
@@ -479,13 +484,13 @@ def main(module, args, answer):
         return module["main"]()
 
 
-def account(plan_price):
+def account(plan_price, plan_id="x"):
     def answer(request):
         path = request.full_url
         if "/zones?" in path:
             result = [{"id": "z", "name": "gripp.link", "account": {"id": "a"}}]
         elif path.endswith("/subscriptions"):
-            result = [{"rate_plan": {"id": "x"}, "state": "Paid", "price": plan_price}]
+            result = [{"rate_plan": {"id": plan_id}, "state": "Paid", "price": plan_price}]
         else:
             result = []
         return {"success": True, "result": result}
@@ -496,6 +501,9 @@ def account(plan_price):
 assert main(preflight, [], account(0)) == 0
 assert main(preflight, ["--plan", "paid"], account(0)) == 1
 assert main(preflight, [], account(5)) == 1
+assert main(preflight, ["--plan", "paid"], account(5, "workers_paid")) == 0
+for part in ("settings {", "workersInvocationsAdaptive { enabled maxDuration maxPageSize notOlderThan }", "pagesFunctionsInvocationsAdaptiveGroups { enabled maxDuration maxPageSize notOlderThan }", "dimensions { date scriptName } avg { sampleInterval } sum { requests cpuTimeUs }"):
+    assert part in watch["CYCLE_QUERY"], part
 
 asked = []
 

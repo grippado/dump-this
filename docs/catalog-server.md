@@ -350,31 +350,48 @@ of the unused time. What happens then to a Worker that declares `cpu_ms` was not
 
 **Deploy gate, each step with its own approval.**
 
-1. Merge, CI green on `main`.
+1. Merge, CI green on `main`, and the maintainer approves the Paid criterion above.
 2. `--plan paid --dry-run`, then the preflight alone, which only reads:
    `python3 -I scripts/mcp-production-preflight.py --plan paid`.
 3. Deploy with `--plan paid` from that commit, in a terminal. If Wrangler asks to replace anything, type `n`.
-4. Open `wrangler tail` for this Worker before the tests. It streams each invocation and its outcome
-   (`ok`, `exceededCpu`, `exception`) and [stores nothing](https://developers.cloudflare.com/workers/observability/logs/real-time-logs/).
-   It shows request headers and location data on screen, so do not save it to a file.
+4. From `mcp/`, open `wrangler tail` for this Worker before the tests. It streams invocations and their outcome
+   (`ok`, `exceededCpu`, `exception`) and [stores nothing](https://developers.cloudflare.com/workers/observability/logs/real-time-logs/);
+   at high volume it samples and drops messages. It shows request headers and location data on screen, so do not save
+   it to a file.
 
 ```bash
 pnpm exec wrangler tail --config wrangler.production.paid.jsonc --env "" --format json
 ```
 
-5. Run the check without `--burst`, then with it, from the deployed commit.
-6. Read the watch with `--plan paid` right after, and after 1, 6 and 24 hours.
+5. From the root of the deployed commit, run the check without `--burst`, then with it.
+6. Read the watch with `--plan paid` right after. Exit 4 is expected there, from the 429 answers of the burst. Before
+   the readings after 1, 6 and 24 hours, run the check without `--burst` and set `--since` to just after the burst.
 
 **Accepting the first window.** Exit 0 is a pass. If the only reason for exit 3 is sampling, it is still not a pass:
-the maintainer decides with the check and the tail outcomes in hand, and CPU P99 stays unproven. Proving it needs
-per invocation CPU, which means turning Workers Logs on for a limited window; that stores the caller address for
-7 days, changes what is recorded and needs its own approval.
+the maintainer decides with the check and the tail outcomes in hand, and CPU P99 stays unproven. The documentation of
+the tail does not list CPU time per invocation. If the events carry none, proving it means turning Workers Logs on for a
+limited window, which stores the caller address for 7 days, changes what is recorded and needs its own approval.
 
 **Alerts.** None is configured by these files. A usage or budget email alert on the billing page only warns. A spending
 limit stops every Worker in the account, so it is not recommended.
 
-**Rollback.** On a first deploy there is no earlier version, so stopping means deleting this Worker only, with
-`pnpm exec wrangler delete --config wrangler.production.paid.jsonc --env ""`, then confirming that the Worker, the
-custom domain and the DNS record are gone and deleting its certificate. It does not cancel the subscription. From the
-second deploy on, use `wrangler deployments list` and `wrangler rollback VERSION_ID` with the paid file. Do not go back
-to a commit older than this section, whose script does not check the plan, nor to a version uploaded without `cpu_ms`.
+**Rollback.** All these commands run from `mcp/`. On a first deploy there is no earlier version, so stopping means
+deleting this Worker only, then confirming that the Worker, the custom domain and the DNS record are gone and deleting
+its certificate. It does not cancel the subscription.
+
+```bash
+pnpm exec wrangler delete --config wrangler.production.paid.jsonc --env ""
+```
+
+From the second deploy on, go back without removing anything:
+
+```bash
+pnpm exec wrangler deployments list --config wrangler.production.paid.jsonc --env ""
+```
+
+```bash
+pnpm exec wrangler rollback VERSION_ID --config wrangler.production.paid.jsonc --env ""
+```
+
+Do not go back to a commit older than this section, whose script does not check the plan, nor to a version uploaded
+without `cpu_ms`.

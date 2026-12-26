@@ -100,15 +100,19 @@ def judge_period(answer, seen, script, invocations, stops, unsure):
         own = sum(r["sum"]["requests"] for r in workers if r["dimensions"]["scriptName"] == script)
         cpu = sum(r["sum"]["cpuTimeUs"] for r in workers) / 1000
         sampled = any(r["avg"]["sampleInterval"] > 1 for r in workers + pages)
-        short = list(unqueryable(rows(answer, "accounts", "settings")))
-        dates = sorted(r["dimensions"]["date"] for r in workers)
     except (Unknown, KeyError, IndexError, TypeError) as error:
         unsure.append(f"the {PAID_PERIOD_DAYS} day totals could not be read: {error}")
         return
-    if short:
-        unsure.append(f"the API does not serve {PAID_PERIOD_DAYS} days of {', '.join(short)}")
-    print(f"first day with rows in the {PAID_PERIOD_DAYS} day query: {dates[0] if dates else 'none'}; a day without rows does not prove there was no traffic")
     print(f"rows of the last {PAID_PERIOD_DAYS} days: {requests} requests (stop above {PAID_REQUESTS_PER_CYCLE}), {cpu:.0f} CPU ms of Workers (stop above {PAID_CPU_MS_PER_CYCLE})")
+    try:
+        short = list(unqueryable(rows(answer, "accounts", "settings")))
+        dates = sorted(r["dimensions"]["date"] for r in workers)
+    except (Unknown, KeyError, IndexError, TypeError) as error:
+        unsure.append(f"the query window of the {PAID_PERIOD_DAYS} days could not be read: {error}")
+    else:
+        if short:
+            unsure.append(f"the API does not serve {PAID_PERIOD_DAYS} days of {', '.join(short)}")
+        print(f"first day with rows in the {PAID_PERIOD_DAYS} day query: {dates[0] if dates else 'none'}; a day without rows does not prove there was no traffic")
     if requests > PAID_REQUESTS_PER_CYCLE:
         stops.append("billing period requests above the limit")
     if cpu > PAID_CPU_MS_PER_CYCLE:
