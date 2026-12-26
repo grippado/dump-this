@@ -197,7 +197,7 @@ Wrangler e limpa `CLOUDFLARE_ENV`, que fariam as perguntas se responderem sozinh
 neste endereço.
 
 Logo antes do Wrangler ele roda `scripts/mcp-production-preflight.py`, que só lê e precisa de
-`CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`, os mesmos que o Wrangler usa. Só segue se o Worker, o custom
+`CLOUDFLARE_API_TOKEN` (que também precisa de leitura de cobrança) e `CLOUDFLARE_ACCOUNT_ID`, os mesmos que o Wrangler usa. Só segue se o Worker, o custom
 domain e o registro DNS estiverem todos sem uso, ou todos já ligados entre si. Estado misto, rota que cubra o nome,
 outra conta, lista que não dá para ler inteira ou erro da API param o deploy. Ele não fecha a janela entre a leitura
 e o envio. O script também descarta as outras variáveis `CLOUDFLARE_*`, `WRANGLER_*` e `CF_*` e recusa um
@@ -206,8 +206,8 @@ arquivo `.env` em `mcp/`, para o Wrangler não ser desviado.
 O Wrangler envia o Worker antes de ligar o domínio. Se a segunda etapa falhar num primeiro deploy, ou você responder
 `n`, sobra um Worker sem domínio e a próxima execução é recusada: confira no painel, apague e comece de novo. **Se o Wrangler pedir para substituir qualquer coisa, digite `n`: o padrão é sim, então Enter
 substitui.** Um commit atrás de `origin/main` exige `--rollback`. Um deploy do arquivo sem o script responde 503 em
-`/mcp`; essa proteção só confere que um commit foi informado, não de onde o código veio. Nenhum outro arquivo declara
-o nome `dump-this-mcp`, mas a opção `--name` em qualquer comando do Wrangler passa por cima do arquivo, então não a
+`/mcp`; essa proteção só confere que um commit foi informado, não de onde o código veio. Só os dois arquivos de produção
+declaram o nome `dump-this-mcp`, mas a opção `--name` em qualquer comando do Wrangler passa por cima do arquivo, então não a
 use.
 
 **Conferir**, de um checkout do commit publicado. A última opção manda 115 pedidos, 20 por vez, e bloqueia o seu
@@ -288,7 +288,8 @@ pnpm exec wrangler secret put OPENAI_CHALLENGE_TOKEN --config wrangler.productio
 
 `mcp/wrangler.production.paid.jsonc` é o arquivo de produção mais `limits.cpu_ms: 100`. O Worker, o endereço, o
 limite de taxa, as origens e o código são os mesmos, e a observabilidade continua desligada. **Nenhum plano pago foi
-contratado e nada foi publicado.** O caminho Free e a regra de 10 ms não mudam.
+contratado e nada foi publicado.** Os limiares do Free, inclusive a regra de 10 ms, não mudam; o preflight ficou mais
+restrito nos dois planos e agora precisa de leitura de cobrança.
 
 **Por que 100 ms.** O padrão do Paid é 30 s de CPU por pedido. O maior pedido amostrado no endereço temporário de
 debug usou cerca de 30 ms, então 100 ms deixam folga para um início a frio e ainda limitam o que um pedido pode
@@ -297,9 +298,10 @@ locais não o exercitam.
 
 **Critério proposto, separado do Free e ainda não aprovado.** Parar e reverter com qualquer invocação que falhe ou
 exceda recursos, com CPU P99 acima de 50 ms, com mais de 300 mil pedidos da conta num dia UTC, ou com mais de
-8 milhões de pedidos ou 24 milhões de ms de CPU no período de cobrança (80% do incluído). Dado ausente, cortado ou
-amostrado nunca aprova. Linhas amostradas do Worker dão saída 3 quando não há parada, então uma janela saudável pode
-nunca retornar 0.
+8 milhões de pedidos ou 24 milhões de ms de CPU nos últimos 31 dias (80% do que um período inclui). Os 31 dias nunca
+são menores que o período de cobrança atual, então nenhuma data de início é digitada à mão. Dado ausente ou cortado
+nunca aprova, e o mesmo vale para linhas amostradas do Worker e para totais amostrados acima de 80% de um limite.
+Linhas amostradas dão saída 3 quando não há parada, então uma janela saudável pode nunca retornar 0.
 
 ```bash
 bash scripts/deploy-mcp-production.sh --plan paid --dry-run
@@ -310,16 +312,16 @@ CONFIRM_PRODUCTION_DEPLOY=dump-this-mcp.gripp.link bash scripts/deploy-mcp-produ
 ```
 
 ```bash
-python3 -I scripts/mcp-production-watch.py --plan paid --cycle-start 2030-01-01 --since 2030-01-01T00:00:00Z
+python3 -I scripts/mcp-production-watch.py --plan paid --since 2030-01-01T00:00:00Z
 ```
 
-`--cycle-start` é o dia em que o período de cobrança começou, lido na página de cobrança. Não é o dia 1 do mês.
+O monitor não confere em que plano a conta está. Depois de um cancelamento, rode com `--plan free`.
 
-**Preflight.** O token também precisa de leitura de cobrança, nos dois planos. Com `--plan paid` ele só segue se
-houver uma assinatura ativa, com preço e `workers` no nome. A Cloudflare não documenta esse nome, então um nome não
-reconhecido é recusado e o script precisa ser corrigido antes. Sem `--plan paid` ele recusa uma conta que pareça
-estar no Workers Paid, porque um deploy sem `cpu_ms` receberia o padrão de 30 s. Ele lê as assinaturas, então não
-desfaz uma troca de plano feita entre a leitura e o envio.
+**Preflight.** O token também precisa de leitura de cobrança, nos dois planos. A Cloudflare não documenta o
+identificador do Workers Paid na lista de assinaturas, então **`--plan paid` recusa hoje**: depois de contratar, leia
+o identificador e inclua em `PAID_RATE_PLAN_IDS` numa mudança revisada. Sem `--plan paid` ele recusa qualquer
+assinatura não expirada que tenha preço ou cite Workers, porque no Paid um deploy sem `cpu_ms` receberia o padrão de
+30 s. Ele não desfaz uma troca de plano feita entre a leitura e o envio.
 
 **Custo.** Segundo os [preços do Workers](https://developers.cloudflare.com/workers/platform/pricing/): mínimo de
 US$ 5 por mês por conta, com 10 milhões de pedidos e 30 milhões de ms de CPU incluídos, depois US$ 0,30 por milhão de
@@ -345,7 +347,8 @@ também vale para a conta inteira e passa a valer no
 tempo não usado. Não foi testado o que acontece então com um Worker que declara `cpu_ms`.
 
 **Rollback** é o mesmo de cima, com o arquivo pago nos comandos. No primeiro deploy, significa apagar só este
-Worker; isso não cancela a assinatura.
+Worker; isso não cancela a assinatura. Numa conta Paid, não volte a um commit anterior a esta seção, cujo script não
+confere o plano, nem a uma versão enviada sem `cpu_ms`.
 
 **Antes de pagar.** Confirme no portal que um plugin com servidor MCP pode ser criado com este nome. Se não puder, o
 plano ainda não serviria ao objetivo.

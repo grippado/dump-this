@@ -409,6 +409,7 @@ def month(script, requests, cpu_us, interval=1):
 worker = [{"dimensions": {"status": "success"}, "avg": {"sampleInterval": 1}, "sum": {"requests": 500, "errors": 0}, "quantiles": {"cpuTimeP50": 500, "cpuTimeP99": 50000}}]
 totals = [day("2030-01-01", "dump-this-mcp", 300000)]
 cycle = [month("dump-this-mcp", 8000000, 24000000000)]
+quiet = False
 cycle_pages = []
 cycle_answer = None
 exec(sys.argv[2])
@@ -426,36 +427,99 @@ paid_watch 2 "CPU P99" 'worker[0]["quantiles"]["cpuTimeP99"] = 50001'
 paid_watch 2 "exceeded resources" 'worker[0]["dimensions"]["status"] = "exceededResources"'
 paid_watch 2 "the Worker is failing" 'worker[0]["sum"]["errors"] = 1'
 paid_watch 2 "account requests" 'totals[0]["sum"]["requests"] = 300001'
-paid_watch 2 "billing cycle requests" 'cycle[0]["sum"]["requests"] = 8000001'
-paid_watch 2 "billing cycle CPU" 'cycle[0]["sum"]["cpuTimeUs"] = 24000001000'
+paid_watch 2 "billing period requests" 'cycle[0]["sum"]["requests"] = 8000001'
+paid_watch 2 "billing period CPU" 'cycle[0]["sum"]["cpuTimeUs"] = 24000001000'
 paid_watch 3 "could not be read" 'cycle_answer = {"errors": [{"message": "denied"}]}'
 paid_watch 3 "could not be read" 'del cycle[0]["sum"]["cpuTimeUs"]'
-paid_watch 3 "no Worker rows" 'cycle.clear()'
-paid_watch 3 "Pages Functions" 'cycle[0] = month("dump-this-mcp", 100, 1000); cycle_pages.append(month("a-site", 1, 0))'
+paid_watch 3 "do not cover" 'cycle.clear()'
+paid_watch 3 "do not cover" 'cycle[0] = month("dump-this-mcp", 269999, 1000)'
+paid_watch 3 "do not cover" 'cycle[0] = month("other", 300000, 1000)'
+paid_watch 0 "within thresholds" 'cycle[0] = month("dump-this-mcp", 270000, 1000)'
+paid_watch 3 "Pages Functions" 'cycle[0] = month("dump-this-mcp", 300000, 1000); cycle_pages.append(month("a-site", 1, 0))'
 paid_watch 3 "row limit" 'cycle.extend(month("s%d" % i, 0, 0) for i in range(999))'
-paid_watch 3 "sampled estimates" 'cycle[0]["avg"]["sampleInterval"] = 2'
+paid_watch 3 "sampled estimates" 'cycle[0] = month("dump-this-mcp", 6400001, 1000, 2)'
+paid_watch 3 "sampled estimates" 'cycle[0] = month("dump-this-mcp", 300000, 19200001000, 2)'
 paid_watch 3 "invocations of the Worker are sampled" 'worker[0]["avg"]["sampleInterval"] = 2'
-paid_watch 0 "within thresholds" 'cycle[0] = month("dump-this-mcp", 1000, 1000000, 2)'
+paid_watch 0 "within thresholds" 'cycle[0] = month("dump-this-mcp", 6400000, 19200000000, 2)'
 
 status=0
 python3 -I "$ROOT/scripts/mcp-production-watch.py" --fixture "$WORK/paid.json" >/dev/null || status=$?
 if [ "$status" -eq 2 ]; then ok; else no "the free plan did not keep its limits on the paid numbers: $status"; fi
-if python3 -I - "$ROOT/scripts/mcp-production-watch.py" <<'PY'
+if python3 -I - "$ROOT/scripts/mcp-production-watch.py" "$ROOT/scripts/mcp-production-preflight.py" <<'PY'
+import contextlib
 import datetime
+import io
+import json
+import os
 import runpy
 import sys
+import urllib.error
+import urllib.request
 
-module = runpy.run_path(sys.argv[1])
-now = datetime.datetime(2030, 2, 10, tzinfo=datetime.timezone.utc)
-assert module["cycle_start"]("2030-01-20", now) == "2030-01-20T00:00:00Z"
-for day in (None, "", "20-01-2030", "2030-02-11", "2030-01-01"):
-    try:
-        module["cycle_start"](day, now)
-    except module["Unknown"]:
-        continue
-    raise AssertionError(f"accepted {day}")
+watch, preflight = runpy.run_path(sys.argv[1]), runpy.run_path(sys.argv[2])
+os.environ.update(CLOUDFLARE_API_TOKEN="t", CLOUDFLARE_ACCOUNT_ID="a", CLOUDFLARE_ZONE_ID="z")
+
+
+def main(module, args, answer):
+    urllib.request.urlopen = lambda request, timeout: io.BytesIO(json.dumps(answer(request)).encode())
+    sys.argv = ["x", *args]
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        return module["main"]()
+
+
+def account(plan_price):
+    def answer(request):
+        path = request.full_url
+        if "/zones?" in path:
+            result = [{"id": "z", "name": "gripp.link", "account": {"id": "a"}}]
+        elif path.endswith("/subscriptions"):
+            result = [{"rate_plan": {"id": "x"}, "state": "Paid", "price": plan_price}]
+        else:
+            result = []
+        return {"success": True, "result": result}
+
+    return answer
+
+
+assert main(preflight, [], account(0)) == 0
+assert main(preflight, ["--plan", "paid"], account(0)) == 1
+assert main(preflight, [], account(5)) == 1
+
+asked = []
+
+
+def analytics(failing, worker_status="success"):
+    def answer(request):
+        body = json.loads(request.data)
+        asked.append(body)
+        if body["query"] == watch["CYCLE_QUERY"]:
+            if failing:
+                raise urllib.error.URLError("down")
+            rows = [{"dimensions": {"scriptName": "dump-this-mcp"}, "avg": {"sampleInterval": 1}, "sum": {"requests": 5, "cpuTimeUs": 1}}]
+            return {"data": {"viewer": {"accounts": [{"cycle": rows, "cyclePages": []}]}}}
+        if body["query"] == watch["ZONE_QUERY"]:
+            return {"data": {"viewer": {"zones": [{"edge": [{"count": 5, "dimensions": {"edgeResponseStatus": 200}}]}]}}}
+        worker = [{"dimensions": {"status": worker_status}, "avg": {"sampleInterval": 1}, "sum": {"requests": 5, "errors": 0}, "quantiles": {"cpuTimeP99": 1}}]
+        totals = [{"dimensions": {"date": "d", "scriptName": "dump-this-mcp"}, "avg": {"sampleInterval": 1}, "sum": {"requests": 5}}]
+        return {"data": {"viewer": {"accounts": [{"worker": worker, "account": totals, "pages": []}]}}}
+
+    return answer
+
+
+assert main(watch, ["--plan", "paid"], analytics(False)) == 0
+period = [b for b in asked if b["query"] == watch["CYCLE_QUERY"]]
+assert len(period) == 1
+span = datetime.datetime.strptime(period[0]["variables"]["until"], watch["STAMP"]) - datetime.datetime.strptime(period[0]["variables"]["start"], watch["STAMP"])
+assert span == datetime.timedelta(days=31), span
+asked.clear()
+assert main(watch, [], analytics(False)) == 0
+assert not [b for b in asked if b["query"] == watch["CYCLE_QUERY"]]
+assert main(watch, ["--plan", "paid"], analytics(True)) == 3
+assert main(watch, ["--plan", "paid"], analytics(True, "exceededResources")) == 2
+assert "cycle: workersInvocationsAdaptive(limit: 1000, filter: {datetime_geq: $start" in watch["CYCLE_QUERY"]
+assert "cyclePages: pagesFunctionsInvocationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $start" in watch["CYCLE_QUERY"]
 PY
-then ok; else no "a bad billing cycle start was accepted"; fi
+then ok; else no "a main() does not wire the plan"; fi
 
 for text in 'scriptName: $script, datetime_geq: $since' 'datetime_geq: $midnight' 'dimensions { date scriptName }' 'clientRequestHttpHost: $host'; do
   if grep -qF "$text" "$ROOT/scripts/mcp-production-watch.py"; then ok; else no "the watch query lost: $text"; fi
@@ -508,7 +572,7 @@ ours["domains"].append({"id": "d1", "hostname": HOST, "service": NAME})
 ours["dns_records"] = [{"name": HOST, "meta": {"origin_worker_id": "d1"}}]
 
 
-def run(world, info=None, success=True, account="a", plan="free"):
+def run(world, info=None, success=True, account="a", plan="free", known=("x",)):
     paths = {
         "/zones?name=gripp.link": "/zones",
         "/accounts/a/workers/scripts": "scripts",
@@ -522,7 +586,7 @@ def run(world, info=None, success=True, account="a", plan="free"):
         key = paths[path]
         return {"success": success, "result": world[key], **({"result_info": info} if info else {})}
 
-    return state(get, account, NAME, HOST, plan)
+    return state(get, account, NAME, HOST, plan, known)
 
 
 def refused(change, base=ours, **options):
@@ -553,17 +617,20 @@ def accepted(change, plan):
 
 accepted(subscribed("Paid", 5), "paid")
 accepted(subscribed("Expired", 5), "free")
+assert module["PAID_RATE_PLAN_IDS"] == ()
+paid_world = copy.deepcopy(free)
+subscribed("Paid", 5)(paid_world)
+refused(keep, base=paid_world, plan="paid", known=())
 refused(keep, base=free, plan="paid")
+refused(keep, base=paid_world, plan="paid", known=("other",))
 refused(lambda w: w["subscriptions"].clear(), base=free)
-refused(subscribed("Paid", 0), base=free, plan="paid")
-refused(subscribed("Paid", 5, "Pro Plan"), base=free, plan="paid")
 for bad in ("Cancelled", "Failed", "AwaitingPayment", "Expired"):
     refused(subscribed(bad, 5), base=free, plan="paid")
 for live in ("Paid", "Provisioned", "Trial", "Cancelled", "AwaitingPayment"):
-    refused(subscribed(live, 5), base=free, plan="free")
-refused(subscribed("Paid", None), base=free, plan="free")
-refused(subscribed("Paid", None), base=free, plan="paid")
-refused(keep, base=free, account="b")
+    refused(subscribed(live, 5), base=free)
+refused(subscribed("Paid", 5, "Developer Bundle"), base=free)
+refused(subscribed("Paid", None, "Developer Bundle"), base=free)
+refused(subscribed("Paid", 0, "Workers Something"), base=free)
 config = json.loads((Path(sys.argv[2]) / "mcp/wrangler.production.jsonc").read_text(encoding="utf-8"))
 assert module["DEFAULT_NAME"] == config["name"] and module["DEFAULT_HOST"] == config["routes"][0]["pattern"]
 refused(keep, info={"cursor": "next"})

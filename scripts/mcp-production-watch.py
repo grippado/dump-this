@@ -15,7 +15,7 @@ PAID_CPU_P99_MICROSECONDS = 50_000
 PAID_REQUESTS_PER_DAY = 300_000
 PAID_REQUESTS_PER_CYCLE = 8_000_000
 PAID_CPU_MS_PER_CYCLE = 24_000_000
-PAID_CYCLE_DAYS = 31
+PAID_PERIOD_DAYS = 31
 ROW_LIMIT = 1_000
 EDGE_TOLERANCE = 0.2
 EDGE_SLACK = 5
@@ -80,29 +80,30 @@ def rows(answer, group, name):
     return answer["data"]["viewer"][group][0][name]
 
 
-def judge_cycle(answer, stops, unsure):
+def judge_period(answer, seen, script, invocations, stops, unsure):
     try:
         workers = rows(answer, "accounts", "cycle")
         pages = rows(answer, "accounts", "cyclePages")
         requests = sum(r["sum"]["requests"] for r in workers + pages)
+        own = sum(r["sum"]["requests"] for r in workers if r["dimensions"]["scriptName"] == script)
         cpu = sum(r["sum"]["cpuTimeUs"] for r in workers) / 1000
         sampled = any(r["avg"]["sampleInterval"] > 1 for r in workers + pages)
     except (Unknown, KeyError, IndexError, TypeError) as error:
-        unsure.append(f"the billing cycle totals could not be read: {error}")
+        unsure.append(f"the {PAID_PERIOD_DAYS} day totals could not be read: {error}")
         return
-    print(f"billing cycle so far: {requests} requests (stop above {PAID_REQUESTS_PER_CYCLE}), {cpu:.0f} CPU ms of Workers (stop above {PAID_CPU_MS_PER_CYCLE})")
+    print(f"last {PAID_PERIOD_DAYS} days: {requests} requests (stop above {PAID_REQUESTS_PER_CYCLE}), {cpu:.0f} CPU ms of Workers (stop above {PAID_CPU_MS_PER_CYCLE})")
     if requests > PAID_REQUESTS_PER_CYCLE:
-        stops.append("billing cycle requests above the limit")
+        stops.append("billing period requests above the limit")
     if cpu > PAID_CPU_MS_PER_CYCLE:
-        stops.append("billing cycle CPU above the limit")
+        stops.append("billing period CPU above the limit")
     if len(workers) >= ROW_LIMIT or len(pages) >= ROW_LIMIT:
-        unsure.append("a billing cycle answer reached the row limit")
-    if not workers:
-        unsure.append("the billing cycle has no Worker rows")
+        unsure.append("a period answer reached the row limit")
+    if requests < 0.9 * seen or own < 0.9 * invocations:
+        unsure.append("the period totals do not cover the window that was read")
     if pages:
-        unsure.append("Pages Functions ran in the cycle and their CPU is not in the total")
+        unsure.append("Pages Functions ran in the period and their CPU is not in the total")
     if sampled and (requests > SAMPLED_MARGIN * PAID_REQUESTS_PER_CYCLE or cpu > SAMPLED_MARGIN * PAID_CPU_MS_PER_CYCLE):
-        unsure.append("the billing cycle totals are sampled estimates close to the limit")
+        unsure.append("the period totals are sampled estimates close to the limit")
 
 
 def judge(account, zone, script, plan="free", cycle=None):
@@ -177,29 +178,22 @@ def judge(account, zone, script, plan="free", cycle=None):
     if interval > 1 and busiest > SAMPLED_MARGIN * daily_limit:
         unsure.append("the daily total is a sampled estimate close to the limit")
     if paid:
-        judge_cycle(cycle or {}, stops, unsure)
+        judge_period(cycle or {}, sum(days.values()), script, invocations, stops, unsure)
     if unsure and not stops:
         raise Unknown("; ".join(unsure))
     return stops, checks
 
 
+def optional(ask, token, text, variables):
+    try:
+        return ask(token, text, variables)
+    except (OSError, http.client.HTTPException, ValueError) as error:
+        return {"errors": [{"message": f"{type(error).__name__}: {error}"}]}
+
+
 def fetch(ask, token, account_variables, zone_variables):
     account = ask(token, ACCOUNT_QUERY, account_variables)
-    try:
-        zone = ask(token, ZONE_QUERY, zone_variables)
-    except (OSError, http.client.HTTPException, ValueError) as error:
-        zone = {"errors": [{"message": f"{type(error).__name__}: {error}"}]}
-    return account, zone
-
-
-def cycle_start(day, now):
-    try:
-        start = datetime.datetime.strptime(day or "", "%Y-%m-%d").replace(tzinfo=datetime.timezone.utc)
-    except ValueError:
-        raise Unknown("the paid plan needs --cycle-start YYYY-MM-DD, the day the billing period began")
-    if not datetime.timedelta(0) <= now - start <= datetime.timedelta(days=PAID_CYCLE_DAYS):
-        raise Unknown("--cycle-start is not inside the current billing period")
-    return start.strftime(STAMP)
+    return account, optional(ask, token, ZONE_QUERY, zone_variables)
 
 
 def main():
@@ -208,7 +202,6 @@ def main():
     parser.add_argument("--script", default="dump-this-mcp")
     parser.add_argument("--host", default="dump-this-mcp.gripp.link")
     parser.add_argument("--plan", choices=("free", "paid"), default="free")
-    parser.add_argument("--cycle-start", help="first day of the current billing period, paid plan only")
     parser.add_argument("--fixture", help="read the two API answers from a JSON file instead of calling the API")
     args = parser.parse_args()
     try:
@@ -222,14 +215,14 @@ def main():
             token = os.environ["CLOUDFLARE_API_TOKEN"]
             now = datetime.datetime.now(datetime.timezone.utc)
             since, midnight, until = window(args.since, now)
-            start = cycle_start(args.cycle_start, now) if args.plan == "paid" else None
+            start = (now - datetime.timedelta(days=PAID_PERIOD_DAYS)).strftime(STAMP)
             account, zone = fetch(
                 query,
                 token,
                 {"account": os.environ["CLOUDFLARE_ACCOUNT_ID"], "script": args.script, "since": since, "midnight": midnight, "until": until},
                 {"zone": os.environ["CLOUDFLARE_ZONE_ID"], "host": args.host, "since": since, "until": until},
             )
-            cycle = query(token, CYCLE_QUERY, {"account": os.environ["CLOUDFLARE_ACCOUNT_ID"], "start": start, "until": until}) if start else None
+            cycle = optional(query, token, CYCLE_QUERY, {"account": os.environ["CLOUDFLARE_ACCOUNT_ID"], "start": start, "until": until}) if args.plan == "paid" else None
         stops, checks = judge(account, zone, args.script, args.plan, cycle)
     except (Unknown, OSError, http.client.HTTPException, KeyError, IndexError, TypeError, ValueError) as error:
         print(f"mcp-watch: UNKNOWN, {error}")

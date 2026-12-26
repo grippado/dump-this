@@ -12,6 +12,7 @@ API = "https://api.cloudflare.com/client/v4"
 ZONE = "gripp.link"
 DEFAULT_NAME = "dump-this-mcp"
 DEFAULT_HOST = "dump-this-mcp.gripp.link"
+PAID_RATE_PLAN_IDS = ()
 
 
 class Refused(Exception):
@@ -31,37 +32,33 @@ def complete(get, path):
     return answer["result"]
 
 
-def paid_workers(subscriptions):
-    found = []
-    for item in subscriptions:
-        plan = item.get("rate_plan") or {}
-        label = f"{plan.get('id', '')} {plan.get('public_name', '')}".lower()
-        price = item.get("price")
-        if "workers" in label and (not isinstance(price, (int, float)) or price > 0):
-            found.append(item)
-    return found
+def billed(item):
+    plan = item.get("rate_plan") or {}
+    label = f"{plan.get('id', '')} {plan.get('public_name', '')}".lower()
+    return "workers" in label or item.get("price") != 0
 
 
-def check_plan(get, account, plan):
+def check_plan(get, account, plan, known):
     subscriptions = complete(get, f"/accounts/{account}/subscriptions")
     if not subscriptions:
         raise Refused("the account lists no subscription at all, so the plan cannot be told")
-    paid = paid_workers(subscriptions)
     if plan == "paid":
-        if not any(item.get("state") in ("Paid", "Provisioned", "Trial") and (item.get("price") or 0) > 0 for item in paid):
-            raise Refused("no active Workers Paid subscription was recognised")
-    elif any(item.get("state") != "Expired" for item in paid):
-        raise Refused("the account seems to be on Workers Paid, where a deploy without cpu_ms gets the paid default; use --plan paid")
+        if not known:
+            raise Refused("the identifier of Workers Paid is not recorded in PAID_RATE_PLAN_IDS yet")
+        if not any((item.get("rate_plan") or {}).get("id") in known and item.get("state") in ("Paid", "Provisioned", "Trial") for item in subscriptions):
+            raise Refused("no active Workers Paid subscription was found")
+    elif any(billed(item) and item.get("state") != "Expired" for item in subscriptions):
+        raise Refused("the account has a subscription that is billed or names Workers, so it may not be on the Free plan")
 
 
-def state(get, account, name, host, plan="free"):
+def state(get, account, name, host, plan="free", known=PAID_RATE_PLAN_IDS):
     zones = complete(get, f"/zones?name={ZONE}")
     if len(zones) != 1 or zones[0]["name"] != ZONE:
         raise Refused(f"the token does not see the zone {ZONE}")
     if zones[0]["account"]["id"] != account:
         raise Refused("CLOUDFLARE_ACCOUNT_ID is not the account of the zone")
     zone = zones[0]["id"]
-    check_plan(get, account, plan)
+    check_plan(get, account, plan, known)
 
     workers = [w for w in complete(get, f"/accounts/{account}/workers/scripts") if w["id"] == name]
     domains = [d for d in complete(get, f"/accounts/{account}/workers/domains") if d["hostname"] == host or d["service"] == name]
