@@ -54,6 +54,7 @@ Pare a publicação e decida de novo se algum destes aparecer na primeira janela
 | Sinal | Parar quando |
 |---|---|
 | CPU excedida, erro 1102 | qualquer ocorrência |
+| Invocação que falhou | qualquer ocorrência |
 | Tempo de CPU P99 | acima de 10 ms |
 | Pedidos diários da conta | acima de 50.000, metade do plano gratuito |
 | Limite diário de pedidos, erro 1027 | qualquer ocorrência |
@@ -199,7 +200,7 @@ substitui.** Um commit atrás de `origin/main` exige `--rollback`. Um deploy do 
 o nome `dump-this-mcp`, mas a opção `--name` em qualquer comando do Wrangler passa por cima do arquivo, então não a
 use.
 
-**Conferir**, de um checkout do commit publicado. A última opção manda 115 pedidos de uma vez e bloqueia o seu
+**Conferir**, de um checkout do commit publicado. A última opção manda 115 pedidos, 20 por vez, e bloqueia o seu
 endereço por um tempo:
 
 ```bash

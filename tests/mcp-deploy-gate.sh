@@ -315,6 +315,19 @@ watched 3 "no invocation" 'worker.clear()'
 watched 3 "no edge answer" 'edge.clear()'
 watched 3 "do not cover" 'totals.clear()'
 watched 3 "do not cover" 'totals[0]["sum"]["requests"] = 5'
+watched 2 "exceeded resources" 'worker[0]["dimensions"]["status"] = "exceededResources"; edge.clear()'
+watched 2 "account requests" 'worker.clear(); totals[0]["sum"]["requests"] = 100000'
+if python3 -I - "$ROOT/scripts/mcp-production-watch.py" <<'PY'
+import datetime
+import runpy
+import sys
+
+window = runpy.run_path(sys.argv[1])["window"]
+now = datetime.datetime(2030, 1, 2, 3, 0, tzinfo=datetime.timezone.utc)
+assert window("2030-01-01T20:00:00Z", now) == ("2030-01-01T20:00:00Z", "2030-01-01T00:00:00Z", "2030-01-02T03:00:00Z")
+assert window(None, now)[:2] == ("2030-01-01T03:00:00Z", "2030-01-01T00:00:00Z")
+PY
+then ok; else no "the daily totals do not start at the day of --since"; fi
 echo '{"account":{"errors":[{"message":"denied"}]},"zone":{}}' >"$WORK/watch.json"
 status=0
 python3 -I "$ROOT/scripts/mcp-production-watch.py" --fixture "$WORK/watch.json" >/dev/null || status=$?

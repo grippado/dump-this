@@ -54,6 +54,7 @@ Stop the rollout and decide again if any of these happens during the first produ
 | Signal | Stop when |
 |---|---|
 | CPU exceeded, error 1102 | any |
+| Invocation that failed | any |
 | CPU time P99 | above 10 ms |
 | Daily requests of the account | above 50,000, half of the free plan |
 | Daily request limit, error 1027 | any |
@@ -194,7 +195,7 @@ address. **If Wrangler asks to replace anything, type `n`: its default is yes, s
 checks that a commit was given, not where the code came from. No other file declares the name `dump-this-mcp`,
 but a `--name` flag on any Wrangler command would override the file, so do not use it.
 
-**Check**, from a checkout of the deployed commit. The last option sends 115 requests at once and blocks your
+**Check**, from a checkout of the deployed commit. The last option sends 115 requests, 20 at a time, and blocks your
 address for a while:
 
 ```bash

@@ -43,6 +43,12 @@ def query(token, text, variables):
         return json.load(response)
 
 
+def window(since, now):
+    since = since or (now - datetime.timedelta(hours=24)).strftime(STAMP)
+    midnight = datetime.datetime.strptime(since, STAMP).strftime("%Y-%m-%dT00:00:00Z")
+    return since, midnight, now.strftime(STAMP)
+
+
 def rows(answer, group, name):
     if answer.get("errors"):
         raise Unknown(f"the analytics API answered errors: {answer['errors'][0].get('message', '?')}")
@@ -54,21 +60,14 @@ def judge(account, zone, script):
     everything = rows(account, "accounts", "account")
     edge = rows(zone, "zones", "edge")
     invocations = sum(r["sum"]["requests"] for r in worker)
-    if invocations == 0:
-        raise Unknown("no invocation of the Worker in the window, nothing to judge")
     exceeded = sum(r["sum"]["requests"] for r in worker if r["dimensions"]["status"] == "exceededResources")
-    if not edge:
-        raise Unknown("no edge answer for the host in the window")
-    mine = sum(r["sum"]["requests"] for r in everything if r["dimensions"]["scriptName"] == script)
-    if mine < 0.9 * invocations:
-        raise Unknown("the account totals do not cover the invocations of the Worker")
     broken = sum(r["sum"]["requests"] for r in worker if r["dimensions"]["status"] not in ("success", "clientDisconnected", "exceededResources"))
     errors = sum(r["sum"]["errors"] for r in worker)
-    p99 = max(r["quantiles"]["cpuTimeP99"] for r in worker)
+    p99 = max((r["quantiles"]["cpuTimeP99"] for r in worker), default=0)
     days = {}
     for r in everything:
         days[r["dimensions"]["date"]] = days.get(r["dimensions"]["date"], 0) + r["sum"]["requests"]
-    busiest = max(days.values())
+    busiest = max(days.values(), default=0)
     statuses = {r["dimensions"]["edgeResponseStatus"]: r["count"] for r in edge}
     limited = statuses.get(429, 0)
     server_errors = sum(count for status, count in statuses.items() if status >= 500)
@@ -97,6 +96,14 @@ def judge(account, zone, script):
         checks.append("error 1027 cannot be told apart here")
     for line in checks:
         print(f"check by hand: {line}")
+    if not stops:
+        mine = sum(r["sum"]["requests"] for r in everything if r["dimensions"]["scriptName"] == script)
+        if invocations == 0:
+            raise Unknown("no invocation of the Worker in the window, nothing to judge")
+        if not edge:
+            raise Unknown("no edge answer for the host in the window")
+        if mine < 0.9 * invocations:
+            raise Unknown("the account totals do not cover the invocations of the Worker")
     return stops, checks
 
 
@@ -117,9 +124,7 @@ def main():
                 raise Unknown(f"set {', '.join(missing)}")
             token = os.environ["CLOUDFLARE_API_TOKEN"]
             now = datetime.datetime.now(datetime.timezone.utc)
-            since = args.since or (now - datetime.timedelta(hours=24)).strftime(STAMP)
-            until = now.strftime(STAMP)
-            midnight = datetime.datetime.strptime(since, STAMP).strftime("%Y-%m-%dT00:00:00Z")
+            since, midnight, until = window(args.since, now)
             account = query(token, ACCOUNT_QUERY, {"account": os.environ["CLOUDFLARE_ACCOUNT_ID"], "script": args.script, "since": since, "midnight": midnight, "until": until})
             zone = query(token, ZONE_QUERY, {"zone": os.environ["CLOUDFLARE_ZONE_ID"], "host": args.host, "since": since, "until": until})
         stops, checks = judge(account, zone, args.script)
