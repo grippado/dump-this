@@ -1,13 +1,14 @@
 # Privacy
 
-[Português](pt-BR/privacy.md) | Last updated: 2026-12-24
+[Português](pt-BR/privacy.md) | Last updated: 2026-12-26
 
 This page describes what dump-this does with data. It covers the dump-this skill, its two builds (the full plugin and the Community build) and the optional catalog server of the OpenAI edition. It does not cover the AI assistant or the services you use around it.
 
 ## Summary
 
-dump-this does not collect data. The only calls it can make on your behalf, in the OpenAI edition, are described under
-[Optional catalog server](#optional-catalog-server-openai-edition). By default the skill sends no copy of your requests, files or pages to the author, and it has no account system, analytics or telemetry. A page leaves your assistant only when you explicitly choose a destination. Then the operator of that destination receives and processes it, and that operator can be you, a third party or the maintainer of this project.
+The skill in dump-this does not collect data. The only calls it can make on your behalf, in the OpenAI edition, are described under
+[Optional catalog server](#optional-catalog-server-openai-edition). That server runs on Cloudflare under the maintainer's account, so
+network data about those calls reaches Cloudflare and can be seen by the maintainer, as described there. By default the skill sends no copy of your requests, files or pages to the author, and it has no account system, analytics or telemetry. A page leaves your assistant only when you explicitly choose a destination. Then the operator of that destination receives and processes it, and that operator can be you, a third party or the maintainer of this project.
 
 ## What dump-this is
 
@@ -29,14 +30,16 @@ The skill asks where to publish and does not publish on an ambiguous request, in
 
 ## Optional catalog server (OpenAI edition)
 
-The OpenAI edition of the plugin can add a read-only catalog server of recipes and styles. There is no production deployment and no published build includes it. A [temporary debug address](catalog-server.md#temporary-debug-address) may answer during test windows, and the same handling applies to it. This section describes the server in [`mcp/`](catalog-server.md) as written.
+The OpenAI edition of the plugin can add a read-only catalog server of recipes and styles. It has been run by the maintainer at `https://dump-this-mcp.gripp.link/mcp` since 2026-12-26, on Cloudflare. No published release of dump-this includes the edition that calls it yet, but the address is public and anyone can call it. This section describes the server in [`mcp/`](catalog-server.md) as deployed.
 
 - **What is sent:** the assistant calls the server when you ask to browse or search the catalog, choose an item from it, ask which combination fits, name
   feelings for a page or ask for Mixxed Feel or a creative direction. A request with only a named style does not
-  call it. The call carries item ids, versions, the skill version, fixed tags, goals and feelings, and short design keywords. The skill instructs it never to send your conversation, files, content or anything about you. The server rejects other fields, but it cannot control what your assistant chooses to put in a keyword.
+  call it. The call carries item ids, versions, the skill version, the kind of item, a page position and size, fixed tags, goals and feelings, and short design keywords. The skill instructs it never to send your conversation, files, content or anything about you. The server rejects other fields, but it cannot control what your assistant chooses to put in a keyword.
 - **Purpose:** to return the public items you asked for and to limit abuse.
-- **What the server keeps:** its code writes no request log, keeps no database, has no accounts or cookies and calls no other service.
-- **Who else processes data:** the server runs on Cloudflare when deployed, which processes network metadata such as the client address, keeps security and aggregate usage records under its own terms, and counts requests by address for one minute to limit them. To refuse bursts, the server also counts requests by address in 10 second windows; the address can stay in the memory of a running server instance until other addresses push it out or the instance ends, at most 1,000 at a time. Retention of Cloudflare records follows Cloudflare's policy, not this project. When the call comes from a hosted assistant, the address is usually that service's, not yours.
+- **What the server keeps:** its code writes no request log, keeps no database, has no accounts or cookies and calls no other service. Workers Logs, Logpush and tail consumers are off for this Worker.
+- **Who else processes data:** the server runs on Cloudflare, which processes network metadata such as the client address, keeps security and aggregate usage records under its own terms, and counts requests by address for one minute to limit them. To refuse bursts, the server also counts requests by address in 10 second windows; the address can stay in the memory of a running server instance until other addresses push it out or the instance ends, at most 1,000 at a time. When the call comes from a hosted assistant, the address is usually that service's, not yours.
+- **What the maintainer can see:** through Cloudflare's dashboard and API, totals and sampled data about requests to this address, such as path, method, status and CPU time; Cloudflare's security views may also show client addresses. While testing or investigating a problem, the maintainer can also watch a live stream of requests (`wrangler tail`), which shows request headers, including the client address, and location data. That was done during the first tests on 2026-12-26, and only outcome, status, method and timings were saved.
+- **Retention:** this project sets no retention for Cloudflare's records, which follow Cloudflare's policy. On 2026-12-26 Cloudflare's analytics API declared 90 days for the Worker invocation totals. Retention of other Cloudflare data was not verified. This is not a promise that no logs exist.
 - **Your control:** the catalog is optional. Turn the connection off or use the plain ZIP and the skill works with the files it carries.
 
 ## Your assistant and other services

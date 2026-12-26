@@ -1,6 +1,6 @@
 # Terms
 
-[Português](pt-BR/terms.md) | Last updated: 2026-12-24
+[Português](pt-BR/terms.md) | Last updated: 2026-12-26
 
 ## License
 
@@ -13,6 +13,12 @@ These terms add no restriction, limit or condition beyond the MIT License. If th
 ## No warranty
 
 As the MIT License says, the software is provided "as is", without warranty of any kind.
+
+## Optional catalog server
+
+The maintainer runs the public catalog server of the OpenAI edition at `https://dump-this-mcp.gripp.link/mcp`. No availability, response time or
+continuity is promised: it may limit or refuse requests, change or be removed. The skill works without it, with the
+files it carries. What it processes is in [Privacy](privacy.md#optional-catalog-server-openai-edition).
 
 ## Other services
 

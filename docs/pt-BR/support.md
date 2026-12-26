@@ -1,6 +1,6 @@
 # Suporte
 
-[English](../support.md) | Última atualização: 2026-12-24
+[English](../support.md) | Última atualização: 2026-12-26
 
 ## Onde perguntar
 
@@ -11,6 +11,10 @@ Abra uma issue no [GitHub Issues](https://github.com/grippado/dump-this/issues).
 - A versão do dump-this, que aparece no `plugin.json` ou na página da release.
 - O cliente que você usa (Claude Code, Codex, claude.ai, ChatGPT ou outro) e qual versão você instalou.
 - O que você pediu, o que esperava e o que aconteceu. Remova dados pessoais e segredos antes de colar qualquer coisa.
+
+Para um problema com o servidor de catálogo, informe data e hora com o fuso, a ferramenta, o erro e o `snapshotId`,
+se houver. Não cole cabeçalhos do pedido nem o seu endereço de rede. Um problema de segurança vai pelo relato privado
+descrito em [SECURITY](../../SECURITY.md), não por issue.
 
 ## O que não postar
 

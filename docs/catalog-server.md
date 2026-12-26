@@ -2,9 +2,8 @@
 
 [Português](pt-BR/catalog-server.md)
 
-A read-only [MCP](https://modelcontextprotocol.io) server for the [catalog](marketplace.md), in `mcp/`. It is
-source code with tests. There is no production deployment. A [temporary debug address](#temporary-debug-address) may answer
-during test windows.
+A read-only [MCP](https://modelcontextprotocol.io) server for the [catalog](marketplace.md), in `mcp/`. It is source code with tests, deployed to [production](#production-on-workers-paid-deployed-2026-12-26) on 2026-12-26.
+No published release of dump-this points to it yet.
 
 ## Tools
 
@@ -44,12 +43,16 @@ service can share an address, so the production value needs to be watched.
 The binding lets short bursts through: in the debug pilot 160 requests in 3 seconds all passed. So the Worker also
 refuses more than 100 requests in 10 seconds from one address, counted in the memory of each isolate, with 429 and
 `retry-after: 10`. This is best effort and not a global cap, and a refused request still counts as a Worker request.
-It has not run on Cloudflare. A shared address such as the one of an AI service can hit it in a short peak while
+On Cloudflare, on 2026-12-26, neither a burst of 115 requests nor 700 requests in about 50 seconds from one address
+got a 429, so **neither limit is a guaranteed ceiling** for cost or abuse. For a strict global limit Cloudflare points to
+[Durable Objects](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/); that is an option, not
+implemented. A shared address such as the one of an AI service can hit the burst guard in a short peak while
 far from the limit per minute.
 
 ## Before production
 
-Stop the rollout and decide again if any of these happens during the first production window:
+These are the Free plan thresholds. Production runs on Workers Paid, [below](#production-on-workers-paid-deployed-2026-12-26). On the
+Free plan, stop the rollout and decide again if any of these happens during the first production window:
 
 | Signal | Stop when |
 |---|---|
@@ -65,7 +68,7 @@ refusals. A later reading of the same Worker, 938 requests in one day, showed a 
 reading shows behaviour under load. The free plan limit of 100,000 requests a day is shared by the
 whole account. A zone rate limiting rule on the free plan counts by path and address for 10 seconds and cannot
 match a hostname, so a rule for `/mcp` would also affect any other service on that path in the zone; none is
-proposed. Moving to a paid plan is not part of this rollout.
+proposed.
 
 ## What is recorded
 
@@ -73,7 +76,10 @@ The server code writes no request log, keeps no database, sets no cookie and cal
 observability is turned off in every Wrangler file. Cloudflare, which hosts any deployment, still processes network
 metadata such as the client address, keeps its own security and aggregate usage records under its own terms,
 the rate limit counts requests by address for one minute, and each isolate counts requests by address in 10 second windows. The address can stay in that memory until other
-addresses push it out or the isolate ends, at most 1,000 addresses. This is not a promise of no logs.
+addresses push it out or the isolate ends, at most 1,000 addresses. The maintainer can read Cloudflare's totals and sampled
+request data for the hostname and, while testing, stream live requests with `wrangler tail`, which shows headers,
+including the client address, and location data. [Privacy](privacy.md#optional-catalog-server-openai-edition) has the retention that was verified. This is
+not a promise of no logs.
 
 ## Run it locally
 
@@ -97,19 +103,21 @@ The last command serves `http://127.0.0.1:8787/mcp`. No Cloudflare account or lo
 
 ## Environments and cost
 
-| Environment | Worker | Proposed hostname |
+| Environment | Worker | Hostname |
 |---|---|---|
 | local, `env.debug` | `dump-this-mcp-local` | none |
 | temporary debug, `wrangler.debug.jsonc` | `dump-this-mcp-debug` | `dump-this-mcp-debug.gripp.link` |
-| production, `wrangler.production.jsonc` | `dump-this-mcp` | `dump-this-mcp.gripp.link` |
+| production, `wrangler.production.paid.jsonc` (Free file: `wrangler.production.jsonc`) | `dump-this-mcp` | `dump-this-mcp.gripp.link` |
 
-The production address has not been deployed. `mcp/wrangler.jsonc` has no route and `workers_dev` off, so an
+The production address was deployed on 2026-12-26. `mcp/wrangler.jsonc` has no route and `workers_dev` off, so an
 accidental deploy from that file has no public address. The catalog is bundled in the
 Worker: a deploy replaces it atomically and a rollback is a redeploy. The Workers free plan allows 100,000
-requests a day and 10 ms of CPU per request; the paid plan starts at 5 US dollars a month. The only CPU figures from
-Cloudflare are those of the debug pilot, above.
+requests a day and 10 ms of CPU per request; the paid plan starts at 5 US dollars a month. CPU figures from
+Cloudflare come from the debug pilot, above, and from the first production day, below.
 
 ## Temporary debug address
+
+**Removed on 2026-12-25.** The steps below are kept to repeat a pilot.
 
 `mcp/wrangler.debug.jsonc` routes the custom domain `dump-this-mcp-debug.gripp.link`, for testing with ChatGPT
 and Codex. Merging and CI deploy nothing. A deploy
@@ -173,7 +181,8 @@ automatically. `wrangler rollback` only works from the second deploy on.
 ## Production address
 
 `mcp/wrangler.production.jsonc` prepares the Worker `dump-this-mcp` on the custom domain
-`dump-this-mcp.gripp.link`. **It has not been deployed**, and merging or CI deploys nothing. It has no expiry,
+`dump-this-mcp.gripp.link`. It was deployed on 2026-12-26 with the Paid file of the section below. Merging or CI deploys nothing.
+**On this account the commands of this section take `--plan paid`**, both for the deploy script and for the watch. The address has no expiry,
 no listed origin (a request with an `Origin` header gets 403), a limit of 600 requests a minute per address and the
 burst guard above. It has to stay public without authentication, so Access, WAF or bot rules must not cover it.
 
@@ -207,8 +216,8 @@ again. **If Wrangler asks to replace anything, type `n`: its default is yes, so 
 checks that a commit was given, not where the code came from. Only the two production files declare the name `dump-this-mcp`,
 but a `--name` flag on any Wrangler command would override the file, so do not use it.
 
-**Check**, from a checkout of the deployed commit. The last option sends 115 requests, 20 at a time, and blocks your
-address for a while:
+**Check**, from a checkout of the deployed commit. The last option sends 115 requests, 20 at a time, and expects 429, which would block your address for a while. In
+production none came:
 
 ```bash
 python3 -I scripts/mcp-verify.py https://dump-this-mcp.gripp.link/mcp --commit "$(git rev-parse HEAD)" --burst
@@ -217,16 +226,14 @@ python3 -I scripts/mcp-verify.py https://dump-this-mcp.gripp.link/mcp --commit "
 It checks the root, the four tools, an unlisted `Origin`, the listed items, every item of the snapshot with its
 SHA-256, the deployed commit, three refused calls, the search for `announce` and the burst guard.
 
-**First 24 hours.** Only the maintainer's tests are meant to use the address: it is not announced, listed or
-packaged yet. That is not a technical restriction, and the name appears in public certificate transparency logs.
+**First 24 hours.** Only the maintainer's tests are meant to use the address: it is not listed in any directory or packaged in any release. That is not a technical restriction, and the name appears in public certificate transparency logs.
 Right after the check with `--burst`, read the Cloudflare aggregates once from the deploy time:
 
 ```bash
 python3 -I scripts/mcp-production-watch.py --since 2030-01-01T00:00:00Z
 ```
 
-Exit 4 is expected on this first reading if the 429 answers are about as many as the check printed, and exit 3 is
-possible, above all when the rows are sampled. Exit 3 is never a pass: read once more if the data is late, and if it
+Exit 4 can happen on this first reading if the burst got 429 answers, about as many as the check printed, and exit 3 is possible, above all when the rows are sampled. Exit 3 is never a pass: read once more if the data is late, and if it
 is still 3, do not move to the next gate and take it to the maintainer. A stop still counts. For the readings after 1, 6 and 24 hours, run the check again without `--burst` before each one, so the window has
 real calls, and set `--since` to just after the burst. If the aggregates have not arrived yet, read again a few
 minutes later. Read the aggregates on any report too.
@@ -280,11 +287,11 @@ answer is `n`.
 pnpm exec wrangler secret put OPENAI_CHALLENGE_TOKEN --config wrangler.production.jsonc --env ""
 ```
 
-## Production on Workers Paid (plan contracted, not deployed)
+## Production on Workers Paid (deployed 2026-12-26)
 
 `mcp/wrangler.production.paid.jsonc` is the production file plus `limits.cpu_ms: 100`. The Worker, address, rate
-limit, origins and code are the same, and observability stays off. **The maintainer contracted Workers Paid on 2026-12-26.
-Nothing has been deployed.** The Free thresholds, including the 10 ms rule, are unchanged; the preflight is stricter on both
+limit, origins and code are the same, and observability stays off. **The maintainer contracted Workers Paid and deployed this
+file on 2026-12-26.** The Free thresholds, including the 10 ms rule, are unchanged; the preflight is stricter on both
 plans and now needs billing read access.
 
 **Why 100 ms.** The default on Paid is 30 s of CPU per request. The largest request sampled on the temporary debug
@@ -292,7 +299,7 @@ address used about 30 ms, so 100 ms leaves room for a cold start and still bound
 request above it fails with error 1102. Cloudflare applies the limit only on its own network, so local tests do not
 exercise it.
 
-**Proposed criterion, separate from the Free one and not yet approved.** Stop and roll back on any failed
+**Criterion, separate from the Free one, approved by the maintainer on 2026-12-26.** Stop and roll back on any failed
 invocation or exceeded resources, on CPU P99 above 50 ms, on more than 300,000 account requests in one UTC day, or on
 more than 8 million requests or 24 million CPU ms in the last 31 days (80% of what a period includes). The 31 days
 are never shorter than the current billing period, so no start date is typed by hand. Missing or cut data is never a
@@ -336,9 +343,9 @@ US$ 0.02 per million CPU ms. Monthly total for this Worker alone, before taxes a
 | 10 million | US$ 5.40 | US$ 9.40 | US$ 24.40 |
 
 The averages are assumptions, not measurements: 5 ms for mostly warm traffic, 25 ms for mostly cold starts.
-**US$ 5 is not a ceiling.** One address at the full rate limit of 600 a minute is about 26 million requests a month,
-about US$ 10 if they are rejected cheaply and about US$ 61 if every one used 100 ms; many addresses have no such
-bound. Assume that rejected requests are billed, since they run the Worker.
+**US$ 5 is not a ceiling, and the rate limit is not one either.** The limit of 600 a minute was not shown to hold (see
+[protocol and limits](#protocol-and-limits)). As an example, one address sustaining 14 requests a second for a month at
+2 ms each would cost about US$ 14; more requests or more CPU cost more. Assume that rejected requests are billed, since they run the Worker.
 
 **What the plan changes for the whole account.** The subscription and its usage cover every Worker and Pages
 Function in it. Versions already deployed keep their limits until they are deployed again, and then get the paid
@@ -347,6 +354,12 @@ maximum and, when reached, rejects invocations of **all** Workers in the account
 Cancelling also applies to the whole account and takes effect at the
 [end of the billing period](https://developers.cloudflare.com/billing/manage/cancel-subscription/), without a refund
 of the unused time. What happens then to a Worker that declares `cpu_ms` was not tested.
+
+**First day, 2026-12-26, commit `a57d699`.** Every `scripts/mcp-verify.py` check passed except the burst one: four tools, the 17 items equal to the
+checkout with their SHA-256, and the refused calls passed, and none of the 115 burst requests got a 429, and
+a later burst of 700 requests in about 50 seconds got 700 answers 200. No failure showed in the sampled readings taken.
+CPU P99, sampled, was 25.7 ms in the first reading and 15.3 ms one hour later. The watch gave **`UNKNOWN`** both times,
+so this is not a pass and P99 is unproven. The 6 and 24 hour readings had not happened when this was written.
 
 **Deploy gate, each step with its own approval.**
 
@@ -364,7 +377,7 @@ pnpm exec wrangler tail --config wrangler.production.paid.jsonc --env "" --forma
 ```
 
 5. From the root of the deployed commit, run the check without `--burst`, then with it.
-6. Read the watch with `--plan paid` right after. Exit 4 is expected there, from the 429 answers of the burst. Before
+6. Read the watch with `--plan paid` right after. Exit 4 can happen there, if the burst got 429 answers. Before
    the readings after 1, 6 and 24 hours, run the check without `--burst` and set `--since` to just after the burst.
 
 **Accepting the first window.** Exit 0 is a pass. If the only reason for exit 3 is sampling, it is still not a pass:
