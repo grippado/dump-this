@@ -47,6 +47,14 @@ refuses more than 100 requests in 10 seconds from one address, counted in the me
 It has not run on Cloudflare. A shared address such as the one of an AI service can hit it in a short peak while
 far from the limit per minute.
 
+## Fast path (experimental)
+
+Requests of the older MCP protocol revisions that have an exact, known valid shape are answered without the SDK: `initialize`, `notifications/initialized`, `ping`, `tools/list` and successful calls of the four tools. Everything else goes to the SDK, which stays the authority: errors, refusals, unknown shapes and the `2026-07-28` revision. Origin, expiry, rate limits and the payload limit run before either path.
+
+The status, headers and body the Worker builds must match the SDK byte for byte; the runtime may still frame them differently on the wire. A body that needed character replacement goes to the SDK, which measures it again. `test/fast-path.test.ts` compares both, at the limit of every argument, and fails if `src/listing.json` drifts from what the SDK lists; `pnpm test -u` rewrites that file. A change to the tool schemas in `src/server.ts` has to be repeated in `src/fast-path.ts`.
+
+CPU on Cloudflare has not been measured for this path, and requests that fall back cost about the same as before.
+
 ## Before production
 
 Stop the rollout and decide again if any of these happens during the first production window:
