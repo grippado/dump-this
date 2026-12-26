@@ -245,7 +245,7 @@ the rate limit binding nor the burst guard is a hard cap.
 
 The CPU rule is strict on little traffic: with fewer than 100 requests the P99 is close to the maximum. The debug
 Worker showed a P99 of 14.6 ms over 938 requests in one day, above the 10 ms limit. The limit stands: **the production
-deploy is blocked until a gated pilot meets it.** Because sampled rows always give exit 3, a healthy window may never
+deploy is blocked until a gated pilot meets it.** Because sampled rows give exit 3 unless there is a stop, a healthy window may never
 return 0.
 
 **Stop and roll back.** From `mcp/`. After the first deploy there is no earlier version, so stopping means removing

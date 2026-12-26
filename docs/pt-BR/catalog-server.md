@@ -248,8 +248,8 @@ dividem a cota. Os analytics da Cloudflare são amostrados e chegam com atraso, 
 script, nem o binding de limite de taxa, nem a proteção de rajada é um teto rígido.
 
 A regra de CPU é dura com pouco tráfego: com menos de 100 pedidos o P99 fica perto do máximo. O Worker de debug
-mostrou P99 de 14,6 ms em 938 pedidos num dia, acima do limite, então esse limite continua valendo: **o deploy de produção
-fica bloqueado até um piloto com gate cumpri-lo.** Como linhas amostradas sempre dão saída 3, uma janela saudável pode
+mostrou P99 de 14,6 ms em 938 pedidos num dia, acima do limite de 10 ms. O limite continua valendo: **o deploy de produção
+fica bloqueado até um piloto com gate cumpri-lo.** Como linhas amostradas dão saída 3, a menos que haja uma parada, uma janela saudável pode
 nunca retornar 0.
 
 **Parar e voltar.** Na pasta `mcp/`. Depois do primeiro deploy não há versão anterior, então parar significa
