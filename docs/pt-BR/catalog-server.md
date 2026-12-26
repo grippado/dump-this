@@ -47,6 +47,14 @@ Worker também recusa mais de 100 pedidos em 10 segundos do mesmo endereço, con
 Worker. Isso não rodou na Cloudflare. Um endereço compartilhado, como o de um serviço de IA, pode bater nele num pico curto
 mesmo longe do limite por minuto.
 
+## Atalho (experimental)
+
+Pedidos das revisões antigas do protocolo MCP com forma exata, conhecida e válida são respondidos sem o SDK: `initialize`, `notifications/initialized`, `ping`, `tools/list` e chamadas bem-sucedidas das quatro ferramentas. Todo o resto vai ao SDK, que continua sendo a autoridade: erros, recusas, formas desconhecidas e a revisão `2026-07-28`. Origin, expiração, limites de taxa e de tamanho rodam antes dos dois caminhos.
+
+As respostas precisam ser iguais às do SDK byte a byte, headers incluídos. `test/fast-path.test.ts` compara os dois e falha se `src/listing.json` divergir do que o SDK lista. Mudança nos schemas de `src/server.ts` precisa ser repetida em `src/fast-path.ts`.
+
+A CPU na Cloudflare não foi medida para este caminho, e os pedidos que caem no SDK custam o mesmo de antes.
+
 ## Antes da produção
 
 Pare a publicação e decida de novo se algum destes aparecer na primeira janela de produção:

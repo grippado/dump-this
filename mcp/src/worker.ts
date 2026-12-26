@@ -1,5 +1,6 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import snapshot from "../../marketplace/snapshot/v1.json";
+import { fastPath } from "./fast-path";
 import { createServer } from "./server";
 
 export interface Env {
@@ -83,6 +84,8 @@ async function serve(request: Request, env: Env): Promise<Response> {
     }
     if (body === null) return plain(413, "request body too large");
     if (body.trimStart().startsWith("[")) return plain(400, "batch requests are not supported");
+    const quick = fastPath(request.headers, body, snapshot, env.SOURCE_COMMIT);
+    if (quick) return quick;
     request = new Request(request.url, { method: "POST", headers: request.headers, body });
   }
   const handler = createMcpHandler(() => createServer(snapshot, env.SOURCE_COMMIT), {
