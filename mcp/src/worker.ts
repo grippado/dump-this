@@ -1,6 +1,7 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import snapshot from "../../marketplace/snapshot/v1.json";
 import { createServer } from "./server";
+import { warmUp } from "./warm-up";
 
 export interface Env {
   ALLOWED_ORIGINS?: string;
@@ -72,6 +73,8 @@ async function readBody(request: Request): Promise<string | null> {
     text += decoder.decode(value, { stream: true });
   }
 }
+
+await warmUp();
 
 async function serve(request: Request, env: Env): Promise<Response> {
   if (request.method === "POST") {
