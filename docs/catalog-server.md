@@ -244,8 +244,8 @@ share the quota. Cloudflare's analytics are sampled and arrive late, so they are
 the rate limit binding nor the burst guard is a hard cap.
 
 The CPU rule is strict on little traffic: with fewer than 100 requests the P99 is close to the maximum. The debug
-Worker showed a P99 of 14.6 ms over 938 requests in one day, above the 10 ms limit. The limit stands: **the production
-deploy is blocked until a gated pilot meets it.** Because sampled rows give exit 3 unless there is a stop, a healthy window may never
+Worker showed a P99 of 14.6 ms over 938 requests in one day, above the 10 ms limit. The limit stands for the Free plan. The maintainer's
+account is on Workers Paid, so production follows the section below, including its commands. Because sampled rows give exit 3 unless there is a stop, a healthy window may never
 return 0.
 
 **Stop and roll back.** From `mcp/`. After the first deploy there is no earlier version, so stopping means removing
@@ -280,11 +280,11 @@ answer is `n`.
 pnpm exec wrangler secret put OPENAI_CHALLENGE_TOKEN --config wrangler.production.jsonc --env ""
 ```
 
-## Production on Workers Paid (prepared, not contracted)
+## Production on Workers Paid (plan contracted, not deployed)
 
 `mcp/wrangler.production.paid.jsonc` is the production file plus `limits.cpu_ms: 100`. The Worker, address, rate
-limit, origins and code are the same, and observability stays off. **No paid plan has been contracted and nothing
-has been deployed.** The Free thresholds, including the 10 ms rule, are unchanged; the preflight is stricter on both
+limit, origins and code are the same, and observability stays off. **The maintainer contracted Workers Paid on 2026-12-26.
+Nothing has been deployed.** The Free thresholds, including the 10 ms rule, are unchanged; the preflight is stricter on both
 plans and now needs billing read access.
 
 **Why 100 ms.** The default on Paid is 30 s of CPU per request. The largest request sampled on the temporary debug
@@ -313,11 +313,17 @@ python3 -I scripts/mcp-production-watch.py --plan paid --since 2030-01-01T00:00:
 
 The watch does not check which plan the account is on. After a cancellation, run it with `--plan free`.
 
-**Preflight.** The token also needs read access to billing, on both plans. Cloudflare does not document the
-identifier of Workers Paid in the subscriptions list, so **`--plan paid` refuses today**: after contracting, read the
-identifier and add it to `PAID_RATE_PLAN_IDS` in a reviewed change. Without `--plan paid` it refuses any subscription
-that is not expired and either has a price or names Workers, because on Paid a deploy without `cpu_ms` would get the
-30 s default. It cannot undo a plan change made between the reading and the upload.
+**Preflight.** The token also needs read access to billing, on both plans. `--plan paid` goes on only with a
+subscription whose rate plan identifier is exactly `workers_paid`, as read from the subscriptions list after
+contracting; any other identifier is refused. Without `--plan paid` it refuses any subscription that is not expired and
+either has a price or names Workers, so on this account the Free route refuses. It cannot undo a plan change made
+between the reading and the upload.
+
+**What the watch can and cannot see.** With `--plan paid` it also reads the limits the API declares for both datasets
+and gives exit 3 unless one query can cover 31 days of history (on 2026-12-26: 90 days kept, 32 per query). That is
+the query window, not proof that every day has rows: it prints the first day that has them. Analytics rows can be
+sampled; Cloudflare says [sampling is not used on small volumes](https://developers.cloudflare.com/analytics/graphql-api/sampling/)
+without giving a number, and a sampled Worker row still gives exit 3.
 
 **Cost.** From the [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/): a minimum of US$ 5 a
 month per account, with 10 million requests and 30 million CPU ms included, then US$ 0.30 per million requests and
@@ -342,9 +348,50 @@ Cancelling also applies to the whole account and takes effect at the
 [end of the billing period](https://developers.cloudflare.com/billing/manage/cancel-subscription/), without a refund
 of the unused time. What happens then to a Worker that declares `cpu_ms` was not tested.
 
-**Rollback** is the same as above, with the paid file in the commands. On a first deploy it means deleting this
-Worker only; it does not cancel the subscription. On a Paid account do not go back to a commit older than this
-section, whose script does not check the plan, nor to a version uploaded without `cpu_ms`.
+**Deploy gate, each step with its own approval.**
 
-**Before paying.** Confirm on the portal that a plugin with an MCP server can be created under this name. If it
-cannot, the plan would not serve its purpose yet.
+1. Merge, CI green on `main`, and the maintainer approves the Paid criterion above.
+2. `--plan paid --dry-run`, then the preflight alone, which only reads:
+   `python3 -I scripts/mcp-production-preflight.py --plan paid`.
+3. Deploy with `--plan paid` from that commit, in a terminal. If Wrangler asks to replace anything, type `n`.
+4. From `mcp/`, open `wrangler tail` for this Worker before the tests. It streams invocations and their outcome
+   (`ok`, `exceededCpu`, `exception`) and [stores nothing](https://developers.cloudflare.com/workers/observability/logs/real-time-logs/);
+   at high volume it samples and drops messages. It shows request headers and location data on screen, so do not save
+   it to a file.
+
+```bash
+pnpm exec wrangler tail --config wrangler.production.paid.jsonc --env "" --format json
+```
+
+5. From the root of the deployed commit, run the check without `--burst`, then with it.
+6. Read the watch with `--plan paid` right after. Exit 4 is expected there, from the 429 answers of the burst. Before
+   the readings after 1, 6 and 24 hours, run the check without `--burst` and set `--since` to just after the burst.
+
+**Accepting the first window.** Exit 0 is a pass. If the only reason for exit 3 is sampling, it is still not a pass:
+the maintainer decides with the check and the tail outcomes in hand, and CPU P99 stays unproven. The documentation of
+the tail does not list CPU time per invocation. If the events carry none, proving it means turning Workers Logs on for a
+limited window, which stores the caller address for 7 days, changes what is recorded and needs its own approval.
+
+**Alerts.** None is configured by these files. A usage or budget email alert on the billing page only warns. A spending
+limit stops every Worker in the account, so it is not recommended.
+
+**Rollback.** All these commands run from `mcp/`. On a first deploy there is no earlier version, so stopping means
+deleting this Worker only, then confirming that the Worker, the custom domain and the DNS record are gone and deleting
+its certificate. It does not cancel the subscription.
+
+```bash
+pnpm exec wrangler delete --config wrangler.production.paid.jsonc --env ""
+```
+
+From the second deploy on, go back without removing anything:
+
+```bash
+pnpm exec wrangler deployments list --config wrangler.production.paid.jsonc --env ""
+```
+
+```bash
+pnpm exec wrangler rollback VERSION_ID --config wrangler.production.paid.jsonc --env ""
+```
+
+Do not go back to a commit older than this section, whose script does not check the plan, nor to a version uploaded
+without `cpu_ms`.

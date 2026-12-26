@@ -47,8 +47,12 @@ ZONE_QUERY = """query($zone: String!, $host: String!, $since: Time!, $until: Tim
 
 CYCLE_QUERY = """query($account: String!, $start: Time!, $until: Time!) {
   viewer { accounts(filter: {accountTag: $account}) {
+    settings {
+      workersInvocationsAdaptive { enabled maxDuration maxPageSize notOlderThan }
+      pagesFunctionsInvocationsAdaptiveGroups { enabled maxDuration maxPageSize notOlderThan }
+    }
     cycle: workersInvocationsAdaptive(limit: 1000, filter: {datetime_geq: $start, datetime_leq: $until}) {
-      dimensions { scriptName } avg { sampleInterval } sum { requests cpuTimeUs }
+      dimensions { date scriptName } avg { sampleInterval } sum { requests cpuTimeUs }
     }
     cyclePages: pagesFunctionsInvocationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $start, datetime_leq: $until}) {
       dimensions { scriptName } avg { sampleInterval } sum { requests }
@@ -80,6 +84,14 @@ def rows(answer, group, name):
     return answer["data"]["viewer"][group][0][name]
 
 
+def unqueryable(settings):
+    needed = PAID_PERIOD_DAYS * 86_400
+    for name in ("workersInvocationsAdaptive", "pagesFunctionsInvocationsAdaptiveGroups"):
+        limits = settings[name]
+        if limits["enabled"] is not True or limits["maxDuration"] < needed or limits["notOlderThan"] < needed or limits["maxPageSize"] < ROW_LIMIT:
+            yield name
+
+
 def judge_period(answer, seen, script, invocations, stops, unsure):
     try:
         workers = rows(answer, "accounts", "cycle")
@@ -91,7 +103,16 @@ def judge_period(answer, seen, script, invocations, stops, unsure):
     except (Unknown, KeyError, IndexError, TypeError) as error:
         unsure.append(f"the {PAID_PERIOD_DAYS} day totals could not be read: {error}")
         return
-    print(f"last {PAID_PERIOD_DAYS} days: {requests} requests (stop above {PAID_REQUESTS_PER_CYCLE}), {cpu:.0f} CPU ms of Workers (stop above {PAID_CPU_MS_PER_CYCLE})")
+    print(f"rows of the last {PAID_PERIOD_DAYS} days: {requests} requests (stop above {PAID_REQUESTS_PER_CYCLE}), {cpu:.0f} CPU ms of Workers (stop above {PAID_CPU_MS_PER_CYCLE})")
+    try:
+        short = list(unqueryable(rows(answer, "accounts", "settings")))
+        dates = sorted(r["dimensions"]["date"] for r in workers)
+    except (Unknown, KeyError, IndexError, TypeError) as error:
+        unsure.append(f"the query window of the {PAID_PERIOD_DAYS} days could not be read: {error}")
+    else:
+        if short:
+            unsure.append(f"the API does not serve {PAID_PERIOD_DAYS} days of {', '.join(short)}")
+        print(f"first day with rows in the {PAID_PERIOD_DAYS} day query: {dates[0] if dates else 'none'}; a day without rows does not prove there was no traffic")
     if requests > PAID_REQUESTS_PER_CYCLE:
         stops.append("billing period requests above the limit")
     if cpu > PAID_CPU_MS_PER_CYCLE:

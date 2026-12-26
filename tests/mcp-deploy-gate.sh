@@ -405,7 +405,10 @@ import sys
 def day(date, script, requests, interval=1):
     return {"dimensions": {"date": date, "scriptName": script}, "avg": {"sampleInterval": interval}, "sum": {"requests": requests}}
 def month(script, requests, cpu_us, interval=1):
-    return {"dimensions": {"scriptName": script}, "avg": {"sampleInterval": interval}, "sum": {"requests": requests, "cpuTimeUs": cpu_us}}
+    return {"dimensions": {"date": "2029-12-20", "scriptName": script}, "avg": {"sampleInterval": interval}, "sum": {"requests": requests, "cpuTimeUs": cpu_us}}
+def limits():
+    return {"enabled": True, "maxDuration": 2764800, "maxPageSize": 10000, "notOlderThan": 7776000}
+settings = {"workersInvocationsAdaptive": limits(), "pagesFunctionsInvocationsAdaptiveGroups": limits()}
 worker = [{"dimensions": {"status": "success"}, "avg": {"sampleInterval": 1}, "sum": {"requests": 500, "errors": 0}, "quantiles": {"cpuTimeP50": 500, "cpuTimeP99": 50000}}]
 totals = [day("2030-01-01", "dump-this-mcp", 300000)]
 cycle = [month("dump-this-mcp", 8000000, 24000000000)]
@@ -415,7 +418,7 @@ cycle_answer = None
 exec(sys.argv[2])
 account = {"data": {"viewer": {"accounts": [{"worker": worker, "account": totals, "pages": []}]}}}
 zone = {"data": {"viewer": {"zones": [{"edge": [{"count": 500, "dimensions": {"edgeResponseStatus": 200}}]}]}}}
-cycle_answer = cycle_answer or {"data": {"viewer": {"accounts": [{"cycle": cycle, "cyclePages": cycle_pages}]}}}
+cycle_answer = cycle_answer or {"data": {"viewer": {"accounts": [{"settings": settings, "cycle": cycle, "cyclePages": cycle_pages}]}}}
 json.dump({"account": account, "zone": zone, "cycle": cycle_answer}, open(sys.argv[1], "w"))
 PY
   out=$(python3 -I "$ROOT/scripts/mcp-production-watch.py" --plan paid --fixture "$WORK/paid.json" 2>&1) || status=$?
@@ -435,6 +438,20 @@ paid_watch 3 "do not cover" 'cycle.clear()'
 paid_watch 3 "do not cover" 'cycle[0] = month("dump-this-mcp", 269999, 1000)'
 paid_watch 3 "do not cover" 'cycle[0] = month("other", 300000, 1000)'
 paid_watch 0 "within thresholds" 'cycle[0] = month("dump-this-mcp", 270000, 1000)'
+paid_watch 0 "first day with rows in the 31 day query: 2029-12-20" 'pass'
+for name in workersInvocationsAdaptive pagesFunctionsInvocationsAdaptiveGroups; do
+  paid_watch 3 "does not serve" "settings['$name']['notOlderThan'] = 2678399"
+  paid_watch 3 "does not serve" "settings['$name']['maxDuration'] = 2678399"
+  paid_watch 3 "does not serve" "settings['$name']['maxPageSize'] = 999"
+  paid_watch 3 "does not serve" "settings['$name']['enabled'] = False"
+  paid_watch 3 "could not be read" "del settings['$name']"
+done
+paid_watch 0 "within thresholds" "settings['workersInvocationsAdaptive'].update(notOlderThan=2678400, maxDuration=2678400, maxPageSize=1000)"
+for broken in "settings['workersInvocationsAdaptive']['maxDuration'] = None" "del settings['workersInvocationsAdaptive']" 'del cycle[0]["dimensions"]["date"]'; do
+  paid_watch 2 "billing period requests" "$broken; cycle[0]['sum']['requests'] = 9000000"
+  paid_watch 2 "billing period CPU" "$broken; cycle[0]['sum']['cpuTimeUs'] = 25000000000"
+done
+paid_watch 0 "31 day query: 2029-12-19" 'cycle.append(month("other", 0, 0)); cycle[1]["dimensions"]["date"] = "2029-12-19"'
 paid_watch 3 "Pages Functions" 'cycle[0] = month("dump-this-mcp", 300000, 1000); cycle_pages.append(month("a-site", 1, 0))'
 paid_watch 3 "row limit" 'cycle.extend(month("s%d" % i, 0, 0) for i in range(999))'
 paid_watch 3 "sampled estimates" 'cycle[0] = month("dump-this-mcp", 6400001, 1000, 2)'
@@ -467,13 +484,13 @@ def main(module, args, answer):
         return module["main"]()
 
 
-def account(plan_price):
+def account(plan_price, plan_id="x"):
     def answer(request):
         path = request.full_url
         if "/zones?" in path:
             result = [{"id": "z", "name": "gripp.link", "account": {"id": "a"}}]
         elif path.endswith("/subscriptions"):
-            result = [{"rate_plan": {"id": "x"}, "state": "Paid", "price": plan_price}]
+            result = [{"rate_plan": {"id": plan_id}, "state": "Paid", "price": plan_price}]
         else:
             result = []
         return {"success": True, "result": result}
@@ -484,6 +501,9 @@ def account(plan_price):
 assert main(preflight, [], account(0)) == 0
 assert main(preflight, ["--plan", "paid"], account(0)) == 1
 assert main(preflight, [], account(5)) == 1
+assert main(preflight, ["--plan", "paid"], account(5, "workers_paid")) == 0
+for part in ("settings {", "workersInvocationsAdaptive { enabled maxDuration maxPageSize notOlderThan }", "pagesFunctionsInvocationsAdaptiveGroups { enabled maxDuration maxPageSize notOlderThan }", "dimensions { date scriptName } avg { sampleInterval } sum { requests cpuTimeUs }"):
+    assert part in watch["CYCLE_QUERY"], part
 
 asked = []
 
@@ -495,8 +515,10 @@ def analytics(failing, worker_status="success"):
         if body["query"] == watch["CYCLE_QUERY"]:
             if failing:
                 raise urllib.error.URLError("down")
-            rows = [{"dimensions": {"scriptName": "dump-this-mcp"}, "avg": {"sampleInterval": 1}, "sum": {"requests": 5, "cpuTimeUs": 1}}]
-            return {"data": {"viewer": {"accounts": [{"cycle": rows, "cyclePages": []}]}}}
+            rows = [{"dimensions": {"date": "d", "scriptName": "dump-this-mcp"}, "avg": {"sampleInterval": 1}, "sum": {"requests": 5, "cpuTimeUs": 1}}]
+            served = {"enabled": True, "maxDuration": 2764800, "maxPageSize": 10000, "notOlderThan": 7776000}
+            settings = {"workersInvocationsAdaptive": served, "pagesFunctionsInvocationsAdaptiveGroups": served}
+            return {"data": {"viewer": {"accounts": [{"settings": settings, "cycle": rows, "cyclePages": []}]}}}
         if body["query"] == watch["ZONE_QUERY"]:
             return {"data": {"viewer": {"zones": [{"edge": [{"count": 5, "dimensions": {"edgeResponseStatus": 200}}]}]}}}
         worker = [{"dimensions": {"status": worker_status}, "avg": {"sampleInterval": 1}, "sum": {"requests": 5, "errors": 0}, "quantiles": {"cpuTimeP99": 1}}]
@@ -617,7 +639,21 @@ def accepted(change, plan):
 
 accepted(subscribed("Paid", 5), "paid")
 accepted(subscribed("Expired", 5), "free")
-assert module["PAID_RATE_PLAN_IDS"] == ()
+assert module["PAID_RATE_PLAN_IDS"] == ("workers_paid",)
+
+
+def recorded(rate_plan_id, state_name="Paid"):
+    world = copy.deepcopy(free)
+    world["subscriptions"].append({"rate_plan": {"id": rate_plan_id, "public_name": "Workers Paid"}, "state": state_name, "price": 5})
+    return world
+
+
+real = module["PAID_RATE_PLAN_IDS"]
+assert run(recorded("workers_paid"), plan="paid", known=real) == "free"
+for unknown in ("workers_paid_v2", "WORKERS_PAID", "workers", "r2_paid", None):
+    refused(keep, base=recorded(unknown), plan="paid", known=real)
+refused(keep, base=recorded("workers_paid", "Cancelled"), plan="paid", known=real)
+refused(keep, base=recorded("workers_paid"), known=real)
 paid_world = copy.deepcopy(free)
 subscribed("Paid", 5)(paid_world)
 refused(keep, base=paid_world, plan="paid", known=())
