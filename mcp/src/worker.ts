@@ -6,6 +6,7 @@ export interface Env {
   ALLOWED_ORIGINS?: string;
   SOURCE_COMMIT?: string;
   EXPIRES_AT?: string;
+  REQUIRE_SOURCE_COMMIT?: string;
   BURST_LIMIT?: string;
   OPENAI_CHALLENGE_TOKEN?: string;
   LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
@@ -32,6 +33,8 @@ function bursting(key: string, configured: string | undefined) {
 const CORS_HEADERS = "content-type, accept, mcp-protocol-version, mcp-method, mcp-name";
 
 const quiet = () => {};
+
+const COMMIT_SHA = /^[0-9a-f]{40}$/;
 
 const UTC_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 
@@ -104,6 +107,7 @@ export default {
     const origin = request.headers.get("origin");
     if (origin !== null && !(env.ALLOWED_ORIGINS ?? "").split(",").filter(Boolean).includes(origin)) return plain(403, "origin not allowed");
     if (!env.LIMITER) return plain(503, "rate limiter is not configured");
+    if (env.REQUIRE_SOURCE_COMMIT && !COMMIT_SHA.test(env.SOURCE_COMMIT ?? "")) return plain(503, "source commit is not set");
     const cors: Record<string, string> = origin === null ? {} : { "access-control-allow-origin": origin, vary: "origin" };
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "POST", "access-control-allow-headers": CORS_HEADERS } });

@@ -16,6 +16,10 @@ describe("worker guards", () => {
   it("answers 503 without a rate limiter", async () => {
     expect((await send({})).status).toBe(503);
   });
+  it("answers 503 when a source commit is required and missing or short", async () => {
+    for (const SOURCE_COMMIT of [undefined, "", "abc1234"]) expect((await send({ ...counting().env, REQUIRE_SOURCE_COMMIT: "1", SOURCE_COMMIT })).status).toBe(503);
+    expect((await send({ ...counting().env, REQUIRE_SOURCE_COMMIT: "1", SOURCE_COMMIT: "a".repeat(40) })).status).not.toBe(503);
+  });
   it("counts one /64 as one client and keeps IPv4 whole", async () => {
     const { keys, env } = counting();
     for (const address of ["2001:db8:1:2::1", "2001:0db8:0001:0002:ffff:ffff:ffff:ffff", "2001:db8:1:3::1", "203.0.113.7"]) await send(env, address);

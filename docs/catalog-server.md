@@ -32,7 +32,8 @@ never replaced by a recommendation.
 Streamable HTTP on `POST /mcp`, built with the official TypeScript SDK. It serves the 2026-07-28 revision and
 the older `initialize` handshake, without sessions. A request body is limited to 16 KiB, a batch of messages is
 refused and no subscription stream is opened, so one request is one call. Without the rate limit binding the
-Worker answers 503, and the unnamed environment has another Worker name. A request with an
+Worker answers 503, as it does on `/mcp` in production without a full source commit. The unnamed environment has
+another Worker name. A request with an
 `Origin` header that is not listed gets 403. Outside `/mcp` there is only the OpenAI domain challenge path,
 which answers 404 until a token is configured.
 
@@ -53,21 +54,23 @@ Stop the rollout and decide again if any of these happens during the first produ
 | Signal | Stop when |
 |---|---|
 | CPU exceeded, error 1102 | any |
+| Invocation that failed | any |
 | CPU time P99 | above 10 ms |
 | Daily requests of the account | above 50,000, half of the free plan |
 | Daily request limit, error 1027 | any |
 | 429 seen by users of an AI service | any confirmed report |
 
 The pilot saw no 1102 in 563 requests, a P99 of 8.7 ms and a P999 of 25.5 ms, many of those requests being cheap
-refusals. That does not show behaviour under load. The free plan limit of 100,000 requests a day is shared by the
+refusals. A later reading of the same Worker, 938 requests in one day, showed a P99 of 14.6 ms, above the threshold. Neither
+reading shows behaviour under load. The free plan limit of 100,000 requests a day is shared by the
 whole account. A zone rate limiting rule on the free plan counts by path and address for 10 seconds and cannot
 match a hostname, so a rule for `/mcp` would also affect any other service on that path in the zone; none is
-proposed. The paid plan, from 5 US dollars a month, is the way out if a CPU or request limit is reached.
+proposed. Moving to a paid plan is not part of this rollout.
 
 ## What is recorded
 
 The server code writes no request log, keeps no database, sets no cookie and calls no other service. Workers
-observability is turned off in both Wrangler files. Cloudflare, which hosts any deployment, still processes network
+observability is turned off in every Wrangler file. Cloudflare, which hosts any deployment, still processes network
 metadata such as the client address, keeps its own security and aggregate usage records under its own terms,
 the rate limit counts requests by address for one minute, and each isolate counts requests by address in 10 second windows. The address can stay in that memory until other
 addresses push it out or the isolate ends, at most 1,000 addresses. This is not a promise of no logs.
@@ -98,18 +101,18 @@ The last command serves `http://127.0.0.1:8787/mcp`. No Cloudflare account or lo
 |---|---|---|
 | local, `env.debug` | `dump-this-mcp-local` | none |
 | temporary debug, `wrangler.debug.jsonc` | `dump-this-mcp-debug` | `dump-this-mcp-debug.gripp.link` |
-| production | `dump-this-mcp` | `dump-this-mcp.gripp.link` |
+| production, `wrangler.production.jsonc` | `dump-this-mcp` | `dump-this-mcp.gripp.link` |
 
-The production hostname does not exist. No environment in `mcp/wrangler.jsonc` has a route and both have
-`workers_dev` off, so an accidental deploy from that file has no public address. The catalog is bundled in the
+The production address has not been deployed. `mcp/wrangler.jsonc` has no route and `workers_dev` off, so an
+accidental deploy from that file has no public address. The catalog is bundled in the
 Worker: a deploy replaces it atomically and a rollback is a redeploy. The Workers free plan allows 100,000
 requests a day and 10 ms of CPU per request; the paid plan starts at 5 US dollars a month. The only CPU figures from
 Cloudflare are those of the debug pilot, above.
 
 ## Temporary debug address
 
-`mcp/wrangler.debug.jsonc` is the only file with a public route: the custom domain
-`dump-this-mcp-debug.gripp.link`, for testing with ChatGPT and Codex. Merging and CI deploy nothing. A deploy
+`mcp/wrangler.debug.jsonc` routes the custom domain `dump-this-mcp-debug.gripp.link`, for testing with ChatGPT
+and Codex. Merging and CI deploy nothing. A deploy
 is a manual step after approval, from a clean checkout of a commit that is on `main`. This prints what would be
 deployed, without logging in:
 
@@ -166,3 +169,113 @@ pnpm exec wrangler delete --config wrangler.debug.jsonc
 Then confirm in the Cloudflare dashboard that the Worker, its custom domain and the DNS record for that exact
 name are gone, and delete the certificate for the name under SSL/TLS, Edge Certificates, which is not removed
 automatically. `wrangler rollback` only works from the second deploy on.
+
+## Production address
+
+`mcp/wrangler.production.jsonc` prepares the Worker `dump-this-mcp` on the custom domain
+`dump-this-mcp.gripp.link`. **It has not been deployed**, and merging or CI deploys nothing. It has no expiry,
+no listed origin (a request with an `Origin` header gets 403), a limit of 600 requests a minute per address and the
+burst guard above. It has to stay public without authentication, so Access, WAF or bot rules must not cover it.
+
+**Deploy.** Manual, after approval, from a clean checkout of a commit on `main` whose CI passed. The dry run needs
+no login and no network:
+
+```bash
+bash scripts/deploy-mcp-production.sh --dry-run
+```
+
+```bash
+CONFIRM_PRODUCTION_DEPLOY=dump-this-mcp.gripp.link bash scripts/deploy-mcp-production.sh
+```
+
+The script refuses CI, a changed tree, a commit that is not on `origin/main` and a run without a terminal: without
+one, Wrangler replaces an existing domain or DNS record without asking. It also turns off Wrangler's CI detection
+and clears `CLOUDFLARE_ENV`, which would otherwise answer prompts alone or upload another Worker name to this
+address.
+
+Right before Wrangler it runs `scripts/mcp-production-preflight.py`, which only reads and needs
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, the same ones Wrangler uses. It goes on only if the Worker,
+the custom domain and the DNS record are all unused, or all already bound to each other. A mixed state, a route
+covering the name, another account, a list it cannot read in full or an API error stop the deploy. It cannot close
+the gap between its reading and the upload. The script also drops every other `CLOUDFLARE_*`, `WRANGLER_*`
+and `CF_*` variable and refuses a `.env` file in `mcp/`, so Wrangler cannot be pointed elsewhere.
+
+Wrangler uploads the Worker before it attaches the domain. If the second step fails on a first deploy, or you answer
+`n`, a Worker without a domain stays and the next run is refused: check it in the dashboard, delete it and start
+again. **If Wrangler asks to replace anything, type `n`: its default is yes, so Enter replaces.** A commit behind
+`origin/main` needs `--rollback`. A deploy of the file without the script serves 503 on `/mcp`; that guard only
+checks that a commit was given, not where the code came from. No other file declares the name `dump-this-mcp`,
+but a `--name` flag on any Wrangler command would override the file, so do not use it.
+
+**Check**, from a checkout of the deployed commit. The last option sends 115 requests, 20 at a time, and blocks your
+address for a while:
+
+```bash
+python3 -I scripts/mcp-verify.py https://dump-this-mcp.gripp.link/mcp --commit "$(git rev-parse HEAD)" --burst
+```
+
+It checks the root, the four tools, an unlisted `Origin`, the listed items, every item of the snapshot with its
+SHA-256, the deployed commit, three refused calls, the search for `announce` and the burst guard.
+
+**First 24 hours.** Only the maintainer's tests are meant to use the address: it is not announced, listed or
+packaged yet. That is not a technical restriction, and the name appears in public certificate transparency logs.
+Right after the check with `--burst`, read the Cloudflare aggregates once from the deploy time:
+
+```bash
+python3 -I scripts/mcp-production-watch.py --since 2030-01-01T00:00:00Z
+```
+
+Exit 4 is expected on this first reading if the 429 answers are about as many as the check printed, and exit 3 is
+possible, above all when the rows are sampled. Exit 3 is never a pass: read once more if the data is late, and if it
+is still 3, do not move to the next gate and take it to the maintainer. A stop still counts. For the readings after 1, 6 and 24 hours, run the check again without `--burst` before each one, so the window has
+real calls, and set `--since` to just after the burst. If the aggregates have not arrived yet, read again a few
+minutes later. Read the aggregates on any report too.
+
+The watch needs `CLOUDFLARE_API_TOKEN` (read access to analytics is enough),
+`CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_ZONE_ID`, and only reads. Exit 0 is within the thresholds; 2 means stop,
+including any invocation that failed; 3 means it could not tell; 4 means there are 429 or 5xx answers to look at.
+Only 0 is a pass. It cannot know whether a 429 hit a legitimate client or which answer was error 1027.
+
+It says it could not tell when an answer reaches the row limit, when the answers at the edge and the invocations
+differ by more than 20% and 5, when the daily total is sampled and above 80% of the threshold, or when data is
+missing. It also says so when the Worker's own rows are sampled, because no failure seen then proves nothing. A
+threshold already crossed still means stop. The daily total adds Workers and Pages Functions, which
+share the quota. Cloudflare's analytics are sampled and arrive late, so they are estimates. Neither this script,
+the rate limit binding nor the burst guard is a hard cap.
+
+The CPU rule is strict on little traffic: with fewer than 100 requests the P99 is close to the maximum. The debug
+Worker showed a P99 of 14.6 ms over 938 requests in one day, above the 10 ms limit. The limit stands: **the production
+deploy is blocked until a gated pilot meets it.** Because sampled rows give exit 3 unless there is a stop, a healthy window may never
+return 0.
+
+**Stop and roll back.** From `mcp/`. After the first deploy there is no earlier version, so stopping means removing
+the Worker:
+
+```bash
+pnpm exec wrangler delete --config wrangler.production.jsonc --env ""
+```
+
+Then confirm that the Worker, the custom domain and the DNS record of that exact name are gone, and delete its
+certificate. From the second deploy on, go back without removing anything. List the deployments, pick the id of the
+version to return to and name it:
+
+```bash
+pnpm exec wrangler deployments list --config wrangler.production.jsonc --env ""
+```
+
+```bash
+pnpm exec wrangler rollback VERSION_ID --config wrangler.production.jsonc --env ""
+```
+
+Without an id, `rollback` takes the previous deployment, which can be the same code without a secret. Run the check
+again from the commit of that version.
+
+Once a published plugin points here, removing the address breaks it.
+
+**Domain challenge.** Set the portal token as a secret, at its own approval, so that later deploys keep it. Do it
+only while the Worker is deployed: without it, Wrangler offers to create an empty Worker with this name, and the
+answer is `n`.
+
+```bash
+pnpm exec wrangler secret put OPENAI_CHALLENGE_TOKEN --config wrangler.production.jsonc --env ""
+```

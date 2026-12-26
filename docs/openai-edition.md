@@ -96,16 +96,20 @@ the production server and a demo recording.
 
 ## Gates, in order
 
-Each needs an explicit approval. Gates 1 and 2 are done; gate 3 is partly done and the demo is not recorded.
+Each needs an explicit approval. Gates 1 and 2 are done; gate 3 is partly done. The demo is recorded at gate 4.
 
 1. Review and merge the catalog, then the server, then this edition.
 2. Deploy the [temporary debug address](catalog-server.md#temporary-debug-address); the custom domain creates its DNS record and certificate.
-3. Test from ChatGPT and Codex against the debug server and record the demo.
-4. Add the production route, deploy `dump-this-mcp.gripp.link` with `SOURCE_COMMIT` set to the deployed commit
-   and merge the update of the privacy, security and server pages, which today say there is no production deployment.
-5. Verify the publisher and the domain in the portal. The domain token goes in the `OPENAI_CHALLENGE_TOKEN` variable.
+3. Test from ChatGPT and Codex against the debug server.
+4. Deploy the [production address](catalog-server.md#production-address), run `scripts/mcp-verify.py`, hold the
+   first 24 hours under the stop thresholds and then merge the update of the privacy, security and server pages,
+   which today say there is no production deployment. Then build with
+   `--mcp-url https://dump-this-mcp.gripp.link/mcp --codex-layout`, install it in an empty Codex home, run the five
+   positive and three negative cases with a real model, and record and host the demo.
+5. Verify the publisher and the domain in the portal. The domain token is the `OPENAI_CHALLENGE_TOKEN` secret.
 6. Bump the version, release and build with `--submission`, which needs the production address and the demo link.
-7. Install that exact package and confirm the four tools are listed. If they are not, stop and do not submit.
+7. Install that exact package in an empty Codex home and confirm the four tools are listed. If they are not, stop
+   and do not submit.
 8. Submit.
 
 ## Open risk in the portal
@@ -186,7 +190,7 @@ The Codex track passes when the eight cases behave as written and the fallback n
 3. Run the recommendation case and read the reasons.
 4. Run the page case and show the colophon with ids, versions and license.
 5. Run the second negative case and show that the remote address is not followed.
-6. Turn the server off, ask for a page again and show the fallback notice.
+6. Disable the server connection in the client, not the server, ask for a page again and show the fallback notice.
 
 ## Review checklist
 

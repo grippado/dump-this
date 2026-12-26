@@ -32,7 +32,8 @@ arquivo. Um estilo explícito nunca é trocado por uma recomendação.
 Streamable HTTP em `POST /mcp`, com o SDK oficial em TypeScript. Atende a revisão 2026-07-28 e o handshake
 antigo `initialize`, sem sessões. O corpo de um pedido é limitado a 16 KiB, um lote de mensagens é recusado e nenhum
 stream de assinatura é aberto, então um pedido é uma chamada. Sem o binding de limite de taxa o Worker responde
-503, e o ambiente sem nome tem outro nome de Worker. Um pedido com cabeçalho `Origin`
+503, assim como em `/mcp` na produção sem um commit de origem completo. O ambiente sem nome tem outro nome de
+Worker. Um pedido com cabeçalho `Origin`
 fora da lista recebe 403. Fora de `/mcp` existe só o caminho do desafio de domínio da OpenAI, que responde 404
 enquanto não houver token configurado.
 
@@ -53,22 +54,23 @@ Pare a publicação e decida de novo se algum destes aparecer na primeira janela
 | Sinal | Parar quando |
 |---|---|
 | CPU excedida, erro 1102 | qualquer ocorrência |
+| Invocação que falhou | qualquer ocorrência |
 | Tempo de CPU P99 | acima de 10 ms |
 | Pedidos diários da conta | acima de 50.000, metade do plano gratuito |
 | Limite diário de pedidos, erro 1027 | qualquer ocorrência |
 | 429 visto por usuários de um serviço de IA | qualquer relato confirmado |
 
-O piloto não viu 1102 em 563 pedidos, com P99 de 8,7 ms e P999 de 25,5 ms, muitos deles recusas baratas. Isso não
-mostra o comportamento sob carga. O limite de 100.000 pedidos por dia do plano gratuito é dividido pela conta
+O piloto não viu 1102 em 563 pedidos, com P99 de 8,7 ms e P999 de 25,5 ms, muitos deles recusas baratas. Uma leitura posterior do
+mesmo Worker, com 938 pedidos num dia, mostrou P99 de 14,6 ms, acima do limite. Nenhuma das duas
+leituras mostra o comportamento sob carga. O limite de 100.000 pedidos por dia do plano gratuito é dividido pela conta
 inteira. Uma regra de limite de taxa da zona no plano gratuito conta por caminho e endereço durante 10 segundos e
 não filtra por hostname, então uma regra para `/mcp` atingiria também outros serviços da zona com esse caminho;
-nenhuma é proposta. O plano pago, a partir de 5 dólares por mês, é a saída se um limite de CPU ou de pedidos for
-atingido.
+nenhuma é proposta. Passar para um plano pago não faz parte deste rollout.
 
 ## O que fica registrado
 
 O código do servidor não grava log de pedidos, não tem banco, não usa cookie e não chama outro serviço. A
-observabilidade do Workers está desligada nos dois arquivos do Wrangler. A Cloudflare, que hospeda qualquer publicação, continua
+observabilidade do Workers está desligada em todos os arquivos do Wrangler. A Cloudflare, que hospeda qualquer publicação, continua
 processando metadados de rede como o endereço do cliente, mantém registros próprios de segurança e uso
 agregado nos termos dela, o limite de taxa conta pedidos por endereço durante um minuto, e cada isolate conta pedidos por endereço em janelas de 10 segundos. O endereço pode ficar nessa memória até
 outros endereços o empurrarem para fora ou o isolate terminar, no máximo 1.000 endereços. Isto não é uma
@@ -100,10 +102,10 @@ O último comando atende em `http://127.0.0.1:8787/mcp`. Não precisa de conta n
 |---|---|---|
 | local, `env.debug` | `dump-this-mcp-local` | nenhum |
 | debug temporário, `wrangler.debug.jsonc` | `dump-this-mcp-debug` | `dump-this-mcp-debug.gripp.link` |
-| production | `dump-this-mcp` | `dump-this-mcp.gripp.link` |
+| produção, `wrangler.production.jsonc` | `dump-this-mcp` | `dump-this-mcp.gripp.link` |
 
-O hostname de produção não existe. Nenhum ambiente de `mcp/wrangler.jsonc` tem rota e os dois têm
-`workers_dev` desligado, então um deploy acidental a partir desse arquivo não ganha endereço público. O
+O endereço de produção não foi publicado. `mcp/wrangler.jsonc` não tem rota e tem `workers_dev` desligado,
+então um deploy acidental a partir desse arquivo não ganha endereço público. O
 catálogo vai dentro do Worker: um deploy troca tudo de uma vez e um rollback é um novo deploy. O plano
 gratuito do Workers permite 100.000 pedidos por dia e 10 ms de CPU por pedido; o pago começa em 5 dólares por
 mês. Os únicos números de CPU na
@@ -111,8 +113,8 @@ Cloudflare são os do piloto de debug, acima.
 
 ## Endereço temporário de debug
 
-`mcp/wrangler.debug.jsonc` é o único arquivo com rota pública: o custom domain
-`dump-this-mcp-debug.gripp.link`, para testar com ChatGPT e Codex. Merge e CI não publicam nada. O deploy é um
+`mcp/wrangler.debug.jsonc` roteia o custom domain `dump-this-mcp-debug.gripp.link`, para testar com ChatGPT e
+Codex. Merge e CI não publicam nada. O deploy é um
 passo manual depois de aprovação, a partir de um checkout limpo de um commit que está na `main`. Isto mostra o
 que seria publicado, sem login:
 
@@ -170,3 +172,114 @@ pnpm exec wrangler delete --config wrangler.debug.jsonc
 Depois confirme no painel da Cloudflare que o Worker, o custom domain e o registro DNS desse nome exato
 sumiram, e apague o certificado do nome em SSL/TLS, Edge Certificates, que não é removido sozinho.
 `wrangler rollback` só funciona a partir do segundo deploy.
+
+## Endereço de produção
+
+`mcp/wrangler.production.jsonc` prepara o Worker `dump-this-mcp` no custom domain `dump-this-mcp.gripp.link`.
+**Ele não foi publicado**, e merge ou CI não publicam nada. Não tem validade nem origem listada (um pedido com
+cabeçalho `Origin` recebe 403), tem limite de 600 pedidos por minuto por endereço e a proteção de rajada acima.
+Precisa continuar público e sem autenticação, então regras de Access, WAF ou bot não podem cobri-lo.
+
+**Deploy.** Manual, depois de aprovação, a partir de um checkout limpo de um commit da `main` com CI verde. A
+simulação não precisa de login nem de rede:
+
+```bash
+bash scripts/deploy-mcp-production.sh --dry-run
+```
+
+```bash
+CONFIRM_PRODUCTION_DEPLOY=dump-this-mcp.gripp.link bash scripts/deploy-mcp-production.sh
+```
+
+O script recusa CI, árvore alterada, commit que não está em `origin/main` e execução sem terminal: sem terminal, o
+Wrangler substitui um domínio ou registro DNS existente sem perguntar. Ele também desliga a detecção de CI do
+Wrangler e limpa `CLOUDFLARE_ENV`, que fariam as perguntas se responderem sozinhas ou subiriam outro nome de Worker
+neste endereço.
+
+Logo antes do Wrangler ele roda `scripts/mcp-production-preflight.py`, que só lê e precisa de
+`CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`, os mesmos que o Wrangler usa. Só segue se o Worker, o custom
+domain e o registro DNS estiverem todos sem uso, ou todos já ligados entre si. Estado misto, rota que cubra o nome,
+outra conta, lista que não dá para ler inteira ou erro da API param o deploy. Ele não fecha a janela entre a leitura
+e o envio. O script também descarta as outras variáveis `CLOUDFLARE_*`, `WRANGLER_*` e `CF_*` e recusa um
+arquivo `.env` em `mcp/`, para o Wrangler não ser desviado.
+
+O Wrangler envia o Worker antes de ligar o domínio. Se a segunda etapa falhar num primeiro deploy, ou você responder
+`n`, sobra um Worker sem domínio e a próxima execução é recusada: confira no painel, apague e comece de novo. **Se o Wrangler pedir para substituir qualquer coisa, digite `n`: o padrão é sim, então Enter
+substitui.** Um commit atrás de `origin/main` exige `--rollback`. Um deploy do arquivo sem o script responde 503 em
+`/mcp`; essa proteção só confere que um commit foi informado, não de onde o código veio. Nenhum outro arquivo declara
+o nome `dump-this-mcp`, mas a opção `--name` em qualquer comando do Wrangler passa por cima do arquivo, então não a
+use.
+
+**Conferir**, de um checkout do commit publicado. A última opção manda 115 pedidos, 20 por vez, e bloqueia o seu
+endereço por um tempo:
+
+```bash
+python3 -I scripts/mcp-verify.py https://dump-this-mcp.gripp.link/mcp --commit "$(git rev-parse HEAD)" --burst
+```
+
+Ele confere a raiz, as quatro ferramentas, um `Origin` não listado, os itens listados, cada item do snapshot com o
+SHA-256, o commit publicado, três chamadas recusadas, a busca por `announce` e a proteção de rajada.
+
+**Primeiras 24 horas.** Só os testes do mantenedor devem usar o endereço: ele ainda não é divulgado, listado nem
+empacotado. Isso não é uma restrição técnica, e o nome aparece nos logs públicos de transparência de certificados.
+Logo depois da conferência com `--burst`, leia os agregados da Cloudflare uma vez desde a hora do deploy:
+
+```bash
+python3 -I scripts/mcp-production-watch.py --since 2030-01-01T00:00:00Z
+```
+
+Saída 4 é esperada nesta primeira leitura se as respostas 429 forem mais ou menos tantas quantas a conferência
+mostrou, e a saída 3 é possível, sobretudo com linhas amostradas. Saída 3 nunca é aprovação: leia mais uma vez se o
+dado estiver atrasado e, se continuar 3, não avance de gate e leve ao mantenedor. Uma parada continua valendo. Para as leituras de 1, 6 e 24 horas, rode antes de cada uma a conferência de
+novo sem `--burst`, para a janela ter chamadas reais, e ponha em `--since` o instante logo depois da rajada. Se os
+agregados ainda não chegaram, leia de novo alguns minutos depois. Leia os agregados também a
+cada relato.
+
+O monitor precisa de `CLOUDFLARE_API_TOKEN` (basta leitura de analytics),
+`CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_ZONE_ID`, e só lê. Saída 0 é dentro dos limites; 2 é parar, inclusive com
+qualquer invocação que falhou; 3 é não deu para saber; 4 é que há respostas 429 ou 5xx para olhar. Só 0 é aprovação.
+Ele não tem como saber se um 429 atingiu um cliente legítimo nem qual resposta foi o erro 1027.
+
+Ele diz que não deu para saber quando uma resposta chega ao limite de linhas, quando as respostas na borda e as
+invocações diferem em mais de 20% e de 5, quando o total diário é amostrado e passa de 80% do limite, ou quando
+falta dado. Diz o mesmo quando as linhas do próprio Worker são amostradas, porque não ver falha deixa de provar
+algo. Um limite já ultrapassado continua sendo parada. O total diário soma Workers e Pages Functions, que
+dividem a cota. Os analytics da Cloudflare são amostrados e chegam com atraso, então são estimativas. Nem este
+script, nem o binding de limite de taxa, nem a proteção de rajada é um teto rígido.
+
+A regra de CPU é dura com pouco tráfego: com menos de 100 pedidos o P99 fica perto do máximo. O Worker de debug
+mostrou P99 de 14,6 ms em 938 pedidos num dia, acima do limite de 10 ms. O limite continua valendo: **o deploy de produção
+fica bloqueado até um piloto com gate cumpri-lo.** Como linhas amostradas dão saída 3, a menos que haja uma parada, uma janela saudável pode
+nunca retornar 0.
+
+**Parar e voltar.** Na pasta `mcp/`. Depois do primeiro deploy não há versão anterior, então parar significa
+remover o Worker:
+
+```bash
+pnpm exec wrangler delete --config wrangler.production.jsonc --env ""
+```
+
+Depois confirme que o Worker, o custom domain e o registro DNS desse nome exato sumiram, e apague o certificado.
+A partir do segundo deploy dá para voltar sem remover nada. Liste as publicações, escolha o id da versão para a qual
+voltar e informe-o:
+
+```bash
+pnpm exec wrangler deployments list --config wrangler.production.jsonc --env ""
+```
+
+```bash
+pnpm exec wrangler rollback VERSION_ID --config wrangler.production.jsonc --env ""
+```
+
+Sem id, o `rollback` pega a publicação anterior, que pode ser o mesmo código sem um secret. Rode a conferência de
+novo a partir do commit daquela versão.
+
+Depois que um plugin publicado apontar para cá, remover o endereço o quebra.
+
+**Desafio de domínio.** Defina o token do portal como secret, com aprovação própria, para que os deploys
+seguintes o mantenham. Faça isso só com o Worker publicado: sem ele, o Wrangler oferece criar um Worker vazio com
+este nome, e a resposta é `n`.
+
+```bash
+pnpm exec wrangler secret put OPENAI_CHALLENGE_TOKEN --config wrangler.production.jsonc --env ""
+```
