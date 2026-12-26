@@ -182,7 +182,7 @@ automatically. `wrangler rollback` only works from the second deploy on.
 
 `mcp/wrangler.production.jsonc` prepares the Worker `dump-this-mcp` on the custom domain
 `dump-this-mcp.gripp.link`. It was deployed on 2026-12-26 with the Paid file of the section below. Merging or CI deploys nothing.
-**On this account the commands of this section take `--plan paid`**, both for the deploy script and for the watch. It has no expiry,
+**On this account the commands of this section take `--plan paid`**, both for the deploy script and for the watch. The address has no expiry,
 no listed origin (a request with an `Origin` header gets 403), a limit of 600 requests a minute per address and the
 burst guard above. It has to stay public without authentication, so Access, WAF or bot rules must not cover it.
 
@@ -355,8 +355,8 @@ Cancelling also applies to the whole account and takes effect at the
 [end of the billing period](https://developers.cloudflare.com/billing/manage/cancel-subscription/), without a refund
 of the unused time. What happens then to a Worker that declares `cpu_ms` was not tested.
 
-**First day, 2026-12-26, commit `a57d699`.** `scripts/mcp-verify.py` passed: four tools, the 17 items equal to the
-checkout with their SHA-256, and the refused calls. Its burst check failed, since none of the 115 requests got a 429, and
+**First day, 2026-12-26, commit `a57d699`.** Every `scripts/mcp-verify.py` check passed except the burst one: four tools, the 17 items equal to the
+checkout with their SHA-256, and the refused calls passed, and none of the 115 burst requests got a 429, and
 a later burst of 700 requests in about 50 seconds got 700 answers 200. No failure showed in the sampled readings taken.
 CPU P99, sampled, was 25.7 ms in the first reading and 15.3 ms one hour later. The watch gave **`UNKNOWN`** both times,
 so this is not a pass and P99 is unproven. The 6 and 24 hour readings had not happened when this was written.

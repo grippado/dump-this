@@ -185,7 +185,7 @@ sumiram, e apague o certificado do nome em SSL/TLS, Edge Certificates, que não 
 
 `mcp/wrangler.production.jsonc` prepara o Worker `dump-this-mcp` no custom domain `dump-this-mcp.gripp.link`.
 Ele foi publicado em 2026-12-26 com o arquivo Paid da seção abaixo. Merge ou CI não publicam nada.
-**Nesta conta os comandos desta seção levam `--plan paid`**, tanto no script de deploy quanto no monitor. Não tem validade nem origem listada (um pedido com
+**Nesta conta os comandos desta seção levam `--plan paid`**, tanto no script de deploy quanto no monitor. O endereço não tem validade nem origem listada (um pedido com
 cabeçalho `Origin` recebe 403), tem limite de 600 pedidos por minuto por endereço e a proteção de rajada acima.
 Precisa continuar público e sem autenticação, então regras de Access, WAF ou bot não podem cobri-lo.
 
@@ -359,9 +359,8 @@ também vale para a conta inteira e passa a valer no
 [fim do período de cobrança](https://developers.cloudflare.com/billing/manage/cancel-subscription/), sem devolver o
 tempo não usado. Não foi testado o que acontece então com um Worker que declara `cpu_ms`.
 
-**Primeiro dia, 2026-12-26, commit `a57d699`.** O `scripts/mcp-verify.py` passou: quatro ferramentas, os 17 itens iguais
-ao checkout com o SHA-256 e as chamadas recusadas. A checagem de rajada dele falhou, pois nenhum dos 115 pedidos recebeu
-429, e uma rajada posterior de 700 pedidos em cerca de 50 segundos recebeu 700 respostas 200. Nenhuma falha apareceu nas leituras amostradas. O CPU P99, amostrado, foi de 25,7 ms na primeira leitura e 15,3 ms uma hora depois. O monitor deu
+**Primeiro dia, 2026-12-26, commit `a57d699`.** Todas as checagens do `scripts/mcp-verify.py` passaram, menos a de rajada: quatro ferramentas, os 17 itens iguais
+ao checkout com o SHA-256 e as chamadas recusadas passaram, e nenhum dos 115 pedidos da rajada recebeu 429, e uma rajada posterior de 700 pedidos em cerca de 50 segundos recebeu 700 respostas 200. Nenhuma falha apareceu nas leituras amostradas. O CPU P99, amostrado, foi de 25,7 ms na primeira leitura e 15,3 ms uma hora depois. O monitor deu
 **`UNKNOWN`** nas duas, então isso não é aprovação e o P99 não está provado. As leituras de 6 e 24 horas não tinham
 acontecido quando este texto foi escrito.
 

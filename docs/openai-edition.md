@@ -114,7 +114,7 @@ Each needs an explicit approval. Gates 1 and 2 are done; gates 3 and 4 are partl
 3. Test from ChatGPT and Codex against the debug server.
 4. Deploy the [production address](catalog-server.md#production-address), run `scripts/mcp-verify.py`, hold the
    first 24 hours under the stop thresholds and then merge the update of the privacy, terms, support, security and
-   server pages. The maintainer decides if the watch still cannot tell. Then build with
+   server pages. If the watch still cannot tell, the maintainer decides. Then build with
    `--mcp-url https://dump-this-mcp.gripp.link/mcp --codex-layout`, install it in an empty Codex home, run the five
    positive and three negative cases with a real model, and record and host the demo.
 5. Verify the publisher and the domain in the portal. The domain token is the `OPENAI_CHALLENGE_TOKEN` secret.
