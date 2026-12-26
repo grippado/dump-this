@@ -93,16 +93,28 @@ visíveis para o modelo. Um modelo roteirizado prova pacote, servidor e resultad
 Não conferido: os oito casos no ChatGPT com a skill, um modelo real com o plugin instalado, o portal da OpenAI,
 o servidor de produção e a gravação da demo.
 
+## Conferido no endereço de produção
+
+Em 2026-12-26, snapshot `1df7265e0f82`, commit publicado `a57d699`.
+
+| Onde | O que rodou | Resultado |
+|---|---|---|
+| `scripts/mcp-verify.py` | quatro ferramentas, 17 itens com o SHA-256, três chamadas recusadas | passou; a checagem de rajada não recebeu 429 |
+| Codex CLI 0.180.0, layout Codex gerado de `a57d699`, instalado, home vazio, sem login, modelo roteirizado | listagem pelo app server e depois uma chamada bem-sucedida a cada ferramenta | quatro ferramentas listadas e respondendo com esse snapshot e commit |
+
+Um modelo roteirizado prova pacote, servidor e resultado, não a escolha da ferramenta. Ainda não conferido: os oito casos
+com um modelo real e o plugin instalado, o ChatGPT contra a produção, o portal da OpenAI e a gravação da demo.
+
 ## Gates, em ordem
 
-Cada um exige aprovação explícita. Os gates 1 e 2 estão feitos; o 3 está feito em parte. A demo é gravada no gate 4.
+Cada um exige aprovação explícita. Os gates 1 e 2 estão feitos; o 3 e o 4 estão feitos em parte. A demo é gravada no gate 4.
 
 1. Revisar e mergear o catálogo, depois o servidor, depois esta edição.
 2. Publicar o [endereço temporário de debug](catalog-server.md#endereço-temporário-de-debug); o custom domain cria o registro DNS e o certificado.
 3. Testar no ChatGPT e no Codex contra o servidor de debug.
 4. Publicar o [endereço de produção](catalog-server.md#endereço-de-produção), rodar `scripts/mcp-verify.py`,
-   passar as primeiras 24 horas dentro dos limites de parada e então mergear a atualização das páginas de
-   privacidade, segurança e servidor, que hoje dizem que não existe publicação de produção. Depois gerar com
+   passar as primeiras 24 horas dentro dos limites de parada e mergear a atualização das páginas de
+   privacidade, termos, suporte, segurança e servidor. Depois gerar com
    `--mcp-url https://dump-this-mcp.gripp.link/mcp --codex-layout`, instalar num Codex vazio, rodar os cinco casos
    positivos e os três negativos com um modelo real, e gravar e hospedar a demo.
 5. Verificar o publicador e o domínio no portal. O token do domínio é o secret `OPENAI_CHALLENGE_TOKEN`.
@@ -121,27 +133,27 @@ rascunho só com skills com este nome. Se tiver, a versão com MCP pode precisar
 O pacote gerado com `--submission` usa o layout Codex. Que o portal o aceita com os dados de revisão está na
 documentação, mas não foi tentado aqui; o gate 7 confirma o pacote instalado antes do gate 8.
 
-## Testar no endereço de debug
+## Testar no endereço de produção
 
 Duas trilhas separadas. Registre em cada caso: a ferramenta escolhida, os argumentos, o resultado, `snapshotId`,
 `deployment.commit` e que nenhum argumento leva texto da conversa. Os casos estão em `openai/review.json`.
 
 **ChatGPT, só o servidor.** Em `https://chatgpt.com/plugins`, escolha o botão de mais, **Add custom MCP
-server**, informe `https://dump-this-mcp-debug.gripp.link/mcp` sem autenticação, aceite o aviso de risco e crie
+server**, informe `https://dump-this-mcp.gripp.link/mcp` sem autenticação, aceite o aviso de risco e crie
 como plugin. Confirme quatro ferramentas. Isto testa o servidor sem a skill: rode os casos positivos 1 a 4 e os
 três negativos. O positivo 5 precisa da skill. O comportamento esperado naquele arquivo supõe a skill, então aqui
 o teste é só a escolha da ferramenta: a certa nos casos 1 a 4 e nenhuma chamada nos negativos. Servidores próprios dependem da política da conta e do workspace.
 
-**Codex, edição instalada.** Gere contra o servidor de debug, sem `--local` nem `--submission`:
+**Codex, edição instalada.** Gere contra a produção, sem `--local` nem `--submission`:
 
 ```bash
-python3 -I scripts/build-openai-edition.py --mcp-url https://dump-this-mcp-debug.gripp.link/mcp --codex-layout
+python3 -I scripts/build-openai-edition.py --mcp-url https://dump-this-mcp.gripp.link/mcp --codex-layout
 ```
 
 Descompacte o resultado em `plugins/dump-this/` de uma pasta vazia e acrescente ali `.agents/plugins/marketplace.json`:
 
 ```json
-{"name": "local-debug", "plugins": [{"name": "dump-this", "source": {"source": "local", "path": "./plugins/dump-this"},
+{"name": "local-test", "plugins": [{"name": "dump-this", "source": {"source": "local", "path": "./plugins/dump-this"},
   "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}, "category": "Productivity"}]}
 ```
 
@@ -161,22 +173,28 @@ codex plugin marketplace add "$PWD"
 ```
 
 ```bash
-codex plugin add dump-this@local-debug
+codex plugin add dump-this@local-test
 ```
 
 ```bash
 codex mcp list
 ```
 
-Rode os cinco casos positivos e os três negativos, depois um pedido de página após a validade ou a remoção para
-ver o aviso de fallback. Desfaça com:
+Rode os cinco casos positivos e os três negativos. Para o fallback, não mexa no servidor: gere um segundo pacote que
+aponta para uma porta local fechada, instale em outro home vazio e peça uma página:
 
 ```bash
-codex plugin remove dump-this@local-debug
+python3 -I scripts/build-openai-edition.py --mcp-url http://127.0.0.1:1/mcp --local --codex-layout --out dist-openai/offline
+```
+
+Desfaça com:
+
+```bash
+codex plugin remove dump-this@local-test
 ```
 
 ```bash
-codex plugin marketplace remove local-debug
+codex plugin marketplace remove local-test
 ```
 
 A trilha do Codex passa quando os oito casos se comportam como escrito e o fallback não cita id de catálogo.
@@ -184,9 +202,9 @@ Depois rode `codex logout` e feche esse terminal.
 
 ## Roteiro da demo
 
-Rascunho, não gravado. Depende da rota de produção aprovada. Os prompts dos passos 1 a 8 são os de
+Rascunho, não gravado. Os prompts dos passos 1 a 8 são os de
 `openai/review.json`, digitados como estão. Antes do passo 1, mostrar o plugin instalado e a conexão listando quatro
-ferramentas. O passo 9 fica por último porque exige desligar a conexão no cliente, sem mexer no servidor.
+ferramentas. O passo 9 fica por último porque exige um cliente que não alcance o servidor, como o pacote offline acima; o servidor continua no ar.
 
 | Passo | Prompt | Ferramenta esperada | O que mostrar |
 | --- | --- | --- | --- |

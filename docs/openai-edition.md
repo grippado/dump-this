@@ -94,16 +94,28 @@ model. A scripted model proves package, server and result, not tool choice.
 Not checked: the eight cases in ChatGPT with the skill, a real model with the installed plugin, the OpenAI portal,
 the production server and a demo recording.
 
+## Checked against the production address
+
+On 2026-12-26, snapshot `1df7265e0f82`, deployed commit `a57d699`.
+
+| Where | What ran | Result |
+|---|---|---|
+| `scripts/mcp-verify.py` | four tools, 17 items with their SHA-256, three refused calls | passed; its burst check got no 429 |
+| Codex CLI 0.180.0, Codex layout built from `a57d699`, installed, empty home, no sign-in, scripted model | app server list, then one successful call to each tool | four tools listed and answered with that snapshot and commit |
+
+A scripted model proves package, server and result, not tool choice. Still not checked: the eight cases with a real
+model and the installed plugin, ChatGPT against production, the OpenAI portal and a demo recording.
+
 ## Gates, in order
 
-Each needs an explicit approval. Gates 1 and 2 are done; gate 3 is partly done. The demo is recorded at gate 4.
+Each needs an explicit approval. Gates 1 and 2 are done; gates 3 and 4 are partly done. The demo is recorded at gate 4.
 
 1. Review and merge the catalog, then the server, then this edition.
 2. Deploy the [temporary debug address](catalog-server.md#temporary-debug-address); the custom domain creates its DNS record and certificate.
 3. Test from ChatGPT and Codex against the debug server.
 4. Deploy the [production address](catalog-server.md#production-address), run `scripts/mcp-verify.py`, hold the
-   first 24 hours under the stop thresholds and then merge the update of the privacy, security and server pages,
-   which today say there is no production deployment. Then build with
+   first 24 hours under the stop thresholds and merge the update of the privacy, terms, support, security and
+   server pages. Then build with
    `--mcp-url https://dump-this-mcp.gripp.link/mcp --codex-layout`, install it in an empty Codex home, run the five
    positive and three negative cases with a real model, and record and host the demo.
 5. Verify the publisher and the domain in the portal. The domain token is the `OPENAI_CHALLENGE_TOKEN` secret.
@@ -122,27 +134,27 @@ skills-only draft with this name. If it does, the MCP version may need a new plu
 The package built with `--submission` uses the Codex layout. That the portal accepts it with the review data is
 documented but not tried here; gate 7 confirms the installed package before gate 8.
 
-## Test against the debug address
+## Test against the production address
 
 Two separate tracks. Record for each case: the tool chosen, its arguments, the result, `snapshotId`,
 `deployment.commit`, and that no argument carries conversation text. The cases are in `openai/review.json`.
 
 **ChatGPT, server only.** At `https://chatgpt.com/plugins`, choose the plus button, **Add custom MCP server**,
-enter `https://dump-this-mcp-debug.gripp.link/mcp` with no authentication, accept the risk warning and create it
+enter `https://dump-this-mcp.gripp.link/mcp` with no authentication, accept the risk warning and create it
 as a plugin. Confirm four tools. This tests the server without the skill: run positive cases 1 to 4 and the three
 negative cases. Positive case 5 needs the skill. The expected behaviour in that file assumes the skill, so here
 the test is only the tool choice: the right tool in cases 1 to 4 and no call in the negative ones. Custom servers depend on the account and workspace policy.
 
-**Codex, installed edition.** Build against the debug server, without `--local` or `--submission`:
+**Codex, installed edition.** Build against production, without `--local` or `--submission`:
 
 ```bash
-python3 -I scripts/build-openai-edition.py --mcp-url https://dump-this-mcp-debug.gripp.link/mcp --codex-layout
+python3 -I scripts/build-openai-edition.py --mcp-url https://dump-this-mcp.gripp.link/mcp --codex-layout
 ```
 
 Unzip the result into `plugins/dump-this/` of an empty folder and add `.agents/plugins/marketplace.json` there:
 
 ```json
-{"name": "local-debug", "plugins": [{"name": "dump-this", "source": {"source": "local", "path": "./plugins/dump-this"},
+{"name": "local-test", "plugins": [{"name": "dump-this", "source": {"source": "local", "path": "./plugins/dump-this"},
   "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}, "category": "Productivity"}]}
 ```
 
@@ -162,22 +174,28 @@ codex plugin marketplace add "$PWD"
 ```
 
 ```bash
-codex plugin add dump-this@local-debug
+codex plugin add dump-this@local-test
 ```
 
 ```bash
 codex mcp list
 ```
 
-Run the five positive and three negative cases, then one page request after expiry or removal to see the
-fallback notice. Undo with:
+Run the five positive and three negative cases. For the fallback, do not touch the server: build a second package that
+points to a closed local port, install it in another empty home and ask for a page:
 
 ```bash
-codex plugin remove dump-this@local-debug
+python3 -I scripts/build-openai-edition.py --mcp-url http://127.0.0.1:1/mcp --local --codex-layout --out dist-openai/offline
+```
+
+Undo with:
+
+```bash
+codex plugin remove dump-this@local-test
 ```
 
 ```bash
-codex plugin marketplace remove local-debug
+codex plugin marketplace remove local-test
 ```
 
 The Codex track passes when the eight cases behave as written and the fallback names no catalog id. Then run
@@ -185,9 +203,9 @@ The Codex track passes when the eight cases behave as written and the fallback n
 
 ## Demo script
 
-Draft, not recorded. It depends on the production route being approved. The prompts of steps 1 to 8 are those of
+Draft, not recorded. The prompts of steps 1 to 8 are those of
 `openai/review.json`, typed as they are. Before step 1, show the plugin installed and the connection listing four tools.
-Step 9 comes last because it needs the connection turned off in the client, not on the server.
+Step 9 comes last because it needs a client that cannot reach the server, such as the offline package above; the server stays on.
 
 | Step | Prompt | Expected tool | Show on screen |
 | --- | --- | --- | --- |

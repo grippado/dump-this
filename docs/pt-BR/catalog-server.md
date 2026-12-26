@@ -3,8 +3,8 @@
 [English](../catalog-server.md)
 
 Um servidor [MCP](https://modelcontextprotocol.io) somente leitura para o [catálogo](marketplace.md), em
-`mcp/`. É código-fonte com testes. Não existe publicação de produção. Um [endereço temporário de debug](#endereço-temporário-de-debug)
-pode responder durante janelas de teste.
+`mcp/`. É código-fonte com testes, publicado em [produção](#produção-no-workers-paid-publicado-em-2026-12-26) em 2026-12-26.
+Nenhuma release publicada do dump-this aponta para ele ainda.
 
 ## Ferramentas
 
@@ -44,12 +44,16 @@ serviço de IA podem compartilhar um endereço, então o valor de produção pre
 O binding deixa passar rajadas curtas: no piloto de debug, 160 pedidos em 3 segundos passaram todos. Por isso o
 Worker também recusa mais de 100 pedidos em 10 segundos do mesmo endereço, contados na memória de cada isolate, com
 429 e `retry-after: 10`. É melhor esforço, não um teto global, e um pedido recusado continua contando como pedido do
-Worker. Isso não rodou na Cloudflare. Um endereço compartilhado, como o de um serviço de IA, pode bater nele num pico curto
+Worker. Na Cloudflare, em 2026-12-26, nem uma rajada de 115 pedidos nem 700 pedidos em cerca de 50 segundos do mesmo
+endereço receberam 429, então **nenhum dos dois limites é um teto garantido** de custo ou de abuso. Para um limite global
+estrito a Cloudflare indica [Durable Objects](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/);
+é uma opção, não implementada. Um endereço compartilhado, como o de um serviço de IA, pode bater nele num pico curto
 mesmo longe do limite por minuto.
 
 ## Antes da produção
 
-Pare a publicação e decida de novo se algum destes aparecer na primeira janela de produção:
+Estes são os limiares do plano Free. A produção roda no Workers Paid, [abaixo](#produção-no-workers-paid-publicado-em-2026-12-26). No
+plano Free, pare a publicação e decida de novo se algum destes aparecer na primeira janela de produção:
 
 | Sinal | Parar quando |
 |---|---|
@@ -65,7 +69,7 @@ mesmo Worker, com 938 pedidos num dia, mostrou P99 de 14,6 ms, acima do limite. 
 leituras mostra o comportamento sob carga. O limite de 100.000 pedidos por dia do plano gratuito é dividido pela conta
 inteira. Uma regra de limite de taxa da zona no plano gratuito conta por caminho e endereço durante 10 segundos e
 não filtra por hostname, então uma regra para `/mcp` atingiria também outros serviços da zona com esse caminho;
-nenhuma é proposta. Passar para um plano pago não faz parte deste rollout.
+nenhuma é proposta.
 
 ## O que fica registrado
 
@@ -73,8 +77,10 @@ O código do servidor não grava log de pedidos, não tem banco, não usa cookie
 observabilidade do Workers está desligada em todos os arquivos do Wrangler. A Cloudflare, que hospeda qualquer publicação, continua
 processando metadados de rede como o endereço do cliente, mantém registros próprios de segurança e uso
 agregado nos termos dela, o limite de taxa conta pedidos por endereço durante um minuto, e cada isolate conta pedidos por endereço em janelas de 10 segundos. O endereço pode ficar nessa memória até
-outros endereços o empurrarem para fora ou o isolate terminar, no máximo 1.000 endereços. Isto não é uma
-promessa de que não há logs.
+outros endereços o empurrarem para fora ou o isolate terminar, no máximo 1.000 endereços. O mantenedor consegue ler os
+totais e os dados amostrados da Cloudflare para o hostname e, ao testar, acompanhar os pedidos ao vivo com `wrangler tail`,
+que mostra cabeçalhos e dados de localização. A retenção verificada está em
+[Privacidade](privacy.md#servidor-de-catálogo-opcional-edição-openai). Isto não é uma promessa de que não há logs.
 
 ## Rodar localmente
 
@@ -104,7 +110,7 @@ O último comando atende em `http://127.0.0.1:8787/mcp`. Não precisa de conta n
 | debug temporário, `wrangler.debug.jsonc` | `dump-this-mcp-debug` | `dump-this-mcp-debug.gripp.link` |
 | produção, `wrangler.production.jsonc` | `dump-this-mcp` | `dump-this-mcp.gripp.link` |
 
-O endereço de produção não foi publicado. `mcp/wrangler.jsonc` não tem rota e tem `workers_dev` desligado,
+O endereço de produção foi publicado em 2026-12-26. `mcp/wrangler.jsonc` não tem rota e tem `workers_dev` desligado,
 então um deploy acidental a partir desse arquivo não ganha endereço público. O
 catálogo vai dentro do Worker: um deploy troca tudo de uma vez e um rollback é um novo deploy. O plano
 gratuito do Workers permite 100.000 pedidos por dia e 10 ms de CPU por pedido; o pago começa em 5 dólares por
@@ -112,6 +118,8 @@ mês. Os únicos números de CPU na
 Cloudflare são os do piloto de debug, acima.
 
 ## Endereço temporário de debug
+
+**Removido em 2026-12-25.** Os passos abaixo ficam para repetir um piloto.
 
 `mcp/wrangler.debug.jsonc` roteia o custom domain `dump-this-mcp-debug.gripp.link`, para testar com ChatGPT e
 Codex. Merge e CI não publicam nada. O deploy é um
@@ -176,7 +184,7 @@ sumiram, e apague o certificado do nome em SSL/TLS, Edge Certificates, que não 
 ## Endereço de produção
 
 `mcp/wrangler.production.jsonc` prepara o Worker `dump-this-mcp` no custom domain `dump-this-mcp.gripp.link`.
-**Ele não foi publicado**, e merge ou CI não publicam nada. Não tem validade nem origem listada (um pedido com
+Ele foi publicado em 2026-12-26 com o arquivo Paid da seção abaixo. Merge ou CI não publicam nada. Não tem validade nem origem listada (um pedido com
 cabeçalho `Origin` recebe 403), tem limite de 600 pedidos por minuto por endereço e a proteção de rajada acima.
 Precisa continuar público e sem autenticação, então regras de Access, WAF ou bot não podem cobri-lo.
 
@@ -284,11 +292,10 @@ este nome, e a resposta é `n`.
 pnpm exec wrangler secret put OPENAI_CHALLENGE_TOKEN --config wrangler.production.jsonc --env ""
 ```
 
-## Produção no Workers Paid (plano contratado, sem deploy)
+## Produção no Workers Paid (publicado em 2026-12-26)
 
 `mcp/wrangler.production.paid.jsonc` é o arquivo de produção mais `limits.cpu_ms: 100`. O Worker, o endereço, o
-limite de taxa, as origens e o código são os mesmos, e a observabilidade continua desligada. **O mantenedor contratou o Workers Paid em 2026-12-26.
-Nada foi publicado.** Os limiares do Free, inclusive a regra de 10 ms, não mudam; o preflight ficou mais
+limite de taxa, as origens e o código são os mesmos, e a observabilidade continua desligada. **O mantenedor contratou o Workers Paid e publicou este arquivo em 2026-12-26.** Os limiares do Free, inclusive a regra de 10 ms, não mudam; o preflight ficou mais
 restrito nos dois planos e agora precisa de leitura de cobrança.
 
 **Por que 100 ms.** O padrão do Paid é 30 s de CPU por pedido. O maior pedido amostrado no endereço temporário de
@@ -296,7 +303,7 @@ debug usou cerca de 30 ms, então 100 ms deixam folga para um início a frio e a
 custar. Um pedido acima disso falha com o erro 1102. A Cloudflare só aplica o limite na rede dela, então os testes
 locais não o exercitam.
 
-**Critério proposto, separado do Free e ainda não aprovado.** Parar e reverter com qualquer invocação que falhe ou
+**Critério, separado do Free, aprovado pelo mantenedor em 2026-12-26.** Parar e reverter com qualquer invocação que falhe ou
 exceda recursos, com CPU P99 acima de 50 ms, com mais de 300 mil pedidos da conta num dia UTC, ou com mais de
 8 milhões de pedidos ou 24 milhões de ms de CPU nos últimos 31 dias (80% do que um período inclui). Os 31 dias nunca
 são menores que o período de cobrança atual, então nenhuma data de início é digitada à mão. Dado ausente ou cortado
@@ -341,9 +348,9 @@ pedidos e US$ 0,02 por milhão de ms de CPU. Total mensal só deste Worker, ante
 | 10 milhões | US$ 5,40 | US$ 9,40 | US$ 24,40 |
 
 As médias são hipóteses, não medições: 5 ms para tráfego quase todo quente, 25 ms para quase todo a frio.
-**US$ 5 não é um teto.** Um endereço no limite de taxa de 600 por minuto faz cerca de 26 milhões de pedidos por mês,
-cerca de US$ 10 se forem recusados a baixo custo e cerca de US$ 61 se cada um usar 100 ms; com muitos endereços não
-há esse limite. Considere que os pedidos recusados são cobrados, já que executam o Worker.
+**US$ 5 não é um teto, e o limite de taxa também não é.** Não foi demonstrado que o limite de 600 por minuto se cumpre
+(ver [protocolo e limites](#protocolo-e-limites)). Como exemplo, um endereço sustentando 14 pedidos por segundo por um
+mês, com 2 ms cada, custaria cerca de US$ 14; mais pedidos ou mais CPU custam mais. Considere que os pedidos recusados são cobrados, já que executam o Worker.
 
 **O que o plano muda na conta inteira.** A assinatura e o uso cobrem todo Worker e Pages Function dela. Versões já
 publicadas mantêm os limites até serem publicadas de novo, e aí recebem o padrão pago. Um
@@ -352,6 +359,13 @@ quando atingido, rejeita invocações de **todos** os Workers da conta, por isso
 também vale para a conta inteira e passa a valer no
 [fim do período de cobrança](https://developers.cloudflare.com/billing/manage/cancel-subscription/), sem devolver o
 tempo não usado. Não foi testado o que acontece então com um Worker que declara `cpu_ms`.
+
+**Primeiro dia, 2026-12-26, commit `a57d699`.** O `scripts/mcp-verify.py` passou: quatro ferramentas, os 17 itens iguais
+ao checkout com o SHA-256 e as chamadas recusadas. A checagem de rajada dele falhou, pois nenhum dos 115 pedidos recebeu
+429, e uma rajada posterior de 700 pedidos em cerca de 50 segundos recebeu 700 respostas 200. Nenhuma invocação falhou
+nas leituras feitas. O CPU P99, amostrado, foi de 25,7 ms na primeira leitura e 15,3 ms uma hora depois. O monitor deu
+**`UNKNOWN`** nas duas, então isso não é aprovação e o P99 não está provado. As leituras de 6 e 24 horas não tinham
+acontecido quando este texto foi escrito.
 
 **Gate do deploy, cada passo com a própria aprovação.**
 

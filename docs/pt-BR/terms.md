@@ -1,6 +1,6 @@
 # Termos
 
-[English](../terms.md) | Última atualização: 2026-12-24
+[English](../terms.md) | Última atualização: 2026-12-26
 
 ## Licença
 
@@ -13,6 +13,13 @@ Estes termos não acrescentam restrição, limite nem condição além da Licen�
 ## Sem garantia
 
 Como diz a Licença MIT, o software é fornecido "como está", sem garantia de qualquer tipo.
+
+## Servidor de catálogo opcional
+
+O mantenedor opera o servidor de catálogo público da edição OpenAI em `https://dump-this-mcp.gripp.link/mcp`. Não há promessa de
+disponibilidade, tempo de resposta nem continuidade: ele pode limitar ou recusar pedidos, mudar ou ser removido. A
+skill funciona sem ele, com os arquivos que carrega. O que ele processa está em
+[Privacidade](privacy.md#servidor-de-catálogo-opcional-edição-openai).
 
 ## Outros serviços
 
