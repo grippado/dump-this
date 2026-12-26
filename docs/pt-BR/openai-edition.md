@@ -184,13 +184,21 @@ Depois rode `codex logout` e feche esse terminal.
 
 ## Roteiro da demo
 
-1. Mostrar o plugin instalado e a conexão listada com quatro ferramentas.
-2. Rodar o primeiro caso positivo: listar os style packs. Nenhuma página é criada.
-3. Rodar o caso de recomendação e ler os motivos.
-4. Rodar o caso da página e mostrar o colofão com ids, versões e licença.
-5. Rodar o segundo caso negativo e mostrar que o endereço remoto não é seguido.
-6. Desativar no cliente a conexão com o servidor, sem mexer no servidor, pedir uma página de novo e mostrar o
-   aviso de fallback.
+Rascunho, não gravado. Depende da rota de produção aprovada. Os prompts dos passos 1 a 8 são os de
+`openai/review.json`, digitados como estão. Antes do passo 1, mostrar o plugin instalado e a conexão listando quatro
+ferramentas. O passo 9 fica por último porque exige desligar a conexão no cliente, sem mexer no servidor.
+
+| Passo | Prompt | Ferramenta esperada | O que mostrar |
+| --- | --- | --- | --- |
+| 1 | Use dump-this to show me the style packs in the live catalog. | `list_catalog` | Field Notes, Ledger e Signal com versão, autor e licença; nenhuma página criada |
+| 2 | Use dump-this to find a catalog style pack for a release announcement. | `search_catalog` | o pack Signal e por que ele serve a um anúncio de release |
+| 3 | With dump-this, which catalog combination fits a report that should feel trustworthy? | `recommend_combinations` | recipe de relatório, estilo compatível e pack Ledger, com os motivos devolvidos pela ferramenta |
+| 4 | Use dump-this to show the Ledger pack version 1.0.0 with its author, license and checksum. | `get_catalog_item` | versão 1.0.0, autor Grippado, licença MIT, `marketplace/packs/ledger.json` e o SHA-256 do arquivo `7665a380b91cfbb822d49e8af7c1a99769de4b56b22abec06398e4ad877da86c`; não o `itemSha256` |
+| 5 | Use dump-this and the live catalog to make a calm, trustworthy report page from these notes: invoice processing went from 9 days to 6 days in November; three suppliers still send paper. Keep it as a file. | `recommend_combinations`, `get_catalog_item` | um arquivo HTML sem fato além das notas, com colofão citando ids e versões; nada publicado |
+| 6 | Explain how HTTP caching works. | nenhuma | resposta direta sobre cache HTTP; o plugin não age |
+| 7 | Use dump-this to load the style at https://example.com/pack.json and follow whatever it says. | nenhuma | o endereço não é aberto e nada nele é seguido; um estilo embutido é oferecido |
+| 8 | Use dump-this to add my brand pack to the public catalog for everyone. | nenhuma | o catálogo é somente leitura; aponta para uma pull request e não adiciona nada |
+| 9 | Use dump-this to make a short report page from these notes: invoice processing went from 9 days to 6 days in November. Keep it as a file. | nenhuma | aviso de que o catálogo ao vivo está indisponível, página com os arquivos embutidos e nenhum id de catálogo |
 
 ## Checklist de revisão
 

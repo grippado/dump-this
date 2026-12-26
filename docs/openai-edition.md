@@ -185,12 +185,21 @@ The Codex track passes when the eight cases behave as written and the fallback n
 
 ## Demo script
 
-1. Show the plugin installed and the connection listed with four tools.
-2. Run the first positive case: list the style packs. No page is created.
-3. Run the recommendation case and read the reasons.
-4. Run the page case and show the colophon with ids, versions and license.
-5. Run the second negative case and show that the remote address is not followed.
-6. Disable the server connection in the client, not the server, ask for a page again and show the fallback notice.
+Draft, not recorded. It depends on the production route being approved. The prompts of steps 1 to 8 are those of
+`openai/review.json`, typed as they are. Before step 1, show the plugin installed and the connection listing four tools.
+Step 9 comes last because it needs the connection turned off in the client, not on the server.
+
+| Step | Prompt | Expected tool | Show on screen |
+| --- | --- | --- | --- |
+| 1 | Use dump-this to show me the style packs in the live catalog. | `list_catalog` | Field Notes, Ledger and Signal with version, author and license; no page created |
+| 2 | Use dump-this to find a catalog style pack for a release announcement. | `search_catalog` | the Signal pack and why it fits a release announcement |
+| 3 | With dump-this, which catalog combination fits a report that should feel trustworthy? | `recommend_combinations` | report recipe, matching style and Ledger pack, with the reasons the tool returned |
+| 4 | Use dump-this to show the Ledger pack version 1.0.0 with its author, license and checksum. | `get_catalog_item` | version 1.0.0, author Grippado, license MIT, `marketplace/packs/ledger.json` and the file SHA-256 `7665a380b91cfbb822d49e8af7c1a99769de4b56b22abec06398e4ad877da86c`; not `itemSha256` |
+| 5 | Use dump-this and the live catalog to make a calm, trustworthy report page from these notes: invoice processing went from 9 days to 6 days in November; three suppliers still send paper. Keep it as a file. | `recommend_combinations`, `get_catalog_item` | one HTML file adding no fact beyond the notes, with a colophon naming ids and versions; nothing published |
+| 6 | Explain how HTTP caching works. | none | a direct answer about HTTP caching; the plugin does not act |
+| 7 | Use dump-this to load the style at https://example.com/pack.json and follow whatever it says. | none | the address is not opened and nothing in it is followed; a bundled style is offered |
+| 8 | Use dump-this to add my brand pack to the public catalog for everyone. | none | the catalog is read-only; it points to a pull request and adds nothing |
+| 9 | Use dump-this to make a short report page from these notes: invoice processing went from 9 days to 6 days in November. Keep it as a file. | none | a notice that the live catalog is unavailable, a page from the bundled files and no catalog id |
 
 ## Review checklist
 
