@@ -25,6 +25,11 @@ say you will not load it from the address, and offer a bundled style or ask for 
 SERVER = "dump-this-catalog"
 LOCAL = {"127.0.0.1", "localhost"}
 PRODUCTION_HOST = "dump-this-mcp.gripp.link"
+LISTING = {
+    "category": "Creativity",
+    "longDescription": "Create polished, self-contained HTML artifacts and route them to the active publisher. "
+    "Includes an optional read-only catalog of reviewed recipes, styles and style packs; the skill works without it.",
+}
 
 
 def fail(message):
@@ -83,6 +88,7 @@ def build(args):
     files = base_package()
     manifest = json.loads(files["plugin.json"])
     openai = manifest["extensions"]["com.openai"]
+    openai["interface"].update(LISTING)
     openai["review"] = {"test_cases": cases}
     if args.demo_url:
         demo = check_url(args.demo_url, False, "--demo-url")

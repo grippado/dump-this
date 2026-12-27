@@ -361,8 +361,39 @@ tempo não usado. Não foi testado o que acontece então com um Worker que decla
 
 **Primeiro dia, 2026-12-26, commit `a57d699`.** Todas as checagens do `scripts/mcp-verify.py` passaram, menos a de rajada: quatro ferramentas, os 17 itens iguais
 ao checkout com o SHA-256 e as chamadas recusadas passaram, e nenhum dos 115 pedidos da rajada recebeu 429, e uma rajada posterior de 700 pedidos em cerca de 50 segundos recebeu 700 respostas 200. Nenhuma falha apareceu nas leituras amostradas. O CPU P99, amostrado, foi de 25,7 ms na primeira leitura e 15,3 ms uma hora depois. O monitor deu
-**`UNKNOWN`** nas duas, então isso não é aprovação e o P99 não está provado. As leituras de 6 e 24 horas não tinham
-acontecido quando este texto foi escrito.
+**`UNKNOWN`** nas duas, então isso não é aprovação e o P99 não está provado. As leituras de 6 e 24 horas vêm a seguir.
+
+**Leituras de 6 e 24 horas.** A janela começa logo após a rajada, em 2026-12-26 às 18:53Z. Em 6 horas: 224 invocações,
+0 erros, CPU P99 de 27,5 ms. Em 24 horas, lida em 2026-12-27 às 18:12Z (cerca de 23 horas de janela): 592 invocações,
+0 erros, nenhum recurso excedido, CPU P99 de 26,6 ms (limite de 50 ms), 1.424 pedidos da conta no dia mais cheio, 3.190
+pedidos e 6.906 ms de CPU na consulta de 31 dias, que só tinha linhas desde 2026-12-25, e maior intervalo de amostragem
+5. Nenhum limiar de parada foi atingido. As duas leituras deram **`UNKNOWN`** porque as linhas são amostradas, então
+nenhuma é aprovação. Elas medem a versão publicada antes do secret do desafio de domínio.
+
+**Respostas na borda nessa janela**, de agregados somente leitura por caminho, método e status, todos estimativas: 122
+respostas 200, 11 de 202, 28 de 403, 454 de 404 e 5 de 405.
+
+| Status | Método e caminho | Quantidade | Barrado por |
+|---|---|---|---|
+| 403 | `POST /` | 24 | uma regra gerenciada do WAF |
+| 403 | `GET`, outro caminho | 1 | Browser Integrity Check |
+| 403 | `POST /mcp` | 3 | nenhum produto de segurança registrado |
+| 404 | `GET`, outros caminhos | 373 | nenhum |
+| 404 | `GET /` | 57 | nenhum |
+| 404 | `GET /.well-known/*` | 15 | nenhum |
+| 404 | `GET /mcp/*` | 6 | nenhum |
+| 404 | `GET /favicon.ico` e `POST /` | 3 | nenhum |
+| 405 | `GET /mcp` | 5 | nenhum |
+
+A conferência antes de cada leitura (1, 6 e 24 horas) envia um pedido com `Origin` não listado, e o tail registrou um
+403 em cada vez, então as três respostas 403 de `POST /mcp` são compatíveis com essa conferência. Isso não exclui um
+cliente legítimo recusado que a amostra não pegou: na hora da conferência de 24 horas a borda mostra 23 `POST /mcp` com
+sucesso onde o tail registrou 24. Não se sabe quem enviou os demais pedidos.
+
+**Desafio de domínio, 2026-12-27.** O secret `OPENAI_CHALLENGE_TOKEN` foi gravado no Worker publicado, sem deploy de
+código; gravá-lo criou a versão `2f7c0437-82fb-4c29-894c-d322b120072b`. O caminho do desafio respondeu 200 com o valor
+do portal byte a byte, o `scripts/mcp-verify.py` teve 0 falhas com os 17 itens, e uma recomendação bem-sucedida
+respondeu com o snapshot `1df7265e0f82` e o commit `a57d699`. É um smoke test, não uma janela de monitoramento.
 
 **Gate do deploy, cada passo com a própria aprovação.**
 

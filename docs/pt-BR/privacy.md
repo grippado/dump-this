@@ -1,6 +1,6 @@
 # Privacidade
 
-[English](../privacy.md) | Última atualização: 2026-12-26
+[English](../privacy.md) | Última atualização: 2026-12-27
 
 Esta página descreve o que o dump-this faz com dados. Vale para a skill dump-this, suas duas versões (o plugin completo e a versão Community) e o servidor de catálogo opcional da edição OpenAI. Não vale para o assistente de IA nem para os serviços que você usa ao redor dele.
 
@@ -38,7 +38,7 @@ A edição OpenAI do plugin pode acrescentar um servidor de catálogo de receita
 - **Finalidade:** devolver os itens públicos que você pediu e limitar abuso.
 - **O que o servidor guarda:** o código não grava log de pedidos, não tem banco, não tem contas nem cookies e não chama outro serviço. Workers Logs, Logpush e tail consumers estão desligados neste Worker.
 - **Quem mais processa dados:** o servidor roda na Cloudflare, que processa metadados de rede como o endereço do cliente, mantém registros de segurança e de uso agregado pelos termos dela e conta pedidos por endereço durante um minuto para limitá-los. Para recusar rajadas, o servidor também conta pedidos por endereço em janelas de 10 segundos; o endereço pode ficar na memória de uma instância em execução até outros endereços o empurrarem para fora ou a instância terminar, no máximo 1.000 por vez. Quando a chamada vem de um assistente hospedado, o endereço costuma ser o daquele serviço, não o seu.
-- **O que o mantenedor consegue ver:** pelo painel e pela API da Cloudflare, totais e dados amostrados dos pedidos a este endereço, como caminho, método, status e tempo de CPU; as telas de segurança da Cloudflare também podem mostrar endereços de clientes. Ao testar ou investigar um problema, o mantenedor também pode acompanhar um fluxo ao vivo dos pedidos (`wrangler tail`), que mostra cabeçalhos, inclusive o endereço do cliente, e dados de localização. Isso foi feito nos primeiros testes em 2026-12-26, e só foram guardados resultado, status, método e tempos.
+- **O que o mantenedor consegue ver:** pelo painel e pela API da Cloudflare, totais e dados amostrados dos pedidos a este endereço, como caminho, método, status e tempo de CPU; as telas de segurança da Cloudflare também podem mostrar endereços de clientes. Ao testar ou investigar um problema, o mantenedor também pode acompanhar um fluxo ao vivo dos pedidos (`wrangler tail`), que mostra cabeçalhos, inclusive o endereço do cliente, e dados de localização. Isso foi feito em conferências em 2026-12-26 e 2026-12-27, e só foram guardados resultado, status, método e tempos.
 - **Retenção:** este projeto não define retenção para os registros da Cloudflare, que seguem a política dela. Em 2026-12-26 a API de analytics da Cloudflare declarava 90 dias para os totais de invocação de Workers. A retenção dos demais dados da Cloudflare não foi verificada. Isto não é uma promessa de que não há logs.
 - **Seu controle:** o catálogo é opcional. Desligue a conexão ou use o ZIP comum e a skill funciona com os arquivos que carrega.
 

@@ -65,6 +65,11 @@ assert (len(cases["positive"]), len(cases["negative"])) == (5, 3)
 assert "demo_recording_url" not in openai["review"]
 assert openai["publication"]["release_notes"]
 assert openai["interface"]["displayName"] == "dump-this"
+assert openai["interface"]["category"] == "Creativity"
+listing = openai["interface"]["longDescription"]
+assert "read-only catalog" in listing and "works without it" in listing and len(listing) <= 4000
+assert len(openai["interface"]["shortDescription"]) <= 30
+assert json.loads(old.read("plugin.json"))["extensions"]["com.openai"]["interface"]["category"] == "Productivity"
 skill = new.read("skills/dump-this/SKILL.md").decode()
 assert skill.count("recipes/catalog.md") == 1
 guide = new.read("skills/dump-this/recipes/catalog.md").decode()

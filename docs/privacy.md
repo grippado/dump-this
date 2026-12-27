@@ -1,6 +1,6 @@
 # Privacy
 
-[Português](pt-BR/privacy.md) | Last updated: 2026-12-26
+[Português](pt-BR/privacy.md) | Last updated: 2026-12-27
 
 This page describes what dump-this does with data. It covers the dump-this skill, its two builds (the full plugin and the Community build) and the optional catalog server of the OpenAI edition. It does not cover the AI assistant or the services you use around it.
 
@@ -38,7 +38,7 @@ The OpenAI edition of the plugin can add a read-only catalog server of recipes a
 - **Purpose:** to return the public items you asked for and to limit abuse.
 - **What the server keeps:** its code writes no request log, keeps no database, has no accounts or cookies and calls no other service. Workers Logs, Logpush and tail consumers are off for this Worker.
 - **Who else processes data:** the server runs on Cloudflare, which processes network metadata such as the client address, keeps security and aggregate usage records under its own terms, and counts requests by address for one minute to limit them. To refuse bursts, the server also counts requests by address in 10 second windows; the address can stay in the memory of a running server instance until other addresses push it out or the instance ends, at most 1,000 at a time. When the call comes from a hosted assistant, the address is usually that service's, not yours.
-- **What the maintainer can see:** through Cloudflare's dashboard and API, totals and sampled data about requests to this address, such as path, method, status and CPU time; Cloudflare's security views may also show client addresses. While testing or investigating a problem, the maintainer can also watch a live stream of requests (`wrangler tail`), which shows request headers, including the client address, and location data. That was done during the first tests on 2026-12-26, and only outcome, status, method and timings were saved.
+- **What the maintainer can see:** through Cloudflare's dashboard and API, totals and sampled data about requests to this address, such as path, method, status and CPU time; Cloudflare's security views may also show client addresses. While testing or investigating a problem, the maintainer can also watch a live stream of requests (`wrangler tail`), which shows request headers, including the client address, and location data. That was done during checks on 2026-12-26 and 2026-12-27, and only outcome, status, method and timings were saved.
 - **Retention:** this project sets no retention for Cloudflare's records, which follow Cloudflare's policy. On 2026-12-26 Cloudflare's analytics API declared 90 days for the Worker invocation totals. Retention of other Cloudflare data was not verified. This is not a promise that no logs exist.
 - **Your control:** the catalog is optional. Turn the connection off or use the plain ZIP and the skill works with the files it carries.
 
