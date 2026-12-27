@@ -141,6 +141,10 @@ caso 1 porque o script de gravação não detectou o fim da saída. O caso 1 tin
 licença; portanto o caso 1 atendeu o esperado em uma de duas execuções neste dia. O fallback com servidor inacessível não
 foi repetido nesta execução.
 
+Nessa gravação a chamada `get_catalog_item` fica menos de um segundo na tela. Uma cópia de apresentação, separada,
+corta 52,5 s de espera antes do caso 1, segura por 6 s dois quadros reais que mostram a chamada e acrescenta, abaixo da
+imagem, legendas com as edições e os resultados parciais. O original fica intacto e nenhum dos dois está hospedado.
+
 ### Checagens do portal, relatadas pelo mantenedor
 
 Em 2026-12-27 o mantenedor relatou domínio verificado, nenhum achado no scanner de MCP e as checagens da skill

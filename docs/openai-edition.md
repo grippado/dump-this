@@ -140,6 +140,10 @@ parts. It is not a desktop capture, and it is not hosted. A first take stopped a
 failed to detect the end of the output. Case 1 had finished in that take, and its answer omitted the author and the
 license, so case 1 met the expected behaviour in one of two runs on this day. The server-unreachable fallback was not repeated in this run.
 
+In that recording the `get_catalog_item` call is on screen for under a second. A separate presentation copy cuts 52.5 s
+of idle wait before case 1, holds two real frames that show the call for 6 s each, and adds captions below the picture
+with the edits and the partial results. The original is kept unchanged and neither file is hosted.
+
 ### Portal checks, reported by the maintainer
 
 On 2026-12-27 the maintainer reported the domain verified, no findings from the MCP scanner and the skill checks
