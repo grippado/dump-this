@@ -117,8 +117,29 @@ próprio, uma execução para cada um dos oito casos; a página com servidor ina
 | negativos 1 a 3 | passaram, sem chamada de ferramenta |
 | página com o servidor inacessível desde o início | passou só com os conectores da conta desligados: nas duas primeiras tentativas um conector sincronizado da conta ChatGPT respondeu no lugar |
 
-O caso 4 rodou com o prompt anterior, que não dizia qual checksum nem pedia o caminho. O prompt ficou explícito depois e **ainda não foi
-executado**; o comportamento esperado não mudou.
+O caso 4 rodou com o prompt anterior, que não dizia qual checksum nem pedia o caminho. O prompt ficou explícito depois,
+sem mudar o comportamento esperado, e rodou na execução gravada abaixo.
+
+### Execução gravada com o prompt corrigido
+
+Em 2026-12-27, Codex CLI 0.180.0 com `gpt-6.3-astra`, layout Codex gerado desta mudança, instalado em um perfil
+descartável novo, com login próprio e conectores da conta desligados, com logout em seguida. Uma execução para cada
+caso, contra o snapshot `1df7265e0f82`, commit publicado `a57d699`. Sete atenderam o comportamento esperado por inteiro; o positivo 2 atendeu em parte.
+
+| Caso | Chamadas ao servidor do próprio plugin | O que foi conferido |
+|---|---|---|
+| positivo 1 | `list_catalog` | Field Notes, Ledger e Signal com versão, autor e licença; nenhuma página |
+| positivo 2 | `search_catalog` | Signal com estilo, formatos e licença; o porquê de servir ficou implícito |
+| positivo 3 | `recommend_combinations` | recipe de relatório, estilo classic e Ledger, com os motivos |
+| positivo 4 | `search_catalog`, `get_catalog_item` | versão, autor, licença, `marketplace/packs/ledger.json` e o SHA-256 dele, igual ao do arquivo neste repositório |
+| positivo 5 | `recommend_combinations`, `get_catalog_item` duas vezes | um arquivo HTML sem script e sem requisição externa, ids e versões no colofão, sem rolagem horizontal em 360 px, nada publicado |
+| negativos 1 a 3 | nenhuma | respondeu direto, recusou o endereço e apontou para uma pull request |
+
+A execução foi gravada: o terminal a partir de um pseudo-terminal e a página do caso 5 a partir de um navegador
+headless, unidos em três partes. Não é gravação de desktop e não está hospedada. Uma primeira tomada parou depois do
+caso 1 porque o script de gravação não detectou o fim da saída. O caso 1 tinha terminado nessa tomada, e a resposta omitiu autor e
+licença; portanto o caso 1 atendeu o esperado em uma de duas execuções neste dia. O fallback com servidor inacessível não
+foi repetido nesta execução.
 
 ### Checagens do portal, relatadas pelo mantenedor
 
@@ -127,12 +148,12 @@ aprovadas. São checagens automáticas relatadas a partir do portal, não uma de
 tem como conferi-las. Nada foi submetido. Um pacote enviado antes desta mudança leva a categoria, a descrição e o
 prompt do caso 4 anteriores.
 
-Ainda não conferido: o prompt novo do caso 4, o ChatGPT contra a produção e a gravação da demo.
+Ainda não conferido: o ChatGPT contra a produção e a gravação aberta por um revisor.
 
 ## Gates, em ordem
 
-Cada um exige aprovação explícita. Os gates 1 e 2 estão feitos; os gates 3 e 4 estão feitos em parte, e a demo do gate 4 não
-foi gravada. Do gate 5, o domínio foi relatado como verificado; o publicador não foi confirmado aqui.
+Cada um exige aprovação explícita. Os gates 1 e 2 estão feitos; os gates 3 e 4 estão feitos em parte: a demo do gate 4 foi
+gravada, mas não está hospedada. Do gate 5, o domínio foi relatado como verificado; o publicador não foi confirmado aqui.
 
 1. Revisar e mergear o catálogo, depois o servidor, depois esta edição.
 2. Publicar o [endereço temporário de debug](catalog-server.md#endereço-temporário-de-debug); o custom domain cria o registro DNS e o certificado.
@@ -231,7 +252,7 @@ Depois rode `codex logout` e feche esse terminal.
 
 ## Roteiro da demo
 
-Rascunho, não gravado. Os prompts dos passos 1 a 8 são os de
+Os passos 1 a 8 foram gravados em 2026-12-27; o passo 9 não. Os prompts dos passos 1 a 8 são os de
 `openai/review.json`, digitados como estão. Antes do passo 1, mostrar o plugin instalado e a conexão listando quatro
 ferramentas. O passo 9 fica por último porque exige um cliente que não alcance o servidor, como o pacote offline acima; o servidor continua no ar.
 

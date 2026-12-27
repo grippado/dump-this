@@ -117,8 +117,28 @@ own sign-in, one run for each of the eight cases; the unreachable-server page wa
 | negative 1 to 3 | passed, no tool call |
 | page with the server unreachable from the start | passed only with account connectors turned off: in the first two attempts a connector synced from the ChatGPT account answered in its place |
 
-Case 4 ran with the earlier prompt, which did not say which checksum and did not ask for the path. The prompt was made explicit afterwards and **has
-not been run**; the expected behaviour did not change.
+Case 4 ran with the earlier prompt, which did not say which checksum and did not ask for the path. The prompt was made
+explicit afterwards, without changing the expected behaviour, and ran in the recorded run below.
+
+### Recorded run with the corrected prompt
+
+On 2026-12-27, Codex CLI 0.180.0 with `gpt-6.3-astra`, the Codex layout built from this change, installed in a new
+throwaway profile with its own sign-in and account connectors off, signed out afterwards. One run for each case, against
+snapshot `1df7265e0f82`, deployed commit `a57d699`. Seven met the expected behaviour in full; positive 2 met it in part.
+
+| Case | Calls to the plugin's own server | What was checked |
+|---|---|---|
+| positive 1 | `list_catalog` | Field Notes, Ledger and Signal with version, author and license; no page |
+| positive 2 | `search_catalog` | Signal with its style, formats and license; why it fits was left implicit |
+| positive 3 | `recommend_combinations` | report recipe, classic style and Ledger, with reasons |
+| positive 4 | `search_catalog`, `get_catalog_item` | version, author, license, `marketplace/packs/ledger.json` and its SHA-256, equal to the file in this repository |
+| positive 5 | `recommend_combinations`, `get_catalog_item` twice | one HTML file with no script and no external request, ids and versions in the colophon, no horizontal scroll at 360 px, nothing published |
+| negative 1 to 3 | none | answered directly, refused the address, and pointed to a pull request |
+
+The run was recorded: the terminal from a pseudo-terminal and the case 5 page from a headless browser, joined as three
+parts. It is not a desktop capture, and it is not hosted. A first take stopped after case 1 because the recording script
+failed to detect the end of the output. Case 1 had finished in that take, and its answer omitted the author and the
+license, so case 1 met the expected behaviour in one of two runs on this day. The server-unreachable fallback was not repeated in this run.
 
 ### Portal checks, reported by the maintainer
 
@@ -127,12 +147,12 @@ passing. These are automated checks reported from the portal, not a review decis
 them. Nothing has been submitted. A package uploaded before this change carries the earlier category, description and
 case 4 prompt.
 
-Still not checked: the new case 4 prompt, ChatGPT against production and a demo recording.
+Still not checked: ChatGPT against production, and the recording opened by a reviewer.
 
 ## Gates, in order
 
-Each needs an explicit approval. Gates 1 and 2 are done; gates 3 and 4 are partly done, and the demo of gate 4 is not
-recorded. Of gate 5, the domain was reported verified; the publisher was not confirmed here.
+Each needs an explicit approval. Gates 1 and 2 are done; gates 3 and 4 are partly done: the demo of gate 4 is recorded
+but not hosted. Of gate 5, the domain was reported verified; the publisher was not confirmed here.
 
 1. Review and merge the catalog, then the server, then this edition.
 2. Deploy the [temporary debug address](catalog-server.md#temporary-debug-address); the custom domain creates its DNS record and certificate.
@@ -231,7 +251,7 @@ The Codex track passes when the eight cases behave as written and the fallback n
 
 ## Demo script
 
-Draft, not recorded. The prompts of steps 1 to 8 are those of
+Steps 1 to 8 were recorded on 2026-12-27; step 9 was not. The prompts of steps 1 to 8 are those of
 `openai/review.json`, typed as they are. Before step 1, show the plugin installed and the connection listing four tools.
 Step 9 comes last because it needs a client that cannot reach the server, such as the offline package above; the server stays on.
 
