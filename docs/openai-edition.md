@@ -108,7 +108,7 @@ A scripted model proves package, server and result, not tool choice.
 ### Real model, installed plugin
 
 Codex CLI 0.180.0 with `gpt-6.3-astra`, the Codex layout built from `590e113`, installed in a throwaway profile with its
-own sign-in, one run per case.
+own sign-in, one run for each of the eight cases; the unreachable-server page was repeated.
 
 | Cases | Result |
 |---|---|
@@ -117,7 +117,7 @@ own sign-in, one run per case.
 | negative 1 to 3 | passed, no tool call |
 | page with the server unreachable from the start | passed only with account connectors turned off: in the first two attempts a connector synced from the ChatGPT account answered in its place |
 
-Case 4 ran with the earlier prompt, which asked only for a checksum. The prompt was made explicit afterwards and **has
+Case 4 ran with the earlier prompt, which did not say which checksum and did not ask for the path. The prompt was made explicit afterwards and **has
 not been run**; the expected behaviour did not change.
 
 ### Portal checks, reported by the maintainer
@@ -127,7 +127,7 @@ passing. These are automated checks reported from the portal, not a review decis
 them. Nothing has been submitted. A package uploaded before this change carries the earlier category, description and
 case 4 prompt.
 
-Still not checked: the new case 4 prompt, ChatGPT with the skill against production and a demo recording.
+Still not checked: the new case 4 prompt, ChatGPT against production and a demo recording.
 
 ## Gates, in order
 
@@ -156,11 +156,14 @@ to an existing skills-only plugin is not supported. Before gate 5, check whether
 skills-only draft with this name. If it does, the MCP version may need a new plugin entry.
 
 The package built with `--submission` uses the Codex layout. That the portal accepts it with the review data is
-documented but not tried here; gate 7 confirms the installed package before gate 8.
+documented; the maintainer reported the automated checks above, which are not a review decision and do not cover a
+package built after this change. Gate 7 confirms the installed package before gate 8. Whether the account had an earlier
+skills-only draft is not recorded here.
 
 ## Test against the production address
 
-Two separate tracks. Record for each case: the tool chosen, its arguments, the result, `snapshotId`,
+A connector synced from your ChatGPT account can answer in place of the plugin; for Codex, pass
+`-c features.apps=false -c features.remote_plugin=false` to each command. Two separate tracks. Record for each case: the tool chosen, its arguments, the result, `snapshotId`,
 `deployment.commit`, and that no argument carries conversation text. The cases are in `openai/review.json`.
 
 **ChatGPT, server only.** At `https://chatgpt.com/plugins`, choose the plus button, **Add custom MCP server**,
