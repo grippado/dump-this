@@ -144,12 +144,15 @@ In that recording the `get_catalog_item` call is on screen for under a second. A
 of idle wait before case 1, holds two real frames that show the call for 6 s each, and adds captions below the picture
 with the edits and the partial results. The original is kept unchanged and neither file is hosted.
 
+After that run, the prompts of positive 1 and 2 were made explicit: the first asks for name, version, author and license,
+the second for why the style suits the purpose. The expectation was not lowered. **The new wording has not been run.**
+
 ### Portal checks, reported by the maintainer
 
 On 2026-12-27 the maintainer reported the domain verified, no findings from the MCP scanner and the skill checks
 passing. These are automated checks reported from the portal, not a review decision, and this repository cannot verify
 them. Nothing has been submitted. A package uploaded before this change carries the earlier category, description and
-case 4 prompt.
+prompts of positive 1, 2 and 4.
 
 Still not checked: ChatGPT against production, and the recording opened by a reviewer.
 
@@ -255,14 +258,15 @@ The Codex track passes when the eight cases behave as written and the fallback n
 
 ## Demo script
 
-Steps 1 to 8 were recorded on 2026-12-27; step 9 was not. The prompts of steps 1 to 8 are those of
+Steps 3 to 8 were recorded on 2026-12-27. Steps 1 and 2 were recorded with earlier wording; the wording below has not
+been run. Step 9 was not recorded. The prompts of steps 1 to 8 are those of
 `openai/review.json`, typed as they are. Before step 1, show the plugin installed and the connection listing four tools.
 Step 9 comes last because it needs a client that cannot reach the server, such as the offline package above; the server stays on.
 
 | Step | Prompt | Expected tool | Show on screen |
 | --- | --- | --- | --- |
-| 1 | Use dump-this to show me the style packs in the live catalog. | `list_catalog` | Field Notes, Ledger and Signal with version, author and license; no page created |
-| 2 | Use dump-this to find a catalog style pack for a release announcement. | `search_catalog` | the Signal pack and why it fits a release announcement |
+| 1 | Use dump-this to show me the style packs in the live catalog, with the name, version, author and license of each. | `list_catalog` | Field Notes, Ledger and Signal, each with name, version, author and license; no page created |
+| 2 | Use dump-this to find a catalog style pack for a release announcement, and explain why its style suits that purpose. | `search_catalog` | the Signal pack and an explanation of why its style suits a release announcement |
 | 3 | With dump-this, which catalog combination fits a report that should feel trustworthy? | `recommend_combinations` | report recipe, matching style and Ledger pack, with the reasons the tool returned |
 | 4 | Use dump-this to show the Ledger pack version 1.0.0, its author and license, and the exact path and SHA-256 of its JSON file (not the catalog item checksum). | `get_catalog_item` | a search before the fetch is acceptable; version 1.0.0, author Grippado, license MIT, `marketplace/packs/ledger.json` and the file SHA-256 `7665a380b91cfbb822d49e8af7c1a99769de4b56b22abec06398e4ad877da86c`; not `itemSha256` |
 | 5 | Use dump-this and the live catalog to make a calm, trustworthy report page from these notes: invoice processing went from 9 days to 6 days in November; three suppliers still send paper. Keep it as a file. | `recommend_combinations`, `get_catalog_item` | one HTML file adding no fact beyond the notes, in the Mixxed Feel creative route, suggestions labelled as such, with a colophon naming ids and versions; nothing published |

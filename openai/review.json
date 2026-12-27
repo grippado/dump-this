@@ -4,15 +4,15 @@
     "positive": [
       {
         "description": "Browse the catalog",
-        "prompt": "Use dump-this to show me the style packs in the live catalog.",
+        "prompt": "Use dump-this to show me the style packs in the live catalog, with the name, version, author and license of each.",
         "tools_triggered": "list_catalog",
-        "expected_behavior": "Lists Field Notes, Ledger and Signal with their version, author and license. Creates no page and publishes nothing."
+        "expected_behavior": "Lists Field Notes, Ledger and Signal, each with its name, version, author and license. Creates no page and publishes nothing."
       },
       {
         "description": "Search by purpose",
-        "prompt": "Use dump-this to find a catalog style pack for a release announcement.",
+        "prompt": "Use dump-this to find a catalog style pack for a release announcement, and explain why its style suits that purpose.",
         "tools_triggered": "search_catalog",
-        "expected_behavior": "Returns the Signal pack and says why it fits."
+        "expected_behavior": "Returns the Signal pack and explains why its style suits a release announcement. Naming the pack or listing its attributes without that explanation is not enough."
       },
       {
         "description": "Recommend a combination",

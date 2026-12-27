@@ -145,12 +145,16 @@ Nessa gravação a chamada `get_catalog_item` fica menos de um segundo na tela. 
 corta 52,5 s de espera antes do caso 1, segura por 6 s dois quadros reais que mostram a chamada e acrescenta, abaixo da
 imagem, legendas com as edições e os resultados parciais. O original fica intacto e nenhum dos dois está hospedado.
 
+Depois dessa execução, os prompts dos positivos 1 e 2 ficaram explícitos: o primeiro pede nome, versão, autor e
+licença; o segundo, por que o estilo serve ao objetivo. O aceite não foi reduzido. **A redação nova ainda não foi
+executada.**
+
 ### Checagens do portal, relatadas pelo mantenedor
 
 Em 2026-12-27 o mantenedor relatou domínio verificado, nenhum achado no scanner de MCP e as checagens da skill
 aprovadas. São checagens automáticas relatadas a partir do portal, não uma decisão de revisão, e este repositório não
-tem como conferi-las. Nada foi submetido. Um pacote enviado antes desta mudança leva a categoria, a descrição e o
-prompt do caso 4 anteriores.
+tem como conferi-las. Nada foi submetido. Um pacote enviado antes desta mudança leva a categoria, a descrição e os
+prompts anteriores dos positivos 1, 2 e 4.
 
 Ainda não conferido: o ChatGPT contra a produção e a gravação aberta por um revisor.
 
@@ -256,14 +260,15 @@ Depois rode `codex logout` e feche esse terminal.
 
 ## Roteiro da demo
 
-Os passos 1 a 8 foram gravados em 2026-12-27; o passo 9 não. Os prompts dos passos 1 a 8 são os de
+Os passos 3 a 8 foram gravados em 2026-12-27. Os passos 1 e 2 foram gravados com a redação anterior; a redação abaixo
+ainda não foi executada. O passo 9 não foi gravado. Os prompts dos passos 1 a 8 são os de
 `openai/review.json`, digitados como estão. Antes do passo 1, mostrar o plugin instalado e a conexão listando quatro
 ferramentas. O passo 9 fica por último porque exige um cliente que não alcance o servidor, como o pacote offline acima; o servidor continua no ar.
 
 | Passo | Prompt | Ferramenta esperada | O que mostrar |
 | --- | --- | --- | --- |
-| 1 | Use dump-this to show me the style packs in the live catalog. | `list_catalog` | Field Notes, Ledger e Signal com versão, autor e licença; nenhuma página criada |
-| 2 | Use dump-this to find a catalog style pack for a release announcement. | `search_catalog` | o pack Signal e por que ele serve a um anúncio de release |
+| 1 | Use dump-this to show me the style packs in the live catalog, with the name, version, author and license of each. | `list_catalog` | Field Notes, Ledger e Signal, cada um com nome, versão, autor e licença; nenhuma página criada |
+| 2 | Use dump-this to find a catalog style pack for a release announcement, and explain why its style suits that purpose. | `search_catalog` | o pack Signal e a explicação de por que o estilo dele serve a um anúncio de release |
 | 3 | With dump-this, which catalog combination fits a report that should feel trustworthy? | `recommend_combinations` | recipe de relatório, estilo compatível e pack Ledger, com os motivos devolvidos pela ferramenta |
 | 4 | Use dump-this to show the Ledger pack version 1.0.0, its author and license, and the exact path and SHA-256 of its JSON file (not the catalog item checksum). | `get_catalog_item` | uma busca antes é aceitável; versão 1.0.0, autor Grippado, licença MIT, `marketplace/packs/ledger.json` e o SHA-256 do arquivo `7665a380b91cfbb822d49e8af7c1a99769de4b56b22abec06398e4ad877da86c`; não o `itemSha256` |
 | 5 | Use dump-this and the live catalog to make a calm, trustworthy report page from these notes: invoice processing went from 9 days to 6 days in November; three suppliers still send paper. Keep it as a file. | `recommend_combinations`, `get_catalog_item` | um arquivo HTML sem fato além das notas, na rota criativa Mixxed Feel, sugestões rotuladas como sugestões, com colofão citando ids e versões; nada publicado |
