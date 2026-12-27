@@ -363,9 +363,8 @@ so this is not a pass and P99 is unproven. The 6 and 24 hour readings follow.
 
 **6 and 24 hour readings.** The window starts just after the burst, on 2026-12-26 at 18:53Z. At 6 hours: 224
 invocations, 0 errors, CPU P99 27.5 ms. At 24 hours, read on 2026-12-27 at 18:12Z (about 23 hours of window): 592
-invocations, 0 errors, no exceeded resources, CPU P99 26.6 ms (limit 50 ms), 1,424 account requests on the busiest day,
-3,190 requests and 6,906 CPU ms in the 31 day query, which had rows only from 2026-12-25, and a largest sample interval
-of 5. No stop threshold was reached. Both readings gave **`UNKNOWN`** because the rows are sampled, so neither is a
+invocations, 0 errors, no exceeded resources, CPU P99 26.6 ms (limit 50 ms) and a largest sample interval of 5. The account-wide request
+and CPU totals stayed far below the thresholds; the 31 day query had rows only from 2026-12-25. No stop threshold was reached. Both readings gave **`UNKNOWN`** because the rows are sampled, so neither is a
 pass. They measure the version deployed before the domain challenge secret.
 
 **Edge answers in that window**, from read-only aggregates by path, method and status, all estimates: 122 answers 200,
@@ -387,6 +386,10 @@ The check before each reading (1, 6 and 24 hours) sends one request with an unli
 403 each time, so the three `POST /mcp` answers 403 are compatible with that check. That does not exclude a refused
 legitimate client that the sample missed: in the hour of the 24 hour check the edge shows 23 successful `POST /mcp`
 where the tail recorded 24. Who sent the other requests is unknown.
+
+The zone's managed WAF rules and Browser Integrity Check do apply to this hostname, against the requirement above that
+such rules leave the address open. The blocks recorded in this window were outside `/mcp`; whether those rules can
+refuse a legitimate call to `/mcp` was not verified, and no rule was changed.
 
 **Domain challenge, 2026-12-27.** The `OPENAI_CHALLENGE_TOKEN` secret was set on the deployed Worker, with no code
 deploy; setting it created version `2f7c0437-82fb-4c29-894c-d322b120072b`. The challenge path answered 200 with the

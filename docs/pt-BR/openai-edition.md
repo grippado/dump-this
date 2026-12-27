@@ -108,7 +108,7 @@ Um modelo roteirizado prova pacote, servidor e resultado, não a escolha da ferr
 ### Modelo real, plugin instalado
 
 Codex CLI 0.180.0 com `gpt-6.3-astra`, layout Codex gerado de `590e113`, instalado em um perfil descartável com login
-próprio, uma execução por caso.
+próprio, uma execução para cada um dos oito casos; a página com servidor inacessível foi repetida.
 
 | Casos | Resultado |
 |---|---|
@@ -117,7 +117,7 @@ próprio, uma execução por caso.
 | negativos 1 a 3 | passaram, sem chamada de ferramenta |
 | página com o servidor inacessível desde o início | passou só com os conectores da conta desligados: nas duas primeiras tentativas um conector sincronizado da conta ChatGPT respondeu no lugar |
 
-O caso 4 rodou com o prompt anterior, que pedia só um checksum. O prompt ficou explícito depois e **ainda não foi
+O caso 4 rodou com o prompt anterior, que não dizia qual checksum nem pedia o caminho. O prompt ficou explícito depois e **ainda não foi
 executado**; o comportamento esperado não mudou.
 
 ### Checagens do portal, relatadas pelo mantenedor
@@ -127,11 +127,11 @@ aprovadas. São checagens automáticas relatadas a partir do portal, não uma de
 tem como conferi-las. Nada foi submetido. Um pacote enviado antes desta mudança leva a categoria, a descrição e o
 prompt do caso 4 anteriores.
 
-Ainda não conferido: o prompt novo do caso 4, o ChatGPT com a skill contra a produção e a gravação da demo.
+Ainda não conferido: o prompt novo do caso 4, o ChatGPT contra a produção e a gravação da demo.
 
 ## Gates, em ordem
 
-Cada um exige aprovação explícita. Os gates 1 e 2 estão feitos; os gates 3 e 4 estão em parte, e a demo do gate 4 não
+Cada um exige aprovação explícita. Os gates 1 e 2 estão feitos; os gates 3 e 4 estão feitos em parte, e a demo do gate 4 não
 foi gravada. Do gate 5, o domínio foi relatado como verificado; o publicador não foi confirmado aqui.
 
 1. Revisar e mergear o catálogo, depois o servidor, depois esta edição.
@@ -155,12 +155,15 @@ embora a documentação pública ainda descreva esse fluxo. A documentação da 
 MCP a um plugin só com skills já existente não é suportado. Antes do gate 5, confira se a conta já tem um
 rascunho só com skills com este nome. Se tiver, a versão com MCP pode precisar de uma entrada nova.
 
-O pacote gerado com `--submission` usa o layout Codex. Que o portal o aceita com os dados de revisão está na
-documentação, mas não foi tentado aqui; o gate 7 confirma o pacote instalado antes do gate 8.
+O pacote gerado com `--submission` usa o layout Codex. Que o portal o aceite com os dados de revisão está documentado; o
+mantenedor relatou as checagens automáticas acima, que não são uma decisão de revisão e não cobrem um pacote gerado
+depois desta mudança. O gate 7 confirma o pacote instalado antes do gate 8. Se a conta tinha um rascunho anterior só de
+skill não está registrado aqui.
 
 ## Testar no endereço de produção
 
-Duas trilhas separadas. Registre em cada caso: a ferramenta escolhida, os argumentos, o resultado, `snapshotId`,
+Um conector sincronizado da sua conta ChatGPT pode responder no lugar do plugin; no Codex, passe
+`-c features.apps=false -c features.remote_plugin=false` em cada comando. Duas trilhas separadas. Registre em cada caso: a ferramenta escolhida, os argumentos, o resultado, `snapshotId`,
 `deployment.commit` e que nenhum argumento leva texto da conversa. Os casos estão em `openai/review.json`.
 
 **ChatGPT, só o servidor.** Em `https://chatgpt.com/plugins`, escolha o botão de mais, **Add custom MCP

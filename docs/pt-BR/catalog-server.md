@@ -365,9 +365,9 @@ ao checkout com o SHA-256 e as chamadas recusadas passaram, e nenhum dos 115 ped
 
 **Leituras de 6 e 24 horas.** A janela começa logo após a rajada, em 2026-12-26 às 18:53Z. Em 6 horas: 224 invocações,
 0 erros, CPU P99 de 27,5 ms. Em 24 horas, lida em 2026-12-27 às 18:12Z (cerca de 23 horas de janela): 592 invocações,
-0 erros, nenhum recurso excedido, CPU P99 de 26,6 ms (limite de 50 ms), 1.424 pedidos da conta no dia mais cheio, 3.190
-pedidos e 6.906 ms de CPU na consulta de 31 dias, que só tinha linhas desde 2026-12-25, e maior intervalo de amostragem
-5. Nenhum limiar de parada foi atingido. As duas leituras deram **`UNKNOWN`** porque as linhas são amostradas, então
+0 erros, nenhum recurso excedido, CPU P99 de 26,6 ms (limite de 50 ms) e maior intervalo de amostragem 5. Os totais
+de pedidos e de CPU da conta inteira ficaram muito abaixo dos limiares; a consulta de 31 dias só tinha linhas desde
+2026-12-25. Nenhum limiar de parada foi atingido. As duas leituras deram **`UNKNOWN`** porque as linhas são amostradas, então
 nenhuma é aprovação. Elas medem a versão publicada antes do secret do desafio de domínio.
 
 **Respostas na borda nessa janela**, de agregados somente leitura por caminho, método e status, todos estimativas: 122
@@ -389,6 +389,10 @@ A conferência antes de cada leitura (1, 6 e 24 horas) envia um pedido com `Orig
 403 em cada vez, então as três respostas 403 de `POST /mcp` são compatíveis com essa conferência. Isso não exclui um
 cliente legítimo recusado que a amostra não pegou: na hora da conferência de 24 horas a borda mostra 23 `POST /mcp` com
 sucesso onde o tail registrou 24. Não se sabe quem enviou os demais pedidos.
+
+As regras gerenciadas do WAF e o Browser Integrity Check da zona valem para este hostname, contra o requisito acima de
+que essas regras deixem o endereço aberto. Os bloqueios registrados nesta janela foram fora de `/mcp`; se essas regras
+podem recusar uma chamada legítima a `/mcp` não foi verificado, e nenhuma regra foi alterada.
 
 **Desafio de domínio, 2026-12-27.** O secret `OPENAI_CHALLENGE_TOKEN` foi gravado no Worker publicado, sem deploy de
 código; gravá-lo criou a versão `2f7c0437-82fb-4c29-894c-d322b120072b`. O caminho do desafio respondeu 200 com o valor
