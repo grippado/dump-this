@@ -146,8 +146,22 @@ corta 52,5 s de espera antes do caso 1, segura por 6 s dois quadros reais que mo
 imagem, legendas com as edições e os resultados parciais. O original fica intacto e nenhum dos dois está hospedado.
 
 Depois dessa execução, os prompts dos positivos 1 e 2 ficaram explícitos: o primeiro pede nome, versão, autor e
-licença; o segundo, por que o estilo serve ao objetivo. O aceite não foi reduzido. **A redação nova ainda não foi
-executada.**
+licença; o segundo, por que o estilo serve ao objetivo. O aceite não foi reduzido.
+
+### Regravação dos positivos 1 e 2
+
+Em 2026-12-28 os dois casos com a redação nova foram executados uma vez cada no Codex CLI 0.180.0 com `gpt-6.3-astra`,
+em um perfil descartável novo, com login próprio e conectores da conta desligados, com logout em seguida. O pacote difere
+do usado na execução anterior só no texto de revisão desses dois casos. Snapshot `1df7265e0f82`, commit publicado
+`a57d699`. Os dois atenderam o comportamento esperado.
+
+| Caso | Chamadas ao servidor do próprio plugin | O que foi conferido |
+|---|---|---|
+| positivo 1 | `list_catalog` | os três packs, cada um com nome, versão, autor e licença; nenhuma página |
+| positivo 2 | `search_catalog`, `get_catalog_item` | Signal, com o porquê de contraste, destaque, voz e formatos servirem a um anúncio de release |
+
+Uma segunda cópia da gravação junta esta regravação aos casos 3 a 8 da execução anterior, e as legendas dizem a take e o
+pacote de cada trecho. As gravações anteriores ficam intactas e nada está hospedado.
 
 ### Checagens do portal, relatadas pelo mantenedor
 
@@ -260,8 +274,8 @@ Depois rode `codex logout` e feche esse terminal.
 
 ## Roteiro da demo
 
-Os passos 3 a 8 foram gravados em 2026-12-27. Os passos 1 e 2 foram gravados com a redação anterior; a redação abaixo
-ainda não foi executada. O passo 9 não foi gravado. Os prompts dos passos 1 a 8 são os de
+Os passos 1 e 2 foram gravados em 2026-12-28 e os passos 3 a 8 em 2026-12-27. O passo 9 não
+foi gravado. Os prompts dos passos 1 a 8 são os de
 `openai/review.json`, digitados como estão. Antes do passo 1, mostrar o plugin instalado e a conexão listando quatro
 ferramentas. O passo 9 fica por último porque exige um cliente que não alcance o servidor, como o pacote offline acima; o servidor continua no ar.
 

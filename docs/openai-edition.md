@@ -145,7 +145,22 @@ of idle wait before case 1, holds two real frames that show the call for 6 s eac
 with the edits and the partial results. The original is kept unchanged and neither file is hosted.
 
 After that run, the prompts of positive 1 and 2 were made explicit: the first asks for name, version, author and license,
-the second for why the style suits the purpose. The expectation was not lowered. **The new wording has not been run.**
+the second for why the style suits the purpose. The expectation was not lowered.
+
+### Retake of positive 1 and 2
+
+On 2026-12-28 the two reworded cases were run once each in Codex CLI 0.180.0 with `gpt-6.3-astra`, in a new throwaway
+profile with its own sign-in and account connectors off, signed out afterwards. The package differs from the one of the
+previous run only in the review text of these two cases. Snapshot `1df7265e0f82`, deployed commit `a57d699`. Both met
+the expected behaviour.
+
+| Case | Calls to the plugin's own server | What was checked |
+|---|---|---|
+| positive 1 | `list_catalog` | the three packs, each with name, version, author and license; no page |
+| positive 2 | `search_catalog`, `get_catalog_item` | Signal, with why its contrast, accent, voice and formats suit a release announcement |
+
+A second copy of the recording joins this retake with cases 3 to 8 of the previous run, and captions name the take and
+the package of each part. Earlier recordings are kept unchanged and nothing is hosted.
 
 ### Portal checks, reported by the maintainer
 
@@ -258,8 +273,8 @@ The Codex track passes when the eight cases behave as written and the fallback n
 
 ## Demo script
 
-Steps 3 to 8 were recorded on 2026-12-27. Steps 1 and 2 were recorded with earlier wording; the wording below has not
-been run. Step 9 was not recorded. The prompts of steps 1 to 8 are those of
+Steps 1 and 2 were recorded on 2026-12-28 and steps 3 to 8 on 2026-12-27. Step 9 was not
+recorded. The prompts of steps 1 to 8 are those of
 `openai/review.json`, typed as they are. Before step 1, show the plugin installed and the connection listing four tools.
 Step 9 comes last because it needs a client that cannot reach the server, such as the offline package above; the server stays on.
 
