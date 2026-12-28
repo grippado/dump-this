@@ -84,7 +84,7 @@ h1,h2,h3,h4,p,li,dt,dd{overflow-wrap:break-word}
 .band .kicker{color:inherit}
 .seals{display:flex;flex-wrap:wrap;gap:0 24px}
 .report{padding-top:28px;padding-bottom:28px}.report h3{margin:24px 0 4px}
-.request{white-space:pre-wrap;background:var(--soft);padding:12px 14px;font:.85rem/1.5 ui-monospace,Menlo,monospace}
+.request{white-space:pre-wrap;color:var(--ink);background:var(--soft);padding:12px 14px;font:.85rem/1.5 ui-monospace,Menlo,monospace}
 .report section{max-width:760px;padding-top:12px}
 .report .plain{padding-left:20px}.report .plain li{margin-bottom:8px}
 .runs{width:100%;border-collapse:collapse;margin:20px 0;font:.95rem system-ui,sans-serif}
