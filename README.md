@@ -4,6 +4,7 @@
 conversation into one self-contained HTML page, built the way a specialist would build it.
 
 [![Anthropic skill listed](site/assets/anthropic-listed.svg)](https://claude.ai/customize/plugins/id/f0a64b73-5445-4731-afc2-24e4c5cdb0f8%40anthropic-plugin-directory?via=directory)
+[![ChatGPT and Codex, standalone via GitHub](site/assets/openai-standalone.svg)](https://github.com/grippado/dump-this/releases/tag/v1.6.1)
 [![Release v1.6.1](https://img.shields.io/badge/release-v1.6.1-15120f)](https://github.com/grippado/dump-this/releases/tag/v1.6.1)
 [![MIT](https://img.shields.io/badge/license-MIT-15120f)](LICENSE)
 
@@ -11,6 +12,9 @@ conversation into one self-contained HTML page, built the way a specialist would
 
 The listing link opens the plugin in the Anthropic plugin directory (Community). A listing is not a
 review seal or an endorsement by Anthropic.
+
+The ChatGPT and Codex badge is ours, not OpenAI's: dump-this is not in the OpenAI directory, and you install it
+from the GitHub release. [Why it is not published yet](https://grippado.github.io/dump-this/openai/).
 
 ## Against the default look
 

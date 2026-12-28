@@ -81,3 +81,14 @@ pre{margin:0 0 10px;padding:12px 14px;background:var(--ink);color:var(--bg);over
 @media (max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:420px){.cmd{flex-direction:column}.web{padding:12px}.client{padding:14px}}
 h1,h2,h3,h4,p,li,dt,dd{overflow-wrap:break-word}
+.band .kicker{color:inherit}
+.seals{display:flex;flex-wrap:wrap;gap:0 24px}
+.report{padding-top:28px;padding-bottom:28px}.report h3{margin:24px 0 4px}
+.request{white-space:pre-wrap;background:var(--soft);padding:12px 14px;font:.85rem/1.5 ui-monospace,Menlo,monospace}
+.report section{max-width:760px;padding-top:12px}
+.report .plain{padding-left:20px}.report .plain li{margin-bottom:8px}
+.runs{width:100%;border-collapse:collapse;margin:20px 0;font:.95rem system-ui,sans-serif}
+.runs caption{text-align:left;color:var(--mut);margin-bottom:8px}
+.runs th,.runs td{text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.runs tfoot th,.runs tfoot td{font-weight:700;border-bottom-width:2px}
+.runs .miss td:last-child{font-weight:700}

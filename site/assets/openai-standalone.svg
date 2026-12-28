@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="28" viewBox="0 0 300 28" role="img" aria-label="ChatGPT and Codex, standalone via GitHub">
+<title>ChatGPT and Codex, standalone via GitHub</title>
+<rect width="300" height="28" rx="4" fill="#15120f"/>
+<rect x="132" width="168" height="28" fill="#f2eee2"/>
+<rect x="0.5" y="0.5" width="299" height="27" rx="4" fill="none" stroke="#6b645a"/>
+<g font-family="Verdana,DejaVu Sans,sans-serif" font-size="12">
+<text x="10" y="18" fill="#ffffff" textLength="112" lengthAdjust="spacingAndGlyphs">ChatGPT / Codex</text>
+<text x="142" y="18" fill="#15120f" font-weight="bold" textLength="148" lengthAdjust="spacingAndGlyphs">standalone via GitHub</text>
+</g>
+</svg>

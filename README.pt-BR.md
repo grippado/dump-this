@@ -4,6 +4,7 @@
 inteira em uma página HTML autocontida, construída como um especialista construiria.
 
 [![Skill listada no diretório da Anthropic](site/assets/anthropic-listed.svg)](https://claude.ai/customize/plugins/id/f0a64b73-5445-4731-afc2-24e4c5cdb0f8%40anthropic-plugin-directory?via=directory)
+[![ChatGPT e Codex, standalone pelo GitHub](site/assets/openai-standalone.svg)](https://github.com/grippado/dump-this/releases/tag/v1.6.1)
 [![Release v1.6.1](https://img.shields.io/badge/release-v1.6.1-15120f)](https://github.com/grippado/dump-this/releases/tag/v1.6.1)
 [![MIT](https://img.shields.io/badge/license-MIT-15120f)](LICENSE)
 
@@ -11,6 +12,9 @@ inteira em uma página HTML autocontida, construída como um especialista constr
 
 O link de listagem abre o plugin no diretório de plugins da Anthropic (Community). Estar listado não é
 selo de revisão nem endosso da Anthropic.
+
+O selo do ChatGPT e Codex é nosso, não da OpenAI: o dump-this não está no diretório da OpenAI, e você instala pela
+release do GitHub. [Por que ainda não foi publicado](https://grippado.github.io/dump-this/pt-BR/openai/).
 
 ## Contra a cara padrão
 

@@ -19,9 +19,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 root = Path(sys.argv[1]); site = root / "site"
 blob = "https://github.com/grippado/dump-this/blob/main/"
-ALLOWED_EXTERNAL = {"https://claude.ai/customize/plugins/id/f0a64b73-5445-4731-afc2-24e4c5cdb0f8%40anthropic-plugin-directory?via=directory", "https://grippado.github.io/flux/", "https://grippado.github.io/violeet/", "https://grippado.github.io/dumps/", "https://help.openai.com/en/articles/20001066-skills-in-chatgpt", "https://help.openai.com/pt-br/articles/20001066-skills-in-chatgpt", "https://support.claude.com/en/articles/9547008-discover-publish-customize-and-share-artifacts", "https://help.openai.com/en/articles/20001338-managing-chatgpt-sites-for-your-workspace"}
+ALLOWED_EXTERNAL = {"https://claude.ai/customize/plugins/id/f0a64b73-5445-4731-afc2-24e4c5cdb0f8%40anthropic-plugin-directory?via=directory", "https://grippado.github.io/flux/", "https://grippado.github.io/violeet/", "https://grippado.github.io/dumps/", "https://help.openai.com/en/articles/20001066-skills-in-chatgpt", "https://help.openai.com/pt-br/articles/20001066-skills-in-chatgpt", "https://support.claude.com/en/articles/9547008-discover-publish-customize-and-share-artifacts", "https://help.openai.com/en/articles/20001338-managing-chatgpt-sites-for-your-workspace", "https://github.com/grippado/dump-this/pull/37", "https://github.com/grippado/dump-this/blob/96826fbca23ba03fc16318a6367b5213593f98d2/docs/openai-edition.md", "https://github.com/grippado/dump-this/blob/96826fbca23ba03fc16318a6367b5213593f98d2/docs/pt-BR/openai-edition.md"}
 bad = []
-pages = [site / "index.html", site / "pt-BR/index.html", site / "marketplace/index.html", site / "pt-BR/marketplace/index.html"]
+pages = [site / "index.html", site / "pt-BR/index.html", site / "marketplace/index.html", site / "pt-BR/marketplace/index.html", site / "openai/index.html", site / "pt-BR/openai/index.html"]
 for page in pages:
     text = page.read_text(encoding="utf-8")
     for ref in re.findall(r'(?:href|src)="([^"]+)"', text):
@@ -68,6 +68,13 @@ PY2
   grep -q 'community/dump-this' "$page" && grep -Eq 'docs/(pt-BR/)?community\.md' "$page"; check "$f: the Community build is described and linked to its doc" "$?"
   ! grep -Eiq '(is|está) listed in the (Claude )?directory|(já )?está listada no diretório e' "$page" || grep -Eq 'not listed in the directory yet|ainda não está listada no diretório' "$page"; check "$f: the Community build is not claimed as listed" "$?"
 done
+st="$root/site/openai/index.html"; sp="$root/site/pt-BR/openai/index.html"
+grep -q 'has not been submitted for review. OpenAI has neither approved nor refused it' "$st" && grep -q 'Não foi submetido para revisão. A OpenAI não aprovou nem recusou' "$sp"; check "status page: not submitted and not refused, in both languages" "$?"
+grep -q '10 of 18 passed and 8 failed' "$st" && grep -q '10 de 18 passaram e 8 falharam' "$sp" && grep -q '<td>10</td><td>8</td>' "$st" && grep -q '<td>10</td><td>8</td>' "$sp"; check "status page: the table totals match the stated counts" "$?"
+grep -q 'This is not the v1.6.1 you download' "$st" && grep -q 'Não é a v1.6.1 que você baixa' "$sp"; check "status page: the tested build is not presented as the release" "$?"
+grep -q 'Four stress observations are outside the count' "$st" && grep -q 'Quatro observações de stress ficam fora da conta' "$sp"; check "status page: stress observations are kept apart" "$?"
+! grep -Eiq 'violeet-lab|gripp\.link|localhost|/Users/|\btoken' "$st" "$sp"; check "status page: no private host, path or credential" "$?"
+for f in index.html pt-BR/index.html; do grep -q 'assets/openai-standalone.svg' "$root/site/$f" && grep -q 'id="openai-status"' "$root/site/$f" && grep -Eq 'Not listed in the OpenAI directory|Não está listado no diretório da OpenAI' "$root/site/$f"; check "$f: own badge, its disclaimer and the status call" "$?"; done
 ! grep -rq --exclude-dir=examples 'grippado.github.io/dumps/dump-this' "$root/site"; check "no page sends a new install to the legacy Dumps downloads" "$?"
 [ -f "$root/site/style-packs/pack.json" ] && [ -f "$root/site/style-packs/schema/v1.json" ]; check "the style pack preview has its pack and schema" "$?"
 grep -q 'Alpha, internal use' "$root/site/index.html" && grep -q 'Alpha, uso interno' "$root/site/pt-BR/index.html"; check "Violeet is labeled alpha and internal in both languages" "$?"
@@ -106,7 +113,7 @@ sleep 1
 
 probe='<script>
 window.addEventListener("load",function(){var out=[],pending=0;
-["/","/pt-BR/","/marketplace/","/pt-BR/marketplace/","/examples/interpretations/","/pt-BR/examples/interpretations/","/examples/interpretations/classic.html","/examples/interpretations/mixxed-calm-trust.html","/examples/interpretations/mixxed-drama-urgency.html"].forEach(function(u,i){
+["/","/pt-BR/","/marketplace/","/pt-BR/marketplace/","/examples/interpretations/","/pt-BR/examples/interpretations/","/examples/interpretations/classic.html","/examples/interpretations/mixxed-calm-trust.html","/examples/interpretations/mixxed-drama-urgency.html","/openai/","/pt-BR/openai/"].forEach(function(u,i){
 var f=document.createElement("iframe");f.width=360;f.height=800;f.style.border=0;f.src=u;
 f.onload=function(){var d=f.contentDocument;
 out.push("p"+i+"_overflow="+(d.documentElement.scrollWidth<=d.documentElement.clientWidth&&d.documentElement.clientWidth>=340&&d.documentElement.clientWidth<=360));
@@ -120,7 +127,7 @@ out.push("p"+i+"_cards="+d.querySelectorAll("#panel-recipes .card").length);
 out.push("p"+i+"_ctas="+d.querySelectorAll(".ctas .btn").length)}
 if(i<2){out.push("p"+i+"_cmds="+[].slice.call(d.querySelectorAll(".cmd pre")).filter(function(e){return e.scrollWidth<=e.clientWidth&&!e.parentNode.querySelector(".copy").hidden}).length)}
 out.push("p"+i+"_taps="+[].slice.call(d.querySelectorAll(".btn,.tabs button,nav a,.more,.links a,.copy")).filter(function(e){return e.getClientRects().length}).every(function(e){return e.getBoundingClientRect().height>=44}));
-if(++pending===9){var p=document.createElement("pre");p.id="result";p.textContent=out.join(";");document.body.appendChild(p)}};
+if(++pending===11){var p=document.createElement("pre");p.id="result";p.textContent=out.join(";");document.body.appendChild(p)}};
 document.body.appendChild(f)})});
 </script>'
 printf '<!doctype html><meta charset="utf-8"><body>%s</body>' "$probe" > "$root/site/.probe.html"
@@ -129,9 +136,9 @@ dom="$("$chrome" --headless=new --disable-gpu --no-sandbox --user-data-dir="$wor
   --dump-dom "http://127.0.0.1:$port/.probe.html" 2>/dev/null)"
 rm -f "$root/site/.probe.html"
 res="$(printf '%s' "$dom" | sed -n 's/.*<pre id="result">\([^<]*\)<\/pre>.*/\1/p')"
-[ -n "$res" ]; check "browser loaded all nine pages offline at 360px" "$?"
+[ -n "$res" ]; check "browser loaded all eleven pages offline at 360px" "$?"
 has() { printf '%s' "$res" | grep -q "$1"; }
-for i in 0 1 2 3 4 5 6 7 8; do has "p${i}_overflow=true"; check "page $i has no horizontal overflow at 360px" "$?"; done
+for i in 0 1 2 3 4 5 6 7 8 9 10; do has "p${i}_overflow=true"; check "page $i has no horizontal overflow at 360px" "$?"; done
 for i in 0 1; do has "p${i}_cmds=4"; check "page $i: four commands fit at 360px, each with a copy button" "$?"; done
 for i in 2 3; do
   has "p${i}_recipes_open=true"; check "page $i: ArrowRight opens Recipes and hides Styles" "$?"
@@ -139,6 +146,6 @@ for i in 2 3; do
   has "p${i}_cards=8"; check "page $i: eight recipe cards" "$?"
   has "p${i}_ctas=4"; check "page $i: four create or contribute calls to action" "$?"
 done
-for i in 0 1 2 3 4 5 6 7 8; do has "p${i}_taps=true"; check "page $i: touch targets at least 44px" "$?"; done
+for i in 0 1 2 3 4 5 6 7 8 9 10; do has "p${i}_taps=true"; check "page $i: touch targets at least 44px" "$?"; done
 echo "$ok ok, $bad failed"
 [ "$bad" = 0 ]
