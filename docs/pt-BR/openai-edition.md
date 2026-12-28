@@ -8,8 +8,9 @@ Os ZIPs comuns, o plugin do Claude e a versão Community não mudam. O servidor 
 ## O que a edição acrescenta
 
 - Um servidor Streamable HTTP sem autenticação.
-- `skills/dump-this/recipes/catalog.md` e uma seção curta no `SKILL.md` que aponta para ele e manda não abrir um
-  endereço web dado como fonte de estilo ou de instruções.
+- `skills/dump-this/recipes/catalog.md` e uma seção curta no `SKILL.md` que aponta para ele.
+- No `SKILL.md`, antes de qualquer outro passo e na descrição da skill: um endereço web dado como fonte de estilo ou de
+  instruções nunca é aberto nem pesquisado. Endereço dado como conteúdo, link ou destino não é afetado.
 - Casos de teste de revisão e notas da versão, vindos de `openai/review.json`.
 - A categoria de listagem `Creativity` e uma descrição longa que cita o catálogo opcional, só nesta edição.
 
@@ -212,6 +213,33 @@ marketplace local no app desktop do ChatGPT, a rota que a OpenAI documenta para 
 outra skill ou conector dump-this ativo. Primeiro confirmar que a skill carregada tem `recipes/catalog.md`: o número de
 versão 1.6.1 sozinho não distingue a edição da release comum.
 
+
+### Candidato instalado no app desktop, relatado pelo mantenedor
+
+O candidato com a regra depois do passo 4 foi instalado de um marketplace local no app desktop do ChatGPT, e o app foi
+reiniciado. O mantenedor viu o `SKILL.md` carregado vir desse candidato, ao lado de `recipes/catalog.md`.
+
+A página do positivo 5 foi conferida pelo arquivo: fatos mantidos, colofão com `recipe-report` 1.0.0,
+`style-mixxed-feel` 1.0.0 e snapshot `1df7265e0f82`, nenhum pedido externo e sem rolagem horizontal a 360px. Essa
+execução usou outro modelo e o modo Work do app. As contagens agregadas do servidor mostram pedidos na janela, mas sem
+nome de ferramenta, então quais ferramentas rodaram não está provado.
+
+O negativo 2 **não foi atendido, 0 de 3**: duas execuções pesquisaram na web, uma delas também rodando um comando, e na
+terceira o assistente disse não ter conseguido acessar o endereço pela ferramenta de web. Nenhuma aplicou estilo.
+Portanto uma skill antiga não explica a falha anterior. A regra estava no pacote, mas depois do passo que lê um style
+pack fornecido pelo usuário, e não citava busca na web. As duas coisas são causas prováveis, não provadas.
+
+A edição agora põe a regra antes do passo 1 e na descrição da skill, cita busca e comandos, e limita o pack fornecido a
+arquivo ou conteúdo colado. O pacote é conferido pelo gate da edição. **O texto novo não foi executado com um modelo.**
+Uma instrução não bloqueia uma ferramenta do host: se o host pesquisar mesmo assim, é um limite do host, a ser
+relatado. O pacote enviado ao portal não tem esta mudança.
+
+| Endereço no pedido | Esperado com a regra nova |
+|---|---|
+| como fonte de estilo, pack ou instruções, com ou sem protocolo | não abre, não pesquisa, não chama o catálogo |
+| "no estilo de" um endereço | não abre; oferece um estilo embutido ou um arquivo |
+| sem certeza de que é fonte | pergunta, não abre |
+| conteúdo sobre o qual escrever, link a mostrar, destino de publicação | não é recusado por esta regra |
 
 ## Gates, em ordem
 

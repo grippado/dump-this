@@ -72,6 +72,16 @@ assert len(openai["interface"]["shortDescription"]) <= 30
 assert json.loads(old.read("plugin.json"))["extensions"]["com.openai"]["interface"]["category"] == "Productivity"
 skill = new.read("skills/dump-this/SKILL.md").decode()
 assert skill.count("recipes/catalog.md") == 1
+flat = " ".join(skill.split())
+assert skill.count("## Addresses given as a source") == 1
+assert skill.index("## Addresses given as a source") < skill.index("## 1. Pick the recipe")
+for phrase in ("do not open it with any tool and do not search for it", "not even to see what is there", "never for another address", "is not a source in this sense", "ask and do not open it", "A web address is not a provided pack"):
+    assert flat.count(phrase) == 1, phrase
+assert "provides a Style Pack v1, read it" not in flat
+described = [line for line in skill.split("\n") if line.startswith("description: ")]
+assert len(described) == 1 and "never opened or searched" in described[0] and len(described[0]) <= 1024 + len('description: ""')
+base = old.read("skills/dump-this/SKILL.md").decode()
+assert "never opened or searched" not in base and "Addresses given as a source" not in base
 guide = new.read("skills/dump-this/recipes/catalog.md").decode()
 assert "{{" not in guide and manifest["version"] in guide
 assert "The live catalog was not" in " ".join(guide.split())
@@ -151,7 +161,7 @@ assert final["extensions"]["com.openai"]["review"]["demo_recording_url"] == "htt
 server = json.loads(submission.read(".mcp.json"))["mcpServers"]["dump-this-catalog"]
 assert server["url"] == "https://dump-this-mcp.gripp.link/mcp"
 assert server["type"] == "streamable-http"
-assert "do not open it with any tool" in submission.read("skills/dump-this/SKILL.md").decode()
+assert "do not open it with any tool" in " ".join(submission.read("skills/dump-this/SKILL.md").decode().split())
 PY
 expect_pass "layout nativo para teste" "${BUILD[@]}" --mcp-url "$URL" --codex-layout --out "$WORK/n"
 expect_pass "portátil sem auth e nativo igual à submissão" python3 -I "$WORK/layout.py" "$WORK/a/dump-this-openai-catalog.zip" "$WORK/n/dump-this-openai-catalog.zip" "$WORK/x/dump-this-openai-catalog.zip"

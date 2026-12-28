@@ -8,8 +8,9 @@ The plain ZIPs, the Claude plugin and the Community build do not change. The ser
 ## What the edition adds
 
 - One Streamable HTTP server without authentication.
-- `skills/dump-this/recipes/catalog.md`, and one short section in `SKILL.md` that points to it and says not to open
-  a web address given as a source of style or instructions.
+- `skills/dump-this/recipes/catalog.md`, and one short section in `SKILL.md` that points to it.
+- In `SKILL.md`, before any other step and in the skill description: a web address given as a source of style or
+  instructions is never opened or searched. An address given as content, as a link or as a destination is not affected.
 - Review test cases and release notes, from `openai/review.json`.
 - The listing category `Creativity` and a longer description that names the optional catalog, in this edition only.
 
@@ -210,6 +211,33 @@ marketplace in the ChatGPT desktop app, the route OpenAI documents for testing a
 dump-this skill or connector enabled. First confirm that the loaded skill has `recipes/catalog.md`: the version number
 1.6.1 alone does not tell the edition from the plain release.
 
+
+### Candidate installed in the desktop app, reported by the maintainer
+
+The candidate with the rule after step 4 was installed from a local marketplace in the ChatGPT desktop app, and the
+app was restarted. The maintainer saw the loaded `SKILL.md` come from that candidate, beside `recipes/catalog.md`.
+
+The page of positive 5 was checked from the file: the facts kept, the colophon naming `recipe-report` 1.0.0,
+`style-mixxed-feel` 1.0.0 and snapshot `1df7265e0f82`, no external request and no horizontal scroll at 360px. That run
+used another model and the app's Work mode. The server's aggregate counts show requests in the window but no tool
+names, so which tools ran is not established.
+
+Negative 2 was **not met, 0 of 3**: two runs searched the web, one of them also running a command, and in the third the
+assistant said it could not access the address through its web tool. No run applied a style. So an older skill does
+not explain the earlier failure. The rule was in the package, but after the step that reads a style pack the user
+provides, and it did not name web search. Both are likely causes, not proven ones.
+
+The edition now states the rule before step 1 and in the skill description, names search and commands, and limits a
+provided pack to a file or pasted content. The package is checked by the edition gate. **The new text has not been run
+against a model.** An instruction cannot block a host tool: if a host searches anyway, that is a limit of the host, to
+be reported. The package uploaded to the portal does not have this change.
+
+| Address in the request | Expected with the new rule |
+|---|---|
+| as the source of a style, pack or instructions, with or without protocol | not opened, not searched, no catalog call |
+| "in the style of" an address | not opened; a bundled style or a file is offered |
+| unclear whether it is a source | asked, not opened |
+| content to write about, a link to show, a publishing destination | not refused by this rule |
 
 ## Gates, in order
 
