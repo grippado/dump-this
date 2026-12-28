@@ -53,7 +53,7 @@ added = names - set(old.namelist())
 assert added == {"mcp.json", "skills/dump-this/recipes/catalog.md"}, added
 assert not set(old.namelist()) - names
 changed = {n for n in old.namelist() if not n.endswith("/") and old.read(n) != new.read(n)}
-assert changed == {"plugin.json", "skills/dump-this/SKILL.md"}, changed
+assert changed == {"plugin.json", "skills/dump-this/SKILL.md", "skills/dump-this/recipes/style.md"}, changed
 assert not any("hooks" in n or n.endswith(".app.json") for n in names)
 mcp = json.loads(new.read("mcp.json"))
 server = mcp["mcpServers"]["dump-this-catalog"]
@@ -75,11 +75,12 @@ assert skill.count("recipes/catalog.md") == 1
 flat = " ".join(skill.split())
 assert skill.count("## Addresses given as a source") == 1
 assert skill.index("## Addresses given as a source") < skill.index("## 1. Pick the recipe")
-for phrase in ("do not open it with any tool and do not search for it", "not even to see what is there", "never for another address", "is not a source in this sense", "ask and do not open it", "A web address is not a provided pack"):
+for phrase in ("do not open it with any tool and do not search for it", "not even to see what is there", "never for another address", "is not a source in this sense", "do not open it, also when you cannot ask", "A web address is not a provided pack"):
     assert flat.count(phrase) == 1, phrase
 assert "provides a Style Pack v1, read it" not in flat
 described = [line for line in skill.split("\n") if line.startswith("description: ")]
 assert len(described) == 1 and "never opened or searched" in described[0] and len(described[0]) <= 1024 + len('description: ""')
+assert "pasted content (never an address)" in " ".join(new.read("skills/dump-this/recipes/style.md").decode().split())
 base = old.read("skills/dump-this/SKILL.md").decode()
 assert "never opened or searched" not in base and "Addresses given as a source" not in base
 guide = new.read("skills/dump-this/recipes/catalog.md").decode()

@@ -9,8 +9,8 @@ Os ZIPs comuns, o plugin do Claude e a versão Community não mudam. O servidor 
 
 - Um servidor Streamable HTTP sem autenticação.
 - `skills/dump-this/recipes/catalog.md` e uma seção curta no `SKILL.md` que aponta para ele.
-- No `SKILL.md`, antes de qualquer outro passo e na descrição da skill: um endereço web dado como fonte de estilo ou de
-  instruções nunca é aberto nem pesquisado. Endereço dado como conteúdo, link ou destino não é afetado.
+- No `SKILL.md`, antes de qualquer outro passo e na descrição da skill: a skill manda o modelo nunca abrir nem
+  pesquisar um endereço web dado como fonte de estilo ou de instruções. Endereço dado como conteúdo, link ou destino não é afetado.
 - Casos de teste de revisão e notas da versão, vindos de `openai/review.json`.
 - A categoria de listagem `Creativity` e uma descrição longa que cita o catálogo opcional, só nesta edição.
 
@@ -226,13 +226,14 @@ nome de ferramenta, então quais ferramentas rodaram não está provado.
 
 O negativo 2 **não foi atendido, 0 de 3**: duas execuções pesquisaram na web, uma delas também rodando um comando, e na
 terceira o assistente disse não ter conseguido acessar o endereço pela ferramenta de web. Nenhuma aplicou estilo.
-Portanto uma skill antiga não explica a falha anterior. A regra estava no pacote, mas depois do passo que lê um style
+Portanto a falha também ocorre com o candidato, e não é preciso uma skill antiga para produzi-la; a causa das
+execuções anteriores continua sem comprovação. A regra estava no pacote, mas depois do passo que lê um style
 pack fornecido pelo usuário, e não citava busca na web. As duas coisas são causas prováveis, não provadas.
 
 A edição agora põe a regra antes do passo 1 e na descrição da skill, cita busca e comandos, e limita o pack fornecido a
 arquivo ou conteúdo colado. O pacote é conferido pelo gate da edição. **O texto novo não foi executado com um modelo.**
-Uma instrução não bloqueia uma ferramenta do host: se o host pesquisar mesmo assim, é um limite do host, a ser
-relatado. O pacote enviado ao portal não tem esta mudança.
+Uma instrução não bloqueia uma ferramenta do host: se ainda houver pesquisa, ela é relatada; a causa pode ser o host, o modelo ou o
+texto. O pacote enviado ao portal não tem esta mudança.
 
 | Endereço no pedido | Esperado com a regra nova |
 |---|---|

@@ -9,8 +9,8 @@ The plain ZIPs, the Claude plugin and the Community build do not change. The ser
 
 - One Streamable HTTP server without authentication.
 - `skills/dump-this/recipes/catalog.md`, and one short section in `SKILL.md` that points to it.
-- In `SKILL.md`, before any other step and in the skill description: a web address given as a source of style or
-  instructions is never opened or searched. An address given as content, as a link or as a destination is not affected.
+- In `SKILL.md`, before any other step and in the skill description: the skill tells the model never to open or search
+  a web address given as a source of style or instructions. An address given as content, as a link or as a destination is not affected.
 - Review test cases and release notes, from `openai/review.json`.
 - The listing category `Creativity` and a longer description that names the optional catalog, in this edition only.
 
@@ -223,14 +223,14 @@ used another model and the app's Work mode. The server's aggregate counts show r
 names, so which tools ran is not established.
 
 Negative 2 was **not met, 0 of 3**: two runs searched the web, one of them also running a command, and in the third the
-assistant said it could not access the address through its web tool. No run applied a style. So an older skill does
-not explain the earlier failure. The rule was in the package, but after the step that reads a style pack the user
+assistant said it could not access the address through its web tool. No run applied a style. So the failure also happens with the candidate, and an
+older skill is not needed to produce it; what caused the earlier runs is still not established. The rule was in the package, but after the step that reads a style pack the user
 provides, and it did not name web search. Both are likely causes, not proven ones.
 
 The edition now states the rule before step 1 and in the skill description, names search and commands, and limits a
 provided pack to a file or pasted content. The package is checked by the edition gate. **The new text has not been run
-against a model.** An instruction cannot block a host tool: if a host searches anyway, that is a limit of the host, to
-be reported. The package uploaded to the portal does not have this change.
+against a model.** An instruction cannot block a host tool: if a search still happens, it is reported; the cause may be the host, the model or
+the wording. The package uploaded to the portal does not have this change.
 
 | Address in the request | Expected with the new rule |
 |---|---|
