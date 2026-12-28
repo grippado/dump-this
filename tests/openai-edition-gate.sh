@@ -75,7 +75,7 @@ assert skill.count("recipes/catalog.md") == 1
 flat = " ".join(skill.split())
 assert skill.count("## Addresses given as a source") == 1
 assert skill.index("## Addresses given as a source") < skill.index("## 1. Pick the recipe")
-for phrase in ("do not open it with any tool and do not search for it", "not even to see what is there", "never for another address", "is not a source in this sense", "do not open it, also when you cannot ask", "A web address is not a provided pack"):
+for phrase in ("do not open it with any tool and do not search for it", "not even to see what is there", "offer a bundled style and ask for the file or its pasted text, both, never another address", "is not a source in this sense", "do not open it, also when you cannot ask", "A web address is not a provided pack"):
     assert flat.count(phrase) == 1, phrase
 assert "provides a Style Pack v1, read it" not in flat
 described = [line for line in skill.split("\n") if line.startswith("description: ")]

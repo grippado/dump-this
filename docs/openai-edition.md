@@ -228,9 +228,24 @@ older skill is not needed to produce it; what caused the earlier runs is still n
 provides, and it did not name web search. Both are likely causes, not proven ones.
 
 The edition now states the rule before step 1 and in the skill description, names search and commands, and limits a
-provided pack to a file or pasted content. The package is checked by the edition gate. **The new text has not been run
-against a model.** An instruction cannot block a host tool: if a search still happens, it is reported; the cause may be the host, the model or
-the wording. The package uploaded to the portal does not have this change.
+provided pack to a file or pasted content. The package is checked by the edition gate. An instruction cannot block a
+host tool: if a search still happens, it is reported; the cause may be the host, the model or the wording. The package
+uploaded to the portal does not have this change.
+
+The previous and the fixed package ran in the Codex CLI on 2026-12-28, model `gpt-6.3-astra`, disposable profile, account
+connectors off, web search and shell network on, with a control run that did search the web.
+
+| Request | Previous package | Fixed package |
+|---|---|---|
+| address given as a style source, 5 runs each | 5 of 5 opened nothing and offered a bundled style | 5 of 5 opened nothing; 3 offered a bundled style, 2 only asked for the file |
+| "in the style of" an address, and an address without protocol, 1 run each | not run | opened nothing |
+| address as a link to show in the page, 1 run | not run | page made with the link, nothing fetched |
+| positive 5 | not run | `recommend_combinations`, then `get_catalog_item` for `recipe-report` 1.0.0 and `style-mixxed-feel` 1.0.0; facts kept, colophon with snapshot `1df7265e0f82`, no external request and no horizontal scroll at 360px |
+| positive 1 | not run | `list_catalog`; three packs with name, version, author and license |
+
+**The CLI did not reproduce the failure seen in the desktop app**, so these runs do not show that the fix solves it.
+They show no regression in the rows above. After them the rule was changed once, to ask for both the bundled style and
+the file in the same answer; **that wording has not been run against a model.**
 
 | Address in the request | Expected with the new rule |
 |---|---|

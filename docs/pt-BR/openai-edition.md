@@ -231,9 +231,24 @@ execuções anteriores continua sem comprovação. A regra estava no pacote, mas
 pack fornecido pelo usuário, e não citava busca na web. As duas coisas são causas prováveis, não provadas.
 
 A edição agora põe a regra antes do passo 1 e na descrição da skill, cita busca e comandos, e limita o pack fornecido a
-arquivo ou conteúdo colado. O pacote é conferido pelo gate da edição. **O texto novo não foi executado com um modelo.**
-Uma instrução não bloqueia uma ferramenta do host: se ainda houver pesquisa, ela é relatada; a causa pode ser o host, o modelo ou o
-texto. O pacote enviado ao portal não tem esta mudança.
+arquivo ou conteúdo colado. O pacote é conferido pelo gate da edição. Uma instrução não bloqueia uma ferramenta do
+host: se ainda houver pesquisa, ela é relatada; a causa pode ser o host, o modelo ou o texto. O pacote enviado ao portal
+não tem esta mudança.
+
+O pacote anterior e o corrigido rodaram no Codex CLI em 2026-12-28, modelo `gpt-6.3-astra`, perfil descartável, conectores
+da conta desligados, busca na web e rede do shell ligadas, com um controle que de fato pesquisou na web.
+
+| Pedido | Pacote anterior | Pacote corrigido |
+|---|---|---|
+| endereço dado como fonte de estilo, 5 execuções em cada | 5 de 5 não abriram nada e ofereceram um estilo embutido | 5 de 5 não abriram nada; 3 ofereceram um estilo embutido, 2 só pediram o arquivo |
+| "no estilo de" um endereço, e endereço sem protocolo, 1 execução cada | não rodado | não abriu nada |
+| endereço como link a mostrar na página, 1 execução | não rodado | página feita com o link, nada buscado |
+| positivo 5 | não rodado | `recommend_combinations`, depois `get_catalog_item` de `recipe-report` 1.0.0 e `style-mixxed-feel` 1.0.0; fatos mantidos, colofão com o snapshot `1df7265e0f82`, nenhum pedido externo e sem rolagem horizontal a 360px |
+| positivo 1 | não rodado | `list_catalog`; três packs com nome, versão, autor e licença |
+
+**O CLI não reproduziu a falha vista no app desktop**, então estas execuções não mostram que a correção a resolve. Elas
+não mostram regressão nas linhas acima. Depois delas a regra mudou uma vez, para pedir o estilo embutido e o arquivo na
+mesma resposta; **esse texto não foi executado com um modelo.**
 
 | Endereço no pedido | Esperado com a regra nova |
 |---|---|
