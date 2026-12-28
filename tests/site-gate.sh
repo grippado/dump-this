@@ -78,6 +78,7 @@ grep -q 'Four stress observations are outside the count' "$st" && grep -q 'Quatr
 ! grep -Eiq 'violeet-lab|gripp\.link|localhost|/Users/|\btoken' "$st" "$sp"; check "status page: no private host, path or credential" "$?"
 for f in index.html pt-BR/index.html; do grep -q 'assets/openai-standalone.svg' "$root/site/$f" && grep -q 'id="openai-status"' "$root/site/$f" && grep -Eq 'Not listed in the OpenAI directory|Não está listado no diretório da OpenAI' "$root/site/$f"; check "$f: own badge, its disclaimer and the status call" "$?"; done
 ! grep -rq --exclude-dir=examples 'grippado.github.io/dumps/dump-this' "$root/site"; check "no page sends a new install to the legacy Dumps downloads" "$?"
+! grep -rqE 'Capabilities, Skills|Recursos, Skills' "$root/site" "$root/docs/agent.md" "$root/docs/pt-BR/agent.md" "$root/README.md" "$root/README.pt-BR.md"; check "no page or install doc teaches the old claude.ai upload path" "$?"
 [ -f "$root/site/style-packs/pack.json" ] && [ -f "$root/site/style-packs/schema/v1.json" ]; check "the style pack preview has its pack and schema" "$?"
 grep -q 'Alpha, internal use' "$root/site/index.html" && grep -q 'Alpha, uso interno' "$root/site/pt-BR/index.html"; check "Violeet is labeled alpha and internal in both languages" "$?"
 grep -q 'requires none of the three' "$root/site/index.html" && grep -q 'não exige nenhum dos três' "$root/site/pt-BR/index.html"; check "both landings state that dump-this needs none of the three" "$?"
