@@ -295,7 +295,8 @@ checked: 9 to 6 days, 33%, three suppliers, suggestions labelled as recommendati
 intensity 3 with seed `november-cycle`, a colophon naming `recipe-report` 1.0.0, `style-mixxed-feel` 1.0.0, Grippado,
 MIT and snapshot `1df7265e0f82`. At 360px, light and dark, with the network off: no horizontal scroll, no script, no
 console message, no external request, and the lowest text contrast measured was 5.58 light and 7.71 dark. The snapshot
-id is in no file of the package, which suggests the catalog was reached, but **which tools ran is not established**.
+id is in no file of the package, which suggests the catalog was reached, but **which tools ran is not established**. The state of the account connectors was not reported either, so a call may have come from a synced
+connector and not from the plugin's server.
 No MCP call was made afterwards to stand in for evidence.
 
 This desktop eval and the CLI comparison above are separate: other client, other models, and only the CLI has traces.

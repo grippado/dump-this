@@ -299,7 +299,8 @@ fornecedores, sugestões rotuladas como recomendações, Mixxed Feel calm e trus
 `1df7265e0f82`. A 360px, claro e escuro, com a rede desligada: sem rolagem horizontal, sem script, sem mensagem no
 console, sem pedido externo, e o menor contraste de texto medido foi 5,58 no claro e 7,71 no escuro. O id do snapshot
 não está em nenhum arquivo do pacote, o que sugere que o catálogo foi alcançado, mas **quais ferramentas rodaram não
-está provado**. Nenhuma chamada MCP foi feita depois para servir de evidência.
+está provado**. O estado dos conectores da conta também não foi relatado, então uma chamada pode ter vindo de um conector
+sincronizado e não do servidor do plugin. Nenhuma chamada MCP foi feita depois para servir de evidência.
 
 Este eval no desktop e a comparação no CLI acima são coisas separadas: outro cliente, outros modelos, e só o CLI tem
 traces.
