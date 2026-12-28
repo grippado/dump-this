@@ -359,7 +359,43 @@ of the unused time. What happens then to a Worker that declares `cpu_ms` was not
 checkout with their SHA-256, and the refused calls passed, and none of the 115 burst requests got a 429, and
 a later burst of 700 requests in about 50 seconds got 700 answers 200. No failure showed in the sampled readings taken.
 CPU P99, sampled, was 25.7 ms in the first reading and 15.3 ms one hour later. The watch gave **`UNKNOWN`** both times,
-so this is not a pass and P99 is unproven. The 6 and 24 hour readings had not happened when this was written.
+so this is not a pass and P99 is unproven. The 6 and 24 hour readings follow.
+
+**6 and 24 hour readings.** The window starts just after the burst, on 2026-12-26 at 18:53Z. At 6 hours: 224
+invocations, 0 errors, CPU P99 27.5 ms. At 24 hours, read on 2026-12-27 at 18:12Z (about 23 hours of window): 592
+invocations, 0 errors, no exceeded resources, CPU P99 26.6 ms (limit 50 ms) and a largest sample interval of 5. The account-wide request
+and CPU totals stayed far below the thresholds; the 31 day query had rows only from 2026-12-25. No stop threshold was reached. Both readings gave **`UNKNOWN`** because the rows are sampled, so neither is a
+pass. They measure the version deployed before the domain challenge secret.
+
+**Edge answers in that window**, from read-only aggregates by path, method and status, all estimates: 122 answers 200,
+11 of 202, 28 of 403, 454 of 404 and 5 of 405.
+
+| Status | Method and path | Count | Stopped by |
+|---|---|---|---|
+| 403 | `POST /` | 24 | a managed WAF rule |
+| 403 | `GET`, another path | 1 | Browser Integrity Check |
+| 403 | `POST /mcp` | 3 | no security product recorded |
+| 404 | `GET`, other paths | 373 | none |
+| 404 | `GET /` | 57 | none |
+| 404 | `GET /.well-known/*` | 15 | none |
+| 404 | `GET /mcp/*` | 6 | none |
+| 404 | `GET /favicon.ico` and `POST /` | 3 | none |
+| 405 | `GET /mcp` | 5 | none |
+
+The check before each reading (1, 6 and 24 hours) sends one request with an unlisted `Origin`, and the tail recorded one
+403 each time, so the three `POST /mcp` answers 403 are compatible with that check. That does not exclude a refused
+legitimate client that the sample missed: in the hour of the 24 hour check the edge shows 23 successful `POST /mcp`
+where the tail recorded 24. Who sent the other requests is unknown.
+
+The zone's managed WAF rules and Browser Integrity Check do apply to this hostname, against the requirement above that
+such rules leave the address open. The blocks recorded in this window were outside `/mcp`; whether those rules can
+refuse a legitimate call to `/mcp` was not verified, and no rule was changed.
+
+**Domain challenge, 2026-12-27.** The `OPENAI_CHALLENGE_TOKEN` secret was set on the deployed Worker, with no code
+deploy; setting it created version `2f7c0437-82fb-4c29-894c-d322b120072b`. The challenge path answered 200 with the
+portal value byte for byte, `scripts/mcp-verify.py` had 0 failures with the 17 items, and one successful
+recommendation answered with snapshot `1df7265e0f82` and commit `a57d699`. That is a smoke test, not a monitoring
+window.
 
 **Deploy gate, each step with its own approval.**
 
