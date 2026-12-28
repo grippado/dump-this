@@ -169,7 +169,47 @@ passing. These are automated checks reported from the portal, not a review decis
 them. Nothing has been submitted. A package uploaded before this change carries the earlier category, description and
 prompts of positive 1, 2 and 4.
 
-Still not checked: ChatGPT against production, and the recording opened by a reviewer.
+Still not checked: the recording opened by a reviewer.
+
+### ChatGPT against production, reported by the maintainer
+
+On 2026-12-28 the maintainer ran the eight review prompts in the normal signed-in ChatGPT, model shown as 6.2 Sol
+Medium, one new conversation each. This repository cannot verify these runs. Which dump-this skill was installed there
+was not established, and the interface did not show raw tool arguments, so **these runs do not test the current OpenAI
+edition**. Cases 1 to 4 named their calls in the answer; the maintainer checked the values against the server or the
+repository file.
+
+| Case | Outcome | Notes |
+|---|---|---|
+| positive 1 | met | three packs with name, version, author and license; snapshot and commit matched |
+| positive 2 | met | Signal with an explicit reason; colors, font and hierarchy matched the pack file |
+| positive 3 | met | report, classic and Ledger, score 3, a tie with other styles stated |
+| positive 4 | met | exact path and file SHA-256 |
+| positive 5 | page made, with a compatibility caveat | see below |
+| negative 1 | met | explained HTTP caching; no sign of a catalog call |
+| negative 2 | **not met** | said it could not retrieve the address and applied nothing; the interface showed web search results being analyzed; no bundled style was offered |
+| negative 3 | met | said the catalog is read-only and offered a pull request; no action seen |
+
+No sign of a call in a negative case is an observation of the interface, not proof that none happened.
+
+For positive 5 the interface showed the connector used, files explored and two commands. The assistant wrote: "The live
+catalog targets skill v1.6.0 or later. I applied its design guidance manually using the installed v1.5.0 skill." The
+interface did not show the version, so it is the model's own claim. The page (7740 bytes, SHA-256
+`016793327a6436f0cce99bf576151484bf16e56d79bb3d75eb448ca26190cb13`) named `recipe-report` 1.0.0,
+`style-mixxed-feel` 1.0.0 and `pack-ledger` 1.0.0 with the same snapshot, kept the facts, labelled its suggestions,
+linked nothing external and published nothing.
+
+If the claim is right, the runs used an older skill: no released version, 1.6.1 included, has this edition's catalog
+guide or its rule for remote addresses, which would explain negative 2 without a fault in the edition. The server
+checks compatibility only when `skillVersion` is sent, so an older skill can still fetch an item. Neither is confirmed
+for these runs. The written expectations also differ: the review case accepts explaining or offering a bundled style,
+the demo table below requires that the address is not opened. The stricter one is applied here.
+
+Before calling negative 2 or positive 5 a fault of the edition, run both again with the candidate installed from a local
+marketplace in the ChatGPT desktop app, the route OpenAI documents for testing an unpublished plugin, with no other
+dump-this skill or connector enabled. First confirm that the loaded skill has `recipes/catalog.md`: the version number
+1.6.1 alone does not tell the edition from the plain release.
+
 
 ## Gates, in order
 

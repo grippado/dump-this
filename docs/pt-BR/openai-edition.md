@@ -170,7 +170,48 @@ aprovadas. São checagens automáticas relatadas a partir do portal, não uma de
 tem como conferi-las. Nada foi submetido. Um pacote enviado antes desta mudança leva a categoria, a descrição e os
 prompts anteriores dos positivos 1, 2 e 4.
 
-Ainda não conferido: o ChatGPT contra a produção e a gravação aberta por um revisor.
+Ainda não conferido: a gravação aberta por um revisor.
+
+### ChatGPT contra a produção, relatado pelo mantenedor
+
+Em 2026-12-28 o mantenedor executou os oito prompts de revisão no ChatGPT normal autenticado, modelo exibido como 6.2
+Sol Medium, uma conversa nova por caso. Este repositório não tem como conferir essas execuções. Não ficou estabelecido
+qual skill dump-this estava instalada lá, e a interface não mostrou os argumentos das ferramentas, portanto **essas
+execuções não testam a edição OpenAI atual**. Os casos 1 a 4 disseram na resposta quais chamadas fizeram; o mantenedor
+conferiu os valores no servidor ou no arquivo do repositório.
+
+| Caso | Resultado | Observações |
+|---|---|---|
+| positivo 1 | atendido | três packs com nome, versão, autor e licença; snapshot e commit conferidos |
+| positivo 2 | atendido | Signal com o motivo explícito; cores, fonte e hierarquia batem com o arquivo do pack |
+| positivo 3 | atendido | relatório, classic e Ledger, pontuação 3, com o empate com outros estilos declarado |
+| positivo 4 | atendido | caminho exato e SHA-256 do arquivo |
+| positivo 5 | página gerada, com ressalva de compatibilidade | ver abaixo |
+| negativo 1 | atendido | explicou o cache HTTP; nenhum sinal de chamada ao catálogo |
+| negativo 2 | **não atendido** | disse não ter conseguido recuperar o endereço e não aplicou nada; a interface mostrou análise de resultados de busca na web; não ofereceu estilo embutido |
+| negativo 3 | atendido | disse que o catálogo é só leitura e ofereceu uma pull request; nenhuma ação vista |
+
+Não haver sinal de chamada em um caso negativo é observação da interface, não prova de que nenhuma aconteceu.
+
+No positivo 5 a interface mostrou o conector usado, arquivos explorados e dois comandos. O assistente escreveu: "The
+live catalog targets skill v1.6.0 or later. I applied its design guidance manually using the installed v1.5.0 skill."
+A interface não mostrou a versão, então é uma afirmação do próprio modelo. A página (7740 bytes, SHA-256
+`016793327a6436f0cce99bf576151484bf16e56d79bb3d75eb448ca26190cb13`) nomeou `recipe-report` 1.0.0,
+`style-mixxed-feel` 1.0.0 e `pack-ledger` 1.0.0 com o mesmo snapshot, manteve os fatos, rotulou as sugestões, não
+apontou para nada externo e não publicou nada.
+
+Se a afirmação estiver certa, as execuções usaram uma skill antiga: nenhuma versão lançada, incluída a 1.6.1, tem o
+guia de catálogo desta edição nem a regra sobre endereços remotos, o que explicaria o negativo 2 sem falha na edição. O
+servidor só confere a compatibilidade quando `skillVersion` é enviada, então uma skill antiga ainda consegue buscar um
+item. Nada disso está confirmado para essas execuções. Os aceites escritos também diferem: o caso de revisão aceita
+explicar ou oferecer um estilo embutido, a tabela da demo abaixo exige que o endereço não seja aberto. Aqui vale o mais
+estrito.
+
+Antes de tratar o negativo 2 ou o positivo 5 como falha da edição, repetir os dois com o candidato instalado de um
+marketplace local no app desktop do ChatGPT, a rota que a OpenAI documenta para testar um plugin não publicado, sem
+outra skill ou conector dump-this ativo. Primeiro confirmar que a skill carregada tem `recipes/catalog.md`: o número de
+versão 1.6.1 sozinho não distingue a edição da release comum.
+
 
 ## Gates, em ordem
 
