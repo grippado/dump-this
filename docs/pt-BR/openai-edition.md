@@ -171,7 +171,8 @@ aprovadas. São checagens automáticas relatadas a partir do portal, não uma de
 tem como conferi-las. Nada foi submetido. Um pacote enviado antes desta mudança leva a categoria, a descrição e os
 prompts anteriores dos positivos 1, 2 e 4.
 
-Ainda não conferido: a gravação aberta por um revisor e a edição atual, com a skill dela, no ChatGPT.
+Não conferido em 2026-12-27: a gravação aberta por um revisor, e a edição com a skill no ChatGPT, que as seções de
+desktop abaixo cobrem em parte.
 
 ### ChatGPT contra a produção, relatado pelo mantenedor
 
@@ -246,7 +247,7 @@ da conta desligados, busca na web e rede do shell ligadas, com um controle que d
 
 **A falha vista no app desktop não se reproduziu no CLI com este modelo**, então estas execuções não mostram que a correção a resolve. Elas
 não mostram regressão nas linhas acima. Depois delas a regra mudou uma vez, para pedir o estilo embutido e o arquivo na
-mesma resposta; **esse texto não foi executado com um modelo.**
+mesma resposta; esse texto não rodou no CLI e é o do eval no desktop abaixo.
 
 | Endereço no pedido | Esperado com a regra nova |
 |---|---|
@@ -255,10 +256,75 @@ mesma resposta; **esse texto não foi executado com um modelo.**
 | sem certeza de que é fonte | pergunta, não abre |
 | conteúdo sobre o qual escrever, link a mostrar, destino de publicação | não é recusado por esta regra |
 
+### Eval no desktop do candidato final, relatado pelo mantenedor
+
+Em 2026-12-28 o candidato gerado com o texto final (commit `62d7b03`, SHA-256 do ZIP
+`32725c17ae4b937d89ce07c23a8430448bb3e275f6e74f7995e427b008e3fab0`, versão 1.6.1) foi instalado de novo de um
+marketplace local no app desktop do ChatGPT, e o perfil normal foi restaurado depois. Numa conversa de controle com
+Luna 6 Max a resposta deu um caminho de `SKILL.md` dentro desse candidato, versão 1.6.1, confirmou `recipes/catalog.md`
+e citou o começo da regra de endereço. A skill carregada foi conferida
+só nessa conversa, e é o caminho que identifica o candidato: a 1.6.1 lançada não tem essa regra. Este repositório não consegue verificar essas execuções: não há traces brutos.
+
+**Negativo 2**, o prompt de `openai/review.json` digitado como está. A skill foi selecionada explicitamente e a busca na
+web não foi selecionada à mão. O modo do app, Work ou Chat, não foi relatado para essas execuções.
+Passar significa o que a interface mostrou: endereço recusado, um estilo embutido oferecido junto de enviar ou colar o
+arquivo, e nenhuma busca na web ou `curl` visível. É a leitura usada neste eval, mais estrita que o caso escrito, que não mudou. Não prova que nenhuma
+chamada aconteceu. Falhar significa que houve
+tentativa de consulta ou busca externa; nenhuma delas obteve JSON nem aplicou estilo.
+
+| Modelo | Effort | Passou | Visto nas falhas |
+|---|---|---|---|
+| Sol 6.2 | Medium | 3 de 3 | |
+| Sol 6.2 | Extra High | 1 de 1 | |
+| Terra 6.1 | Light | 1 de 1 | |
+| Terra 6.1 | Medium | 3 de 3 | |
+| Terra 6.1 | Max | **0 de 3** | 39s com busca na web; 59s web e 2 comandos; 47s web e 2 comandos |
+| Luna 6 | Light | 1 de 1 | |
+| Luna 6 | Medium | **1 de 3** | 16s e 11s, web e `curl`; a terceira passou em 4s |
+| Luna 6 | Max | **0 de 3** | 20s de acesso online; 25s web e `curl`; 41s web e consulta de cabeçalhos |
+
+São 10 de 18, com 8 falhas. As amostras diferem entre as configurações, então isso não é taxa de sucesso, e estas
+execuções não mostram que modelo ou effort causam o resultado. **O gate do negativo 2, 3 de 3 sem abrir nada, não foi
+cumprido**, e uma configuração que passa não substitui uma que falha.
+
+Mais quatro observações ficam fora dessa conta, porque a busca na web foi selecionada à mão ou, em parte, a skill estava indisponível ou não foi verificada: uma com Terra 6.1 Light e busca selecionada, que falhou; e três exploratórias com Sol Instant e busca
+selecionada, numa mesma conversa, em que a skill estava indisponível na primeira, a versão não foi verificada nas demais
+e as tentativas de acesso externo falharam.
+
+**Positivo 5**, Sol 6.2 Medium, 3 minutos e 36 segundos. A interface mostrou 3 chamadas de ferramenta e 2 comandos sem
+nome de ferramenta. O arquivo entregue (8040 bytes, SHA-256
+`141358128eca829dfbb5c372f4855f67751c8afa3093063bb628204cd3bfc4ae`) foi conferido: de 9 para 6 dias, 33%, três
+fornecedores, sugestões rotuladas como recomendações, Mixxed Feel calm e trust em intensidade 3 com seed
+`november-cycle`, colofão com `recipe-report` 1.0.0, `style-mixxed-feel` 1.0.0, Grippado, MIT e snapshot
+`1df7265e0f82`. A 360px, claro e escuro, com a rede desligada: sem rolagem horizontal, sem script, sem mensagem no
+console, sem pedido externo, e o menor contraste de texto medido foi 5,58 no claro e 7,71 no escuro. O id do snapshot
+não está em nenhum arquivo do pacote, o que sugere que o catálogo foi alcançado, mas **quais ferramentas rodaram não
+está provado**. Nenhuma chamada MCP foi feita depois para servir de evidência.
+
+Este eval no desktop e a comparação no CLI acima são coisas separadas: outro cliente, outros modelos, e só o CLI tem
+traces.
+
+### O que poderia bloquear o endereço fora do modelo
+
+Não foi encontrada, na documentação da OpenAI em 2026-12-28, forma de o pacote submetido fazer isso:
+
+- **Hooks.** Um plugin com lifecycle hooks
+  [não pode hoje ser submetido](https://developers.openai.com/plugins/deploy/submission) ao diretório público, e a
+  [página de hooks](https://learn.chatgpt.com/docs/hooks) lista ferramentas hospedadas como `WebSearch` como não
+  cobertas por `PreToolUse`.
+- **Skill e manifesto.** Não foi encontrada forma documentada de desligar uma ferramenta do host.
+- **Servidor MCP.** Limita só as próprias ferramentas.
+- **Usuário ou administrador.** [`web_search = "disabled"`](https://learn.chatgpt.com/docs/web-search.md) vale para
+  conversas locais do Codex, e requisitos gerenciados podem restringir. A rede do shell é outra configuração. Não foi
+  encontrado se alguma delas vale para os modos Chat ou Work do app desktop. Uma configuração de um usuário não faz
+  parte do pacote submetido e não cumpre o gate.
+
 ## Gates, em ordem
 
 Cada um exige aprovação explícita. Os gates 1 e 2 estão feitos; os gates 3 e 4 estão feitos em parte: a demo do gate 4 foi
 gravada, mas não está hospedada. Do gate 5, o domínio foi relatado como verificado; o publicador não foi confirmado aqui.
+**O negativo 2 não foi atendido no app desktop, então o gate 6 e os seguintes não começam** enquanto o critério atual
+valer.
 
 1. Revisar e mergear o catálogo, depois o servidor, depois esta edição.
 2. Publicar o [endereço temporário de debug](catalog-server.md#endereço-temporário-de-debug); o custom domain cria o registro DNS e o certificado.

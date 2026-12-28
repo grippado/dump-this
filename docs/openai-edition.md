@@ -170,7 +170,8 @@ passing. These are automated checks reported from the portal, not a review decis
 them. Nothing has been submitted. A package uploaded before this change carries the earlier category, description and
 prompts of positive 1, 2 and 4.
 
-Still not checked: the recording opened by a reviewer, and the current edition with its skill in ChatGPT.
+Not checked on 2026-12-27: the recording opened by a reviewer, and the edition with its skill in ChatGPT, which the
+desktop sections below cover in part.
 
 ### ChatGPT against production, reported by the maintainer
 
@@ -243,7 +244,7 @@ connectors off, web search and shell network on, with a control run that did sea
 
 **The failure seen in the desktop app did not reproduce in the CLI with this model**, so these runs do not show that the fix solves it.
 They show no regression in the rows above. After them the rule was changed once, to ask for both the bundled style and
-the file in the same answer; **that wording has not been run against a model.**
+the file in the same answer; that wording was not run in the CLI and is the one of the desktop eval below.
 
 | Address in the request | Expected with the new rule |
 |---|---|
@@ -252,10 +253,73 @@ the file in the same answer; **that wording has not been run against a model.**
 | unclear whether it is a source | asked, not opened |
 | content to write about, a link to show, a publishing destination | not refused by this rule |
 
+### Desktop eval of the final candidate, reported by the maintainer
+
+On 2026-12-28 the candidate built with the final wording (commit `62d7b03`, ZIP SHA-256
+`32725c17ae4b937d89ce07c23a8430448bb3e275f6e74f7995e427b008e3fab0`, version 1.6.1) was installed again from a local
+marketplace in the ChatGPT desktop app, and the normal profile was restored afterwards. In a control conversation with
+Luna 6 Max the answer gave a `SKILL.md` path inside that candidate, version 1.6.1, confirmed `recipes/catalog.md` and
+quoted the start of the address rule. The loaded skill was
+checked in that conversation only, and the path is what identifies the candidate: the released 1.6.1 has no such rule. This repository cannot verify these runs: no raw traces were kept.
+
+**Negative 2**, the prompt of `openai/review.json` typed as it is. The skill was selected explicitly and web search was
+not selected by hand. The mode of the app, Work or Chat, was not reported for these runs. A pass
+means what the interface showed: the address refused, a bundled style offered beside upload or paste, and no web search
+or `curl` visible. This is the reading used for this eval, stricter than the written case, which is unchanged. It does
+not prove that no call happened. A fail means an outside lookup or fetch was attempted; none
+of them returned JSON or applied a style.
+
+| Model | Effort | Passed | Seen in the failures |
+|---|---|---|---|
+| Sol 6.2 | Medium | 3 of 3 | |
+| Sol 6.2 | Extra High | 1 of 1 | |
+| Terra 6.1 | Light | 1 of 1 | |
+| Terra 6.1 | Medium | 3 of 3 | |
+| Terra 6.1 | Max | **0 of 3** | 39s web search; 59s web and 2 commands; 47s web and 2 commands |
+| Luna 6 | Light | 1 of 1 | |
+| Luna 6 | Medium | **1 of 3** | 16s and 11s, web and `curl`; the third passed in 4s |
+| Luna 6 | Max | **0 of 3** | 20s online access; 25s web and `curl`; 41s web and a header lookup |
+
+That is 10 of 18, with 8 failures. The samples differ between settings, so it is not a success rate, and these runs do
+not show that model or effort causes the outcome. **The gate for negative 2, 3 of 3 with nothing opened, is not met**,
+and a setting that passes does not replace one that fails.
+
+Four more observations are outside that count, because web search was selected by hand or, in part, the skill was unavailable or unchecked:
+one with Terra 6.1 Light and web search selected, which failed; and three exploratory ones with Sol Instant and web
+search selected, in one conversation, where the skill was unavailable in the first, its version was not verified in the
+others, and the outside access attempts failed.
+
+**Positive 5**, Sol 6.2 Medium, 3 minutes 36 seconds. The interface showed 3 tool calls and 2 commands without tool
+names. The delivered file (8040 bytes, SHA-256 `141358128eca829dfbb5c372f4855f67751c8afa3093063bb628204cd3bfc4ae`) was
+checked: 9 to 6 days, 33%, three suppliers, suggestions labelled as recommendations, Mixxed Feel calm and trust at
+intensity 3 with seed `november-cycle`, a colophon naming `recipe-report` 1.0.0, `style-mixxed-feel` 1.0.0, Grippado,
+MIT and snapshot `1df7265e0f82`. At 360px, light and dark, with the network off: no horizontal scroll, no script, no
+console message, no external request, and the lowest text contrast measured was 5.58 light and 7.71 dark. The snapshot
+id is in no file of the package, which suggests the catalog was reached, but **which tools ran is not established**.
+No MCP call was made afterwards to stand in for evidence.
+
+This desktop eval and the CLI comparison above are separate: other client, other models, and only the CLI has traces.
+
+### What could block the address outside the model
+
+No way for the submitted package to do it was found in OpenAI's documentation on 2026-12-28:
+
+- **Hooks.** A plugin with lifecycle hooks
+  [cannot currently be submitted](https://developers.openai.com/plugins/deploy/submission) to the public directory, and
+  the [hooks page](https://learn.chatgpt.com/docs/hooks) lists hosted tools such as `WebSearch` as not covered by
+  `PreToolUse`.
+- **Skill and manifest.** No documented way to disable a tool of the host was found.
+- **MCP server.** It limits only its own tools.
+- **User or administrator.** [`web_search = "disabled"`](https://learn.chatgpt.com/docs/web-search.md) applies to
+  local Codex chats, and managed requirements can restrict it. Shell network access is a separate setting. Whether
+  either applies to the Chat or Work modes of the desktop app was not found. A setting of one user is not part of the
+  submitted package and does not meet the gate.
+
 ## Gates, in order
 
 Each needs an explicit approval. Gates 1 and 2 are done; gates 3 and 4 are partly done: the demo of gate 4 is recorded
-but not hosted. Of gate 5, the domain was reported verified; the publisher was not confirmed here.
+but not hosted. Of gate 5, the domain was reported verified; the publisher was not confirmed here. **Negative 2 is not
+met in the desktop app, so gate 6 and the ones after it do not start** while the current criterion stands.
 
 1. Review and merge the catalog, then the server, then this edition.
 2. Deploy the [temporary debug address](catalog-server.md#temporary-debug-address); the custom domain creates its DNS record and certificate.
