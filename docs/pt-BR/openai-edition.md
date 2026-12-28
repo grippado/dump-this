@@ -170,7 +170,7 @@ aprovadas. São checagens automáticas relatadas a partir do portal, não uma de
 tem como conferi-las. Nada foi submetido. Um pacote enviado antes desta mudança leva a categoria, a descrição e os
 prompts anteriores dos positivos 1, 2 e 4.
 
-Ainda não conferido: a gravação aberta por um revisor.
+Ainda não conferido: a gravação aberta por um revisor e a edição atual, com a skill dela, no ChatGPT.
 
 ### ChatGPT contra a produção, relatado pelo mantenedor
 
@@ -200,7 +200,7 @@ A interface não mostrou a versão, então é uma afirmação do próprio modelo
 `style-mixxed-feel` 1.0.0 e `pack-ledger` 1.0.0 com o mesmo snapshot, manteve os fatos, rotulou as sugestões, não
 apontou para nada externo e não publicou nada.
 
-Se a afirmação estiver certa, as execuções usaram uma skill antiga: nenhuma versão lançada, incluída a 1.6.1, tem o
+Se a afirmação estiver certa, e as outras conversas tiverem carregado a mesma skill, as execuções usaram uma skill antiga: nenhuma versão lançada, incluída a 1.6.1, tem o
 guia de catálogo desta edição nem a regra sobre endereços remotos, o que explicaria o negativo 2 sem falha na edição. O
 servidor só confere a compatibilidade quando `skillVersion` é enviada, então uma skill antiga ainda consegue buscar um
 item. Nada disso está confirmado para essas execuções. Os aceites escritos também diferem: o caso de revisão aceita

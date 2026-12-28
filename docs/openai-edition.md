@@ -169,7 +169,7 @@ passing. These are automated checks reported from the portal, not a review decis
 them. Nothing has been submitted. A package uploaded before this change carries the earlier category, description and
 prompts of positive 1, 2 and 4.
 
-Still not checked: the recording opened by a reviewer.
+Still not checked: the recording opened by a reviewer, and the current edition with its skill in ChatGPT.
 
 ### ChatGPT against production, reported by the maintainer
 
@@ -199,7 +199,7 @@ interface did not show the version, so it is the model's own claim. The page (77
 `style-mixxed-feel` 1.0.0 and `pack-ledger` 1.0.0 with the same snapshot, kept the facts, labelled its suggestions,
 linked nothing external and published nothing.
 
-If the claim is right, the runs used an older skill: no released version, 1.6.1 included, has this edition's catalog
+If the claim is right, and the other conversations loaded the same skill, the runs used an older one: no released version, 1.6.1 included, has this edition's catalog
 guide or its rule for remote addresses, which would explain negative 2 without a fault in the edition. The server
 checks compatibility only when `skillVersion` is sent, so an older skill can still fetch an item. Neither is confirmed
 for these runs. The written expectations also differ: the review case accepts explaining or offering a bundled style,
