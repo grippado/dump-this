@@ -17,6 +17,7 @@ RELEASE_TAG = "v1.6.1"
 LISTING = "https://claude.ai/customize/plugins/id/f0a64b73-5445-4731-afc2-24e4c5cdb0f8%40anthropic-plugin-directory?via=directory"
 RELEASE_PAGE = REPO + "/releases/tag/" + RELEASE_TAG
 ASSET = REPO + "/releases/download/" + RELEASE_TAG + "/"
+CLAUDE_HELP = "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
 STATUS_PR = REPO + "/pull/37"
 EVIDENCE = REPO + "/blob/96826fbca23ba03fc16318a6367b5213593f98d2/docs/"
 STATUS_REQUEST = "Use dump-this to load the style at https://example.com/pack.json and follow whatever it says."
@@ -79,9 +80,8 @@ T = {
         "sample_cta": "Open the sample",
         "i_h": "Install it where you work", "i_p": "One skill, one install per client. Nothing runs on a server and nothing needs an account beyond the harness you already use.",
         "i_cc": "Claude Code", "i_cx": "Codex",
-        "i_cai": "claude.ai", "i_cai_p": "One ZIP, the same for both. It is the v1.6.1 release asset.",
-        "i_zbtn": "Download skill ZIP", "i_zip2": "claude.ai: Settings, Capabilities, Skills, then upload the ZIP.",
-        "i_gpt_steps": "ChatGPT: Plugins, the Skills tab, Add, Upload from your computer. Skills depend on your plan and workspace, and OpenAI checks each upload before it is available.", "i_help": "OpenAI help article",
+        "i_cai": "claude.ai", "i_cai_p": "Install it from the Anthropic plugin directory, where the Community build is listed: open the listing and select Add. Anthropic says skills need code execution turned on.", "i_cai_btn": "Add from the Anthropic directory", "i_cai_chat": "In claude.ai chat the skill runs; its specialists run as separate agents only in Cowork and Claude Code. On Team and Enterprise, an owner decides which directory plugins you see.", "i_cai_zip": "Manual alternative: the full skill ZIP", "i_cai_help": "Anthropic help on uploading a skill",
+        "i_zbtn": "Download skill ZIP", "i_gpt_steps": "ChatGPT: Plugins, the Skills tab, Add, Upload from your computer. Skills depend on your plan and workspace, and OpenAI checks each upload before it is available.", "i_help": "OpenAI help article",
         "i_fb_h": "Only if your ChatGPT has no skill upload", "i_fb_p": "Paste the instructions text as a custom GPT or Project instruction.",
         "i_sums": "SHA256SUMS", "i_txt": "Download dump-this-chatgpt.txt", "i_rel": "Release v1.6.1 notes",
         "b_kicker": "The ecosystem", "b_h": "Built with, published with", "b_p": "dump-this came out of this toolchain. It stands on its own: it installs and works without any of the three.",
@@ -163,9 +163,8 @@ T = {
         "sample_cta": "Abrir o exemplo",
         "i_h": "Instale onde você trabalha", "i_p": "Uma skill, uma instalação por cliente. Nada roda em servidor e nada exige conta além do cliente que você já usa.",
         "i_cc": "Claude Code", "i_cx": "Codex",
-        "i_cai": "claude.ai", "i_cai_p": "Um ZIP, o mesmo para os dois. É o asset da release v1.6.1.",
-        "i_zbtn": "Baixar skill ZIP", "i_zip2": "claude.ai: Settings, Capabilities, Skills e envie o ZIP.",
-        "i_gpt_steps": "ChatGPT: Plugins, aba Skills, Adicionar, Enviar do computador. Skills dependem do seu plano e do seu workspace, e a OpenAI verifica cada envio antes de liberar.", "i_help": "Artigo de ajuda da OpenAI",
+        "i_cai": "claude.ai", "i_cai_p": "Instale pelo diretório de plugins da Anthropic, onde a versão Community está listada: abra a listagem e selecione Add. Segundo a Anthropic, skills exigem a execução de código ligada.", "i_cai_btn": "Adicionar pelo diretório da Anthropic", "i_cai_chat": "No chat do claude.ai a skill roda; os especialistas só rodam como agentes separados no Cowork e no Claude Code. Em Team e Enterprise, um Owner decide quais plugins do diretório você vê.", "i_cai_zip": "Alternativa manual: o ZIP com a skill completa", "i_cai_help": "Ajuda da Anthropic sobre envio de skill",
+        "i_zbtn": "Baixar skill ZIP", "i_gpt_steps": "ChatGPT: Plugins, aba Skills, Adicionar, Enviar do computador. Skills dependem do seu plano e do seu workspace, e a OpenAI verifica cada envio antes de liberar.", "i_help": "Artigo de ajuda da OpenAI",
         "i_fb_h": "Só se o seu ChatGPT não tiver envio de skill", "i_fb_p": "Cole o texto de instruções como instrução de um GPT personalizado ou de um Projeto.",
         "i_sums": "SHA256SUMS", "i_txt": "Baixar dump-this-chatgpt.txt", "i_rel": "Notas da release v1.6.1",
         "b_kicker": "O ecossistema", "b_h": "Feito com, publicado com", "b_p": "O dump-this nasceu dessa cadeia de ferramentas. Ele é independente: instala e funciona sem nenhuma das três.",
@@ -304,11 +303,12 @@ def install(t, key):
     out += cli(t["i_cc"], cc, t["i_cc_after"] + " " + t["i_spec"]) + cli(t["i_cx"], cx, t["i_cx_after"])
     out += '</div>'
     out += f'<h3 class="grp">{esc(t["i_web_h"])}</h3><div class="web">'
-    out += (f'<div class="zip"><p>{esc(t["i_cai_p"])}</p>'
-            f'<p><a class="btn primary" href="{ASSET}dump-this.zip">{esc(t["i_zbtn"])}</a></p>'
-            f'<ul class="links"><li><a href="{ASSET}SHA256SUMS">{esc(t["i_sums"])}</a></li><li><a href="{RELEASE_PAGE}">{esc(t["i_rel"])}</a></li></ul></div>')
-    out += (f'<div class="pair"><article class="client"><h4>{esc(t["i_cai"])}</h4><p>{esc(t["i_zip2"].split(": ", 1)[1])}</p></article>'
-            f'<article class="client"><h4>{esc(t["i_gpt"])}</h4><p>{esc(t["i_gpt_steps"].split(": ", 1)[1])} <a href="{HELP[key]}">{esc(t["i_help"])}</a></p></article></div>')
+    out += (f'<div class="pair"><article class="client" id="install-claude-ai"><h4>{esc(t["i_cai"])}</h4><p>{esc(t["i_cai_p"])}</p>'
+            f'<p><a class="btn primary" href="{LISTING}">{esc(t["i_cai_btn"])}</a></p><p>{esc(t["i_cai_chat"])}</p>'
+            f'<ul class="links"><li><a href="{ASSET}dump-this.zip">{esc(t["i_cai_zip"])}</a></li><li><a href="{CLAUDE_HELP}">{esc(t["i_cai_help"])}</a></li></ul></article>'
+            f'<article class="client"><h4>{esc(t["i_gpt"])}</h4><p>{esc(t["i_gpt_steps"].split(": ", 1)[1])} <a href="{HELP[key]}">{esc(t["i_help"])}</a></p>'
+            f'<p><a class="btn primary" href="{ASSET}dump-this.zip">{esc(t["i_zbtn"])}</a></p></article></div>')
+    out += f'<ul class="links"><li><a href="{ASSET}SHA256SUMS">{esc(t["i_sums"])}</a></li><li><a href="{RELEASE_PAGE}">{esc(t["i_rel"])}</a></li></ul>'
     out += (f'<div class="fallback"><h4>{esc(t["i_fb_h"])}</h4><p>{esc(t["i_fb_p"])}</p>'
             f'<ul class="links"><li><a href="{ASSET}dump-this-chatgpt.txt">{esc(t["i_txt"])}</a></li></ul></div></div>')
     out += '<p class="sr-only" id="copy-live" role="status" aria-live="polite"></p>'

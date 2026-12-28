@@ -19,7 +19,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 root = Path(sys.argv[1]); site = root / "site"
 blob = "https://github.com/grippado/dump-this/blob/main/"
-ALLOWED_EXTERNAL = {"https://claude.ai/customize/plugins/id/f0a64b73-5445-4731-afc2-24e4c5cdb0f8%40anthropic-plugin-directory?via=directory", "https://grippado.github.io/flux/", "https://grippado.github.io/violeet/", "https://grippado.github.io/dumps/", "https://help.openai.com/en/articles/20001066-skills-in-chatgpt", "https://help.openai.com/pt-br/articles/20001066-skills-in-chatgpt", "https://support.claude.com/en/articles/9547008-discover-publish-customize-and-share-artifacts", "https://help.openai.com/en/articles/20001338-managing-chatgpt-sites-for-your-workspace", "https://github.com/grippado/dump-this/pull/37", "https://github.com/grippado/dump-this/blob/96826fbca23ba03fc16318a6367b5213593f98d2/docs/openai-edition.md", "https://github.com/grippado/dump-this/blob/96826fbca23ba03fc16318a6367b5213593f98d2/docs/pt-BR/openai-edition.md"}
+ALLOWED_EXTERNAL = {"https://support.claude.com/en/articles/12512180-use-skills-in-claude", "https://claude.ai/customize/plugins/id/f0a64b73-5445-4731-afc2-24e4c5cdb0f8%40anthropic-plugin-directory?via=directory", "https://grippado.github.io/flux/", "https://grippado.github.io/violeet/", "https://grippado.github.io/dumps/", "https://help.openai.com/en/articles/20001066-skills-in-chatgpt", "https://help.openai.com/pt-br/articles/20001066-skills-in-chatgpt", "https://support.claude.com/en/articles/9547008-discover-publish-customize-and-share-artifacts", "https://help.openai.com/en/articles/20001338-managing-chatgpt-sites-for-your-workspace", "https://github.com/grippado/dump-this/pull/37", "https://github.com/grippado/dump-this/blob/96826fbca23ba03fc16318a6367b5213593f98d2/docs/openai-edition.md", "https://github.com/grippado/dump-this/blob/96826fbca23ba03fc16318a6367b5213593f98d2/docs/pt-BR/openai-edition.md"}
 bad = []
 pages = [site / "index.html", site / "pt-BR/index.html", site / "marketplace/index.html", site / "pt-BR/marketplace/index.html", site / "openai/index.html", site / "pt-BR/openai/index.html"]
 for page in pages:
@@ -61,7 +61,9 @@ sys.exit(0 if t.index('id="built-with"') < t.index("<footer") and t.index('id="i
 PY2
   check "$f: built-with section sits after install and before the footer" "$?"
   for a in dump-this.zip SHA256SUMS dump-this-chatgpt.txt; do grep -q "releases/download/v1.6.1/$a\"" "$page"; check "$f: $a points to the v1.6.1 release asset" "$?"; done
-  grep -q '<a class="btn primary" href="https://github.com/grippado/dump-this/releases/download/v1.6.1/dump-this.zip">' "$page"; check "$f: one common skill ZIP button for claude.ai and ChatGPT" "$?"
+  grep -q '<a class="btn primary" href="https://github.com/grippado/dump-this/releases/download/v1.6.1/dump-this.zip">' "$page"; check "$f: a skill ZIP button for ChatGPT" "$?"
+  python3 -I -c 'import sys;t=open(sys.argv[1]).read();c=t[t.index("id=\"install-claude-ai\""):t.index("</article>",t.index("id=\"install-claude-ai\""))];sys.exit(0 if c.index("anthropic-plugin-directory")<c.index("dump-this.zip") and "class=\"btn primary\" href=\"https://claude.ai/" in c else 1)' "$page"; check "$f: claude.ai leads with the directory listing, the ZIP is the manual path" "$?"
+  ! grep -q 'Settings, Capabilities' "$page"; check "$f: no outdated claude.ai upload path" "$?"
   ! grep -Eq '8[.,]185|8[.,]000' "$page" && grep -q 'help.openai.com' "$page"; check "$f: no stale TXT size warning and the OpenAI help article is linked" "$?"
   ! grep -Eiq 'all plans|todos os planos|every account|toda conta|official catalog is available|catálogo oficial está disponível' "$page"; check "$f: no claim that every plan supports skills or that the official catalog is available" "$?"
   ! grep -Eiq 'quando houver uma release|once a release exists' "$page"; check "$f: no pre-release placeholder text is left" "$?"

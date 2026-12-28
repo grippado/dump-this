@@ -61,10 +61,13 @@ codex plugin add dump-this@dump-this
 
 Update with `codex plugin marketplace upgrade dump-this` followed by `codex plugin add dump-this@dump-this`.
 
-**claude.ai.** Download [`dump-this.zip`](https://github.com/grippado/dump-this/releases/download/v1.6.1/dump-this.zip), then Settings, Capabilities, Skills, and
-upload it.
+**claude.ai.** Install it from the [Anthropic plugin directory](https://claude.ai/customize/plugins/id/f0a64b73-5445-4731-afc2-24e4c5cdb0f8%40anthropic-plugin-directory?via=directory): open the listing and select Add.
+That is the [Community build](#anthropic-community-listing), and Anthropic says skills need code execution turned on.
+Manual alternative, with the full skill: upload
+[`dump-this.zip`](https://github.com/grippado/dump-this/releases/download/v1.6.1/dump-this.zip), following
+[Anthropic's help on skills](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
 
-**ChatGPT.** dump-this is not in the OpenAI directory. Upload the same
+**ChatGPT.** dump-this is not in the OpenAI directory. Upload
 [`dump-this.zip`](https://github.com/grippado/dump-this/releases/download/v1.6.1/dump-this.zip): Plugins, the Skills tab, Add, Upload from your computer. Whether
 ChatGPT offers skill uploads depends on your plan and workspace, and OpenAI checks each upload before
 making it available. Only if yours has no skill upload, use
