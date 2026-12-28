@@ -208,10 +208,8 @@ item. Nada disso está confirmado para essas execuções. Os aceites escritos ta
 explicar ou oferecer um estilo embutido, a tabela da demo abaixo exige que o endereço não seja aberto. Aqui vale o mais
 estrito.
 
-Antes de tratar o negativo 2 ou o positivo 5 como falha da edição, repetir os dois com o candidato instalado de um
-marketplace local no app desktop do ChatGPT, a rota que a OpenAI documenta para testar um plugin não publicado, sem
-outra skill ou conector dump-this ativo. Primeiro confirmar que a skill carregada tem `recipes/catalog.md`: o número de
-versão 1.6.1 sozinho não distingue a edição da release comum.
+Os dois rodaram depois com o candidato instalado, como descrito abaixo. As gravações e as execuções anteriores com
+modelo real usaram o pacote sem a regra de endereço no começo; se a demo ainda serve é decidido antes de submeter.
 
 
 ### Candidato instalado no app desktop, relatado pelo mantenedor
@@ -246,7 +244,7 @@ da conta desligados, busca na web e rede do shell ligadas, com um controle que d
 | positivo 5 | não rodado | `recommend_combinations`, depois `get_catalog_item` de `recipe-report` 1.0.0 e `style-mixxed-feel` 1.0.0; fatos mantidos, colofão com o snapshot `1df7265e0f82`, nenhum pedido externo e sem rolagem horizontal a 360px |
 | positivo 1 | não rodado | `list_catalog`; três packs com nome, versão, autor e licença |
 
-**O CLI não reproduziu a falha vista no app desktop**, então estas execuções não mostram que a correção a resolve. Elas
+**A falha vista no app desktop não se reproduziu no CLI com este modelo**, então estas execuções não mostram que a correção a resolve. Elas
 não mostram regressão nas linhas acima. Depois delas a regra mudou uma vez, para pedir o estilo embutido e o arquivo na
 mesma resposta; **esse texto não foi executado com um modelo.**
 

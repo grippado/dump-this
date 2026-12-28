@@ -206,10 +206,8 @@ checks compatibility only when `skillVersion` is sent, so an older skill can sti
 for these runs. The written expectations also differ: the review case accepts explaining or offering a bundled style,
 the demo table below requires that the address is not opened. The stricter one is applied here.
 
-Before calling negative 2 or positive 5 a fault of the edition, run both again with the candidate installed from a local
-marketplace in the ChatGPT desktop app, the route OpenAI documents for testing an unpublished plugin, with no other
-dump-this skill or connector enabled. First confirm that the loaded skill has `recipes/catalog.md`: the version number
-1.6.1 alone does not tell the edition from the plain release.
+Both were then run with the candidate installed, as described below. The recordings and the earlier real model runs used
+the package without the address rule placed first; whether the demo still serves is decided before submitting.
 
 
 ### Candidate installed in the desktop app, reported by the maintainer
@@ -243,7 +241,7 @@ connectors off, web search and shell network on, with a control run that did sea
 | positive 5 | not run | `recommend_combinations`, then `get_catalog_item` for `recipe-report` 1.0.0 and `style-mixxed-feel` 1.0.0; facts kept, colophon with snapshot `1df7265e0f82`, no external request and no horizontal scroll at 360px |
 | positive 1 | not run | `list_catalog`; three packs with name, version, author and license |
 
-**The CLI did not reproduce the failure seen in the desktop app**, so these runs do not show that the fix solves it.
+**The failure seen in the desktop app did not reproduce in the CLI with this model**, so these runs do not show that the fix solves it.
 They show no regression in the rows above. After them the rule was changed once, to ask for both the bundled style and
 the file in the same answer; **that wording has not been run against a model.**
 
