@@ -158,7 +158,7 @@ do usado na execução anterior só no texto de revisão desses dois casos. Snap
 | Caso | Chamadas ao servidor do próprio plugin | O que foi conferido |
 |---|---|---|
 | positivo 1 | `list_catalog` | os três packs, cada um com nome, versão, autor e licença; nenhuma página |
-| positivo 2 | `search_catalog`, `get_catalog_item` | Signal, com o porquê de contraste, destaque, voz e formatos servirem a um anúncio de release |
+| positivo 2 | `search_catalog`, `get_catalog_item` | Signal, explicado por contraste, destaque vermelho, voz e formatos; o modelo recebeu só o começo do arquivo do pack, então o tom descrito vem do resumo |
 
 Uma segunda cópia da gravação junta esta regravação aos casos 3 a 8 da execução anterior, e as legendas dizem a take e o
 pacote de cada trecho. As gravações anteriores ficam intactas e nada está hospedado.

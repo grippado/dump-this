@@ -157,7 +157,7 @@ the expected behaviour.
 | Case | Calls to the plugin's own server | What was checked |
 |---|---|---|
 | positive 1 | `list_catalog` | the three packs, each with name, version, author and license; no page |
-| positive 2 | `search_catalog`, `get_catalog_item` | Signal, with why its contrast, accent, voice and formats suit a release announcement |
+| positive 2 | `search_catalog`, `get_catalog_item` | Signal, explained by contrast, red accent, voice and formats; the model received only the start of the pack file, so the tone it described comes from the summary |
 
 A second copy of the recording joins this retake with cases 3 to 8 of the previous run, and captions name the take and
 the package of each part. Earlier recordings are kept unchanged and nothing is hosted.
