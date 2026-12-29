@@ -55,8 +55,9 @@ e depois `codex plugin add dump-this@dump-this` de novo.
 Os dois recebem o mesmo arquivo: o `dump-this.zip` anexado ao release que você quer. Ele traz uma pasta
 `dump-this/` com `SKILL.md` e suas receitas, publicadores e style packs.
 
-- **claude.ai:** Settings, Capabilities, Skills e envie o ZIP. O claude.ai não se atualiza sozinho: envie
-  o ZIP novo para atualizar.
+- **claude.ai:** o caminho principal é a [listagem no diretório de plugins da Anthropic](https://claude.ai/customize/plugins/id/f0a64b73-5445-4731-afc2-24e4c5cdb0f8%40anthropic-plugin-directory?via=directory): abra e selecione Add.
+  Alternativa manual: envie o ZIP seguindo a [ajuda da Anthropic sobre skills](https://support.claude.com/en/articles/12512180-use-skills-in-claude); o claude.ai não
+  atualiza sozinho um ZIP enviado. Mantenha só um dos dois.
 - **ChatGPT:** Plugins na barra lateral, aba Skills, Adicionar, Enviar do computador. Segundo o
   [artigo de ajuda da OpenAI](https://help.openai.com/pt-br/articles/20001066-skills-in-chatgpt), as
   skills estão disponíveis para usuários qualificados dos planos Business, Enterprise, Healthcare e Edu,

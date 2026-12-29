@@ -55,8 +55,9 @@ and then `codex plugin add dump-this@dump-this` again.
 Both take the same file: the `dump-this.zip` attached to the release you want. It holds one `dump-this/`
 folder with `SKILL.md` and its recipes, publishers and style packs.
 
-- **claude.ai:** Settings, Capabilities, Skills, then upload the ZIP. claude.ai does not refresh it by
-  itself: upload the new ZIP to update.
+- **claude.ai:** the main path is the [Anthropic plugin directory listing](https://claude.ai/customize/plugins/id/f0a64b73-5445-4731-afc2-24e4c5cdb0f8%40anthropic-plugin-directory?via=directory): open it and select Add.
+  Manual alternative: upload the ZIP following [Anthropic's help on skills](https://support.claude.com/en/articles/12512180-use-skills-in-claude); claude.ai does not
+  refresh an uploaded ZIP by itself. Keep only one of the two.
 - **ChatGPT:** Plugins in the sidebar, the Skills tab, Add, Upload from your computer. According to
   [OpenAI's help article](https://help.openai.com/en/articles/20001066-skills-in-chatgpt), skills are
   available to qualified Business, Enterprise, Healthcare and Edu users depending on workspace settings

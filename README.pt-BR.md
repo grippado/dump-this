@@ -4,6 +4,7 @@
 inteira em uma página HTML autocontida, construída como um especialista construiria.
 
 [![Skill listada no diretório da Anthropic](site/assets/anthropic-listed.svg)](https://claude.ai/customize/plugins/id/f0a64b73-5445-4731-afc2-24e4c5cdb0f8%40anthropic-plugin-directory?via=directory)
+[![ChatGPT e Codex, standalone pelo GitHub](site/assets/openai-standalone.svg)](https://github.com/grippado/dump-this/releases/tag/v1.6.1)
 [![Release v1.6.1](https://img.shields.io/badge/release-v1.6.1-15120f)](https://github.com/grippado/dump-this/releases/tag/v1.6.1)
 [![MIT](https://img.shields.io/badge/license-MIT-15120f)](LICENSE)
 
@@ -11,6 +12,9 @@ inteira em uma página HTML autocontida, construída como um especialista constr
 
 O link de listagem abre o plugin no diretório de plugins da Anthropic (Community). Estar listado não é
 selo de revisão nem endosso da Anthropic.
+
+O selo do ChatGPT e Codex é nosso, não da OpenAI: o dump-this não está no diretório da OpenAI, e você instala pela
+release do GitHub. [Por que ainda não foi publicado](https://grippado.github.io/dump-this/pt-BR/openai/).
 
 ## Contra a cara padrão
 
@@ -57,10 +61,13 @@ codex plugin add dump-this@dump-this
 
 Atualize com `codex plugin marketplace upgrade dump-this` seguido de `codex plugin add dump-this@dump-this`.
 
-**claude.ai.** Baixe o [`dump-this.zip`](https://github.com/grippado/dump-this/releases/download/v1.6.1/dump-this.zip), vá em Settings, Capabilities, Skills e suba o
-arquivo.
+**claude.ai.** Instale pelo [diretório de plugins da Anthropic](https://claude.ai/customize/plugins/id/f0a64b73-5445-4731-afc2-24e4c5cdb0f8%40anthropic-plugin-directory?via=directory): abra a listagem e selecione Add.
+É a [versão Community](#listagem-na-anthropic-community), e segundo a Anthropic skills exigem a execução de código ligada.
+Alternativa manual, com a skill completa: envie o
+[`dump-this.zip`](https://github.com/grippado/dump-this/releases/download/v1.6.1/dump-this.zip), seguindo a
+[ajuda da Anthropic sobre skills](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
 
-**ChatGPT.** O dump-this não está no diretório da OpenAI. Suba o mesmo
+**ChatGPT.** O dump-this não está no diretório da OpenAI. Suba o
 [`dump-this.zip`](https://github.com/grippado/dump-this/releases/download/v1.6.1/dump-this.zip): Plugins, aba Skills, Add, Upload from your computer. A opção de
 subir skills depende do seu plano e workspace, e a OpenAI verifica cada upload antes de liberar. Só se o
 seu não tiver upload de skill, use [`chatgpt/instructions.md`](chatgpt/instructions.md) como instruções de
