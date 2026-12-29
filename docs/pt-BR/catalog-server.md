@@ -50,6 +50,14 @@ estrito a Cloudflare indica [Durable Objects](https://developers.cloudflare.com/
 é uma opção, não implementada. Um endereço compartilhado, como o de um serviço de IA, pode bater na proteção de rajada num pico curto
 mesmo longe do limite por minuto.
 
+## Atalho (experimental)
+
+Pedidos das revisões antigas do protocolo MCP com forma exata, conhecida e válida são respondidos sem o SDK: `initialize`, `notifications/initialized`, `ping`, `tools/list` e chamadas bem-sucedidas das quatro ferramentas. Todo o resto vai ao SDK, que continua sendo a autoridade: erros, recusas, formas desconhecidas e a revisão `2026-07-28`. Origin, expiração, limites de taxa e de tamanho rodam antes dos dois caminhos.
+
+Status, headers e corpo que o Worker monta precisam ser iguais aos do SDK byte a byte; o runtime ainda pode enquadrá-los de outro jeito na rede. Um corpo que precisou de substituição de caracteres vai ao SDK, que o mede de novo. `test/fast-path.test.ts` compara os dois, no limite de cada argumento, e falha se `src/listing.json` divergir do que o SDK lista; `pnpm test -u` reescreve o arquivo. Mudança nos schemas de `src/server.ts` precisa ser repetida em `src/fast-path.ts`.
+
+A CPU na Cloudflare não foi medida para este caminho, e os pedidos que caem no SDK custam aproximadamente o mesmo de antes.
+
 ## Antes da produção
 
 Estes são os limiares do plano Free. A produção roda no Workers Paid, [abaixo](#produção-no-workers-paid-publicado-em-2026-12-26). No
